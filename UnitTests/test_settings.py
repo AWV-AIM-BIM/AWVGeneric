@@ -1,7 +1,5 @@
-from API.auth.settings import find_settings_file, load_settings, resolve_settings_path
+from API.auth.settings import find_settings_file, resolve_settings_path
 from pathlib import Path
-import tempfile
-import os
 
 
 def test_find_settings_file_none_when_missing(tmp_path, monkeypatch):

@@ -1,5 +1,4 @@
-from unittest.mock import Mock
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 class MockResponse:
@@ -22,7 +21,7 @@ class MockResponse:
 
 
 class MockRequester:
-    def __init__(self, responses: Dict[str, MockResponse] | None = None):
+    def __init__(self, responses: dict[str, MockResponse] | None = None):
         self.responses = responses or {}
         self.calls = []
         self.first_part_url = ""

@@ -52,7 +52,9 @@ class BestekService:
         """
         return self.get_bestekkoppeling_by_uuid(asset_uuid=asset.uuid)
 
-    def get_bestekref(self, eDelta_dossiernummer: str | None = None, eDelta_besteknummer: str | None = None) -> BestekRef | None:
+    def get_bestekref(
+        self, eDelta_dossiernummer: str | None = None, eDelta_besteknummer: str | None = None
+    ) -> BestekRef | None:
         """
         Opzoeken van een BestekRef op basis van een dossiernummer of een besteknummer.
 
@@ -161,7 +163,11 @@ class BestekService:
         return self.change_bestekkoppelingen_by_uuid(asset_uuid=asset.uuid, bestekkoppelingen=bestekkoppelingen)
 
     def adjust_date_bestekkoppeling_by_uuid(
-        self, asset_uuid: str, bestek_ref_uuid: str, start_datetime: datetime | None = None, end_datetime: datetime | None = None
+        self,
+        asset_uuid: str,
+        bestek_ref_uuid: str,
+        start_datetime: datetime | None = None,
+        end_datetime: datetime | None = None,
     ) -> dict | None:
         """
         Adjusts the startdate and/or the enddate of an existing bestekkoppeling.
@@ -188,7 +194,11 @@ class BestekService:
         return self.change_bestekkoppelingen_by_uuid(asset_uuid, bestekkoppelingen)
 
     def adjust_date_bestekkoppeling(
-        self, asset: AssetDTO, bestek_ref_uuid: str, start_datetime: datetime | None = None, end_datetime: datetime | None = None
+        self,
+        asset: AssetDTO,
+        bestek_ref_uuid: str,
+        start_datetime: datetime | None = None,
+        end_datetime: datetime | None = None,
     ) -> dict | None:
         """
         Adjusts the startdate and/or the enddate of an existing bestekkoppeling.

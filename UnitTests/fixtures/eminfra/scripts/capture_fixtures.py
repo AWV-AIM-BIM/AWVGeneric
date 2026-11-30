@@ -5,9 +5,8 @@ Fixture capture script - hit TEI/DEV (non-prod) to record real API responses.
 WARNING: Only use with non-production environments (TEI/DEV).
 Never hit production. Scramble/sanitize all data before committing fixtures.
 """
-import json
+
 import sys
-from pathlib import Path
 
 
 def main():

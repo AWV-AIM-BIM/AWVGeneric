@@ -90,7 +90,6 @@ class JWTRequester(AbstractRequester):
         kwargs["headers"] = self._apply_bearer_headers(headers, bearer_token)
         return kwargs
 
-
     def generate_authentication_token(self) -> str:
         self.requested_at = datetime.datetime.now(datetime.timezone.utc)
         # Authentication token generation

@@ -61,7 +61,9 @@ class LocatieService:
             # to do: implement a check that the relation already exists between the bron- and doel-asset.
             return self._update_locatie_via_relatie(bron_asset_uuid=bron_asset_uuid, doel_asset_uuid=doel_asset_uuid)
 
-    def update_locatie(self, bron_asset: AssetDTO, doel_asset: AssetDTO = None, wkt_geometry: str | None = None) -> None:
+    def update_locatie(
+        self, bron_asset: AssetDTO, doel_asset: AssetDTO = None, wkt_geometry: str | None = None
+    ) -> None:
         """
         Update locatie based on a WKT-string or via an existing relation
         Call this function with parameter doelAsset to set the locatie via an existing relationship.

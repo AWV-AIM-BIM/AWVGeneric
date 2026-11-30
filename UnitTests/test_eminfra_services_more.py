@@ -1,16 +1,7 @@
 from API.clients.eminfra.AssetService import AssetService
 from API.clients.eminfra.EventService import EventService
 from API.clients.eminfra.PostitService import PostitService
-from API.clients.eminfra.ToezichterService import ToezichterService
 from API.clients.eminfra.BestekService import BestekService
-from API.clients.eminfra.EMInfraDomain import (
-    QueryDTO,
-    PagingModeEnum,
-    SelectionDTO,
-    ExpressionDTO,
-    TermDTO,
-    OperatorEnum,
-)
 from UnitTests.helpers.mock_requester import MockRequester, MockResponse
 
 

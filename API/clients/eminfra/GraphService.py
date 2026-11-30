@@ -62,7 +62,9 @@ class GraphService:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return Graph.from_dict(response.json())
 
-    def get_graph(self, asset: AssetDTO, depth: int = 1, relatietypes: list | None = None, actief: bool = True) -> Graph:
+    def get_graph(
+        self, asset: AssetDTO, depth: int = 1, relatietypes: list | None = None, actief: bool = True
+    ) -> Graph:
         """
         Generate the graph, starting from an asset, searching a certain depth and for some relatieTypes
 

@@ -43,7 +43,6 @@ class FSClient:
                     total_size += len(chunk)
                     pbar.update(len(chunk))
 
-
     def download_layer_to_records(self, layer: str, chunk_size: int = 1024 * 256):
         response = self.requester.get(url=f"{layer}/query?fmt=json&projection=properties", stream=True)
         if response.status_code != 200:
@@ -58,7 +57,6 @@ class FSClient:
                     chunk_rest = yield from self._process_chunk(chunk_rest, pbar)
                 elif chunk_rest:
                     chunk_rest = yield from self._process_chunk(chunk_rest, pbar)
-
 
     @classmethod
     def _process_chunk(cls, chunk_rest, pbar) -> str:

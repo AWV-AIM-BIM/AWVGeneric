@@ -11,9 +11,7 @@ def test_emson_client_init_with_mock():
 
 
 def test_emson_test_connection():
-    requester = MockRequester(
-        {"GET:api/otl/assetrelaties": MockResponse(status_code=200, json_data={"@graph": []})}
-    )
+    requester = MockRequester({"GET:api/otl/assetrelaties": MockResponse(status_code=200, json_data={"@graph": []})})
     client = EMSONClient.__new__(EMSONClient)
     client.requester = requester
     res = client.test_connection()
@@ -52,7 +50,11 @@ def test_emson_get_assetrelatie_by_uuid():
 
 def test_emson_get_assets_by_filter():
     requester = MockRequester(
-        {"POST:api/otl/assets/search": MockResponse(status_code=200, json_data={"@graph": [{"@id": "asset/1", "naam": "A"}]})}
+        {
+            "POST:api/otl/assets/search": MockResponse(
+                status_code=200, json_data={"@graph": [{"@id": "asset/1", "naam": "A"}]}
+            )
+        }
     )
     requester.responses["POST:api/otl/assets/search"].headers = {"em-paging-next-cursor": None}
 

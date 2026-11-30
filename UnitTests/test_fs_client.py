@@ -1,5 +1,4 @@
 from API.clients.fs import FSClient
-from UnitTests.helpers.mock_requester import MockRequester, MockResponse
 
 
 def test_fs_process_chunk():
@@ -24,6 +23,7 @@ def test_fs_download_layer_to_records():
 
     class Req:
         first_part_url = ""
+
         def get(self, url="", **kwargs):
             return R()
 

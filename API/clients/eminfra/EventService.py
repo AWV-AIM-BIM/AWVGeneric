@@ -13,7 +13,6 @@ from API.clients.eminfra.EMInfraDomain import (
     TermDTO,
     OperatorEnum,
     LogicalOpEnum,
-    AssetDTO,
 )
 from utils.date_helpers import format_datetime
 
@@ -94,7 +93,11 @@ class EventService:
             created_before_copy = created_before + timedelta(days=1)
             expressions.append(
                 ExpressionDTO(
-                    terms=[TermDTO(property="createdOn", operator=OperatorEnum.LT, value=format_datetime(created_before_copy))],
+                    terms=[
+                        TermDTO(
+                            property="createdOn", operator=OperatorEnum.LT, value=format_datetime(created_before_copy)
+                        )
+                    ],
                     logicalOp=LogicalOpEnum.AND,
                 )
             )
@@ -163,5 +166,3 @@ class EventService:
             query_dto.from_ = json_dict["from"] + query_dto.size
             if query_dto.from_ >= dto_list_total:
                 break
-
-

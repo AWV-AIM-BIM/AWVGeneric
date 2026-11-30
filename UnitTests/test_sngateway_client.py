@@ -4,7 +4,11 @@ from UnitTests.helpers.mock_requester import MockRequester, MockResponse
 
 def test_sngateway_get_all_asset_filters():
     requester = MockRequester(
-        {"GET:rest/eminfra/asset-filter": MockResponse(status_code=200, json_data=[{"id": "1", "uri": "x", "enabled": True}])}
+        {
+            "GET:rest/eminfra/asset-filter": MockResponse(
+                status_code=200, json_data=[{"id": "1", "uri": "x", "enabled": True}]
+            )
+        }
     )
     client = SNGatewayClient.__new__(SNGatewayClient)
     client.requester = requester
@@ -13,9 +17,7 @@ def test_sngateway_get_all_asset_filters():
 
 
 def test_sngateway_add_new_asset_filter():
-    requester = MockRequester(
-        {"POST:rest/eminfra/asset-filter": MockResponse(status_code=200, json_data={"id": "2"})}
-    )
+    requester = MockRequester({"POST:rest/eminfra/asset-filter": MockResponse(status_code=200, json_data={"id": "2"})})
     client = SNGatewayClient.__new__(SNGatewayClient)
     client.requester = requester
     res = client.add_new_asset_filter("uri", enabled=True)
@@ -24,7 +26,11 @@ def test_sngateway_add_new_asset_filter():
 
 def test_sngateway_enable_existing():
     requester = MockRequester(
-        {"GET:rest/eminfra/asset-filter": MockResponse(status_code=200, json_data=[{"id": "1", "uri": "x", "enabled": False}])},
+        {
+            "GET:rest/eminfra/asset-filter": MockResponse(
+                status_code=200, json_data=[{"id": "1", "uri": "x", "enabled": False}]
+            )
+        },
     )
     # For put
     req = requester

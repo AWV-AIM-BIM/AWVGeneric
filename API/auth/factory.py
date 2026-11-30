@@ -45,7 +45,9 @@ class RequesterFactory:
         return CookieRequester(cookie=cookie_value, first_part_url=first_part_url.replace("services.", ""))
 
     @classmethod
-    def _create_token_requester(cls, auth_type: AuthType, env: Environment, first_part_url: str, settings_filename: str):
+    def _create_token_requester(
+        cls, auth_type: AuthType, env: Environment, first_part_url: str, settings_filename: str
+    ):
         from API.auth.settings import load_settings
 
         settings = load_settings(settings_filename)
@@ -96,4 +98,3 @@ class RequesterFactory:
             return cls._create_cookie_requester(cookie_value, first_part_url)
 
         return cls._create_token_requester(auth_type, env, first_part_url, settings_filename)
-

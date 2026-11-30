@@ -205,4 +205,3 @@ class ToezichterService:
             query_dto.from_ += query_dto.size
             if query_dto.from_ >= response["totalCount"]:
                 break
-

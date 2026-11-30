@@ -72,7 +72,9 @@ def test_asset_service_search_assets_generator_with_mock():
         size=100,
         from_=0,
         pagingMode=PagingModeEnum.OFFSET,
-        selection=SelectionDTO(expressions=[ExpressionDTO(terms=[TermDTO(property="naam", operator=OperatorEnum.EQ, value="TestAsset")])]),
+        selection=SelectionDTO(
+            expressions=[ExpressionDTO(terms=[TermDTO(property="naam", operator=OperatorEnum.EQ, value="TestAsset")])]
+        ),
     )
     results = list(service.search_assets_generator(query_dto))
     assert len(results) == 1

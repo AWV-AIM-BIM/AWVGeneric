@@ -50,7 +50,6 @@ class PostitService:
             if query_dto.from_ >= dto_list_total:
                 break
 
-
     def get_postit(self, asset_uuid: str, postit_uuid: str) -> PostitDTO | None:
         """
         Search one postit of an asset.

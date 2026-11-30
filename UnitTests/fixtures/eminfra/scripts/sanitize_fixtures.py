@@ -2,14 +2,15 @@
 """
 Data sanitization script - scramble PII, hash/replace names/emails, remap UUIDs consistently.
 """
+
 import json
 import hashlib
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 
-def consistent_uuid(uuid: str, mapping: Dict[str, str]) -> str:
+def consistent_uuid(uuid: str, mapping: dict[str, str]) -> str:
     if not uuid or uuid in mapping:
         return mapping.get(uuid, uuid)
     # Generate deterministic fake UUID
@@ -19,7 +20,7 @@ def consistent_uuid(uuid: str, mapping: Dict[str, str]) -> str:
     return fake
 
 
-def sanitize_value(value: Any, mapping: Dict[str, str], path: str = "") -> Any:
+def sanitize_value(value: Any, mapping: dict[str, str], path: str = "") -> Any:
     if isinstance(value, str):
         # Remap UUIDs
         if len(value) == 36 and value.count("-") == 4:

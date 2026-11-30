@@ -1,5 +1,4 @@
 from API.auth.abstract_requester import AbstractRequester
-from requests.exceptions import RequestException
 
 
 class Dummy(AbstractRequester):

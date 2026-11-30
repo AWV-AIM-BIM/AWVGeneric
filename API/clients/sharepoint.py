@@ -123,7 +123,6 @@ class SharepointClient:
         self.app = self._init_msal_app(self.client_id, authority, self.client_secret, use_client_credentials)
         self.parent_site_url, self.subsite_path = self._parse_site_urls(self.site_url)
 
-
     def get_access_token(self) -> str:
         """Get an access token using client credentials flow."""
         result = self.app.acquire_token_for_client(scopes=self.scopes)
@@ -461,7 +460,6 @@ class SharepointClient:
 
         return False
 
-
     def _retry_on_library_error(self, func, *args, **kwargs):
         """
         Retry a wrapped API call with exponential backoff.
@@ -590,7 +588,6 @@ class SharepointClient:
             elif "file" in item:
                 logging.info(f"Downloading: {local_item_path}")
                 self._download_file(item["id"], local_item_path, document_library_id)
-
 
     def sync_library_to_local(
         self,
@@ -857,7 +854,6 @@ class SharepointClient:
         errors += self._delete_remote_only_items(remote_items, local_names, document_library_id)
         return uploaded, updated, errors
 
-
     def sync_local_to_library(
         self,
         local_folder: str | Path,
@@ -980,7 +976,7 @@ class SharepointClient:
                         bucket_end = bucket_start + 99
                         bucket_name = f"{bucket_start:04d}-{bucket_end:04d}"
                         expected.add(bucket_name)
-                    except (ValueError, IndexError):
+                    except ValueError, IndexError:
                         pass
 
         return expected
@@ -1038,7 +1034,6 @@ class SharepointClient:
         if not ok:
             return False, reason
         return True, "Local mirror layout is valid"
-
 
     # ---------- Run Log Management ----------
 
@@ -1507,7 +1502,9 @@ def _build_arg_parser() -> "argparse.ArgumentParser":
     login_parser = subparsers.add_parser("login", parents=[common], help="Perform interactive login and persist token")
     login_parser.add_argument("--client-secret", help="Client secret (optional for device code flow)")
 
-    sync_down_parser = subparsers.add_parser("sync-down", parents=[common], help="Mirror SharePoint folder to local folder")
+    sync_down_parser = subparsers.add_parser(
+        "sync-down", parents=[common], help="Mirror SharePoint folder to local folder"
+    )
     sync_down_parser.add_argument("--remote-path", default="", help="Remote folder path (empty = entire library)")
     sync_down_parser.add_argument("--local-folder", required=True, help="Local folder to mirror into")
 
@@ -1578,7 +1575,6 @@ def _main():
         return _run_command(client, args)
     except Exception:
         return 1
-
 
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
 from API.clients.eminfra import paging
-from API.clients.eminfra.EMInfraDomain import AssetDTO
 
 
 class DummyResp:

@@ -66,7 +66,9 @@ def test_asset_service_search_assets_generator_multi_page():
         size=1,
         from_=0,
         pagingMode=PagingModeEnum.OFFSET,
-        selection=SelectionDTO(expressions=[ExpressionDTO(terms=[TermDTO(property="naam", operator=OperatorEnum.EQ, value="x")])]),
+        selection=SelectionDTO(
+            expressions=[ExpressionDTO(terms=[TermDTO(property="naam", operator=OperatorEnum.EQ, value="x")])]
+        ),
     )
     results = list(service.search_assets_generator(query_dto))
     assert len(results) == 2

@@ -1,8 +1,7 @@
-import json
 from dataclasses import dataclass
 from enum import Enum
 
-from API.clients.eminfra.EMInfraDomain import TermDTO, BaseDataclass
+from API.clients.eminfra.EMInfraDomain import BaseDataclass
 
 
 class TestEnum(Enum):
