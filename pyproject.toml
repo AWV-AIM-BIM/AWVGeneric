@@ -61,6 +61,7 @@ ignore = ["TID252"]
 
 [tool.ruff.lint.per-file-ignores]
 "code_quality/scripts/*" = ["TID252"]
+"UnitTests/**" = ["S101", "PLR2004", "T201", "TRY003", "E712"]
 
 [tool.mypy]
 python_version = "3.14"
