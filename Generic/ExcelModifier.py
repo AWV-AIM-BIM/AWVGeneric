@@ -5,7 +5,10 @@ from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
 from API.clients.eminfra.EMInfraDomain import ApplicationEnum
-from API.Enums import Environment
+from API.auth.enums import Environment
+
+
+MSG_VALUE_ENUM = "Value must be one of {'eminfra', 'elisainfra'}"
 
 
 class ExcelModifier:
@@ -58,7 +61,7 @@ class ExcelModifier:
             elif link_type == ApplicationEnum.EM_INFRA:
                 url_prefix = self.first_part_url_dict_eminfra[env]
             else:
-                raise ValueError("Value must be one of {'eminfra', 'elisainfra'}")
+                raise ValueError(MSG_VALUE_ENUM)
             # install a link
             ws[f"{column_letter}{row}"] = f'=HYPERLINK("{url_prefix}{asset_uuid}","{asset_uuid}")'
             # apply formatting
