@@ -4,6 +4,13 @@ from API.auth.abstract_requester import AbstractRequester
 from API.auth.enums import Environment, AuthType
 
 
+MSG_INVALID_ENV = "Invalid environment: %s"
+
+MSG_INVALID_AUTH_TYPE = "Invalid authentication type %s"
+
+MSG_COOKIE_REQUIRED = "cookie is required for COOKIE authentication (pass as parameter or in settings)"
+
+
 class RequesterFactory:
     first_part_url_dict = {
         Environment.PRD: "https://services.apps.mow.vlaanderen.be/",
@@ -16,7 +23,7 @@ class RequesterFactory:
     def _get_first_part_url(cls, env: Environment) -> str:
         first_part_url = cls.first_part_url_dict.get(env)
         if first_part_url is None:
-            raise ValueError(f"Invalid environment: {env}")
+            raise ValueError(MSG_INVALID_ENV % env)
         return first_part_url
 
     @classmethod
@@ -69,7 +76,7 @@ class RequesterFactory:
                 key_path=specific_settings["key_path"],
                 first_part_url=first_part_url,
             )
-        raise ValueError(f"Invalid authentication type {auth_type}")
+        raise ValueError(MSG_INVALID_AUTH_TYPE % auth_type)
 
     @classmethod
     def create_requester(
@@ -94,7 +101,7 @@ class RequesterFactory:
         if auth_type == AuthType.COOKIE:
             cookie_value = cls._resolve_cookie(authenticator, cookie, settings_filename)
             if cookie_value is None:
-                raise ValueError("cookie is required for COOKIE authentication (pass as parameter or in settings)")
+                raise ValueError(MSG_COOKIE_REQUIRED)
             return cls._create_cookie_requester(cookie_value, first_part_url)
 
         return cls._create_token_requester(auth_type, env, first_part_url, settings_filename)

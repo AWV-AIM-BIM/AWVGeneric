@@ -22,6 +22,19 @@ from utils.date_helpers import validate_dates, format_datetime
 logger = logging.getLogger(__name__)
 
 
+MSG_BESTEK_ONE_INPUT_REQUIRED = (
+    "At least one optional input parameter eDelta_dossiernummer of eDelta_besteknummer must be provided"
+)
+
+MSG_BESTEK_SINGLE = "Expected one single bestek for %s. Got %s instead."
+
+MSG_BESTEK_EXACTLY_ONE = "Exactly one of 'eDelta_besteknummer' or 'eDelta_dossiernummer' must be provided."
+
+MSG_BESTEK_EXACTLY_ONE_OLD = "Exactly one of 'eDelta_besteknummer_old' or 'eDelta_dossiernummer_old' must be provided."
+
+MSG_BESTEK_EXACTLY_ONE_NEW = "Exactly one of 'eDelta_besteknummer_new' or 'eDelta_dossiernummer_new' must be provided."
+
+
 class BestekService:
     def __init__(self, requester):
         self.requester = requester
@@ -72,9 +85,7 @@ class BestekService:
         elif eDelta_besteknummer:
             return self._get_bestekref_by_eDelta_besteknummer(eDelta_besteknummer=eDelta_besteknummer)
         else:
-            raise ValueError(
-                "At least one optional input parameter eDelta_dossiernummer of eDelta_besteknummer must be provided"
-            )
+            raise ValueError(MSG_BESTEK_ONE_INPUT_REQUIRED)
 
     def _get_bestekref_by_eDelta_dossiernummer(self, eDelta_dossiernummer: str) -> BestekRef | None:
         query_dto = QueryDTO(
@@ -101,9 +112,7 @@ class BestekService:
 
         bestekrefs_list = [BestekRef.from_dict(item) for item in response.json()["data"]]
         if len(bestekrefs_list) != 1:
-            raise ValueError(
-                f"Expected one single bestek for {eDelta_dossiernummer}. Got {len(bestekrefs_list)} instead."
-            )
+            raise ValueError(MSG_BESTEK_SINGLE % (eDelta_dossiernummer, len(bestekrefs_list)))
         return bestekrefs_list[0]
 
     def _get_bestekref_by_eDelta_besteknummer(self, eDelta_besteknummer: str) -> BestekRef | None:
@@ -129,9 +138,7 @@ class BestekService:
 
         bestekrefs_list = [BestekRef.from_dict(item) for item in response.json()["data"]]
         if len(bestekrefs_list) != 1:
-            raise ValueError(
-                f"Expected one single bestek for {eDelta_besteknummer}. Got {len(bestekrefs_list)} instead."
-            )
+            raise ValueError(MSG_BESTEK_SINGLE % (eDelta_besteknummer, len(bestekrefs_list)))
         return bestekrefs_list[0]
 
     def change_bestekkoppelingen_by_uuid(self, asset_uuid: str, bestekkoppelingen: [BestekKoppeling]) -> None:
@@ -285,7 +292,7 @@ class BestekService:
         :return: response of the API call, or None when nothing is updated.
         """
         if (eDelta_besteknummer is None) == (eDelta_dossiernummer is None):  # True if both are None or both are set
-            raise ValueError("Exactly one of 'eDelta_besteknummer' or 'eDelta_dossiernummer' must be provided.")
+            raise ValueError(MSG_BESTEK_EXACTLY_ONE)
         elif eDelta_besteknummer:
             new_bestekRef = self.get_bestekref(eDelta_besteknummer=eDelta_besteknummer)
         else:
@@ -386,7 +393,7 @@ class BestekService:
         if (eDelta_besteknummer_old is None) == (
             eDelta_dossiernummer_old is None
         ):  # True if both are None or both are set
-            raise ValueError("Exactly one of 'eDelta_besteknummer_old' or 'eDelta_dossiernummer_old' must be provided.")
+            raise ValueError(MSG_BESTEK_EXACTLY_ONE_OLD)
         elif eDelta_besteknummer_old:
             bestekref = self.get_bestekref(eDelta_besteknummer=eDelta_besteknummer_old)
         else:
@@ -400,7 +407,7 @@ class BestekService:
         if (eDelta_besteknummer_new is None) == (
             eDelta_dossiernummer_new is None
         ):  # True if both are None or both are set
-            raise ValueError("Exactly one of 'eDelta_besteknummer_new' or 'eDelta_dossiernummer_new' must be provided.")
+            raise ValueError(MSG_BESTEK_EXACTLY_ONE_NEW)
         else:
             self.add_bestekkoppeling_by_uuid(
                 asset_uuid=asset_uuid,

@@ -10,6 +10,9 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 
 
+MSG_ASSETTYPE_URI = 'Exactly one Assettype should be returned when searching for uri: "%s" Check URI.'
+
+
 class AssettypeService:
     def __init__(self, requester):
         self.requester = requester
@@ -47,7 +50,7 @@ class AssettypeService:
         json_dict = self.requester.post(url, data=query_dto.json()).json()
         assettypes = [AssettypeDTO.from_dict(item) for item in json_dict["data"]]
         if len(assettypes) != 1:
-            raise ValueError(f'Exactly one Assettype should be returned when searching for uri: "{uri}" Check URI.')
+            raise ValueError(MSG_ASSETTYPE_URI % uri)
         return assettypes[0]
 
     def get_all_assettypes_generator(self, size: int = 100) -> Generator[AssettypeDTO]:

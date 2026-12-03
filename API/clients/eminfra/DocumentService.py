@@ -7,6 +7,11 @@ from API.clients.eminfra.EMInfraDomain import AssetDocumentDTO, AssetDTO, Docume
 logger = logging.getLogger(__name__)
 
 
+MSG_LINKS_EMPTY = "The 'links' list is empty."
+
+MSG_FILE_NOT_FOUND = "File not found: %s"
+
+
 class DocumentService:
     def __init__(self, requester):
         self.requester = requester
@@ -26,7 +31,7 @@ class DocumentService:
 
         file_name = document.naam
         if not document.document["links"]:
-            raise ValueError("The 'links' list is empty.")
+            raise ValueError(MSG_LINKS_EMPTY)
         doc_link = document.document["links"][0]["href"].split("/eminfra/")[1]
         json_str = self.requester.get(doc_link).content.decode("utf-8")
         json_response = json.loads(json_str)
@@ -82,7 +87,7 @@ class DocumentService:
         :rtype: int
         """
         if not file_path.exists():
-            raise FileNotFoundError(f"File not found: {file_path}")
+            raise FileNotFoundError(MSG_FILE_NOT_FOUND % file_path)
 
         document = self._create_document(file_path=file_path)
         response = self._bulk_create(

@@ -19,12 +19,15 @@ from API.auth.settings import find_settings_file, resolve_settings_path
 logger = logging.getLogger(__name__)
 
 
+MSG_CRYPTO_REQUIRED = 'Needs module cryptography to work. Please install it with "pip install pyjwt cryptography"'
+
+MSG_TOKEN_ERROR = "Could not get the acces token: %s"
+
+
 class JWTRequester(AbstractRequester):
     def __init__(self, private_key_path: Path, client_id: str, first_part_url: str = ""):
         if "cryptography" not in sys.modules:
-            raise ModuleNotFoundError(
-                'Needs module cryptography to work. Please install it with "pip install pyjwt cryptography"'
-            )
+            raise ModuleNotFoundError(MSG_CRYPTO_REQUIRED)
 
         # Resolve path relative to settings file if it's relative
         settings_path = find_settings_file()
@@ -129,7 +132,7 @@ class JWTRequester(AbstractRequester):
             logger.error(
                 "Status:", response.status_code, "Headers:", response.headers, "Error Response:", response.content
             )
-            raise RuntimeError(f"Could not get the acces token: {response.content}")
+            raise RuntimeError(MSG_TOKEN_ERROR % response.content)
 
         response_json = response.json()
 

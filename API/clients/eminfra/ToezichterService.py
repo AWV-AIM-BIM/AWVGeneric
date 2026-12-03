@@ -19,6 +19,9 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 
 
+MSG_TOEZICHTER_BRON_INVALID = ' Parameter "bron" should be one of these values: ("PNO", "EXTERN"), not %s.'
+
+
 class ToezichterService:
     def __init__(self, requester):
         self.requester = requester
@@ -173,7 +176,7 @@ class ToezichterService:
             )
         if bron:
             if bron not in ("PNO", "EXTERN"):
-                raise ValueError(f' Parameter "bron" should be one of these values: ("PNO", "EXTERN"), not {bron}.')
+                raise ValueError(MSG_TOEZICHTER_BRON_INVALID % bron)
             expressions.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="type", operator=OperatorEnum.EQ, value=bron, logicalOp=None)],

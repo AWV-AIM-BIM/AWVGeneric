@@ -28,6 +28,41 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 
 
+MSG_CLIENT_SECRET_REQUIRED = "client_secret is required for client credentials flow"
+
+MSG_SITE_URL_REQUIRED = "site_url is required for SharepointClient operations"
+
+MSG_TENANT_ID_REQUIRED = "tenant_id is required for SharepointClient operations"
+
+MSG_TOKEN_FOUT = "Token fout: %s"
+
+MSG_SITE_FOUT = "Fout bij ophalen site: %s - %s"
+
+MSG_CREATE_FOLDER_FAILED = "Failed to create folder '%s': %s - %s"
+
+MSG_FOLDER_PATH_EMPTY = "folder_path must not be empty"
+
+MSG_DEFAULT_LIB_FAILED = "Failed to get default document library: %s - %s"
+
+MSG_LIST_CHILDREN_FAILED = "Failed to list children: %s - %s"
+
+MSG_DOWNLOAD_FAILED = "Failed to download file %s: %s - %s"
+
+MSG_GET_ITEM_FAILED = "Failed to get item %s: %s - %s"
+
+MSG_DELETE_ITEM_FAILED = "Failed to delete item %s: %s - %s"
+
+MSG_LOCAL_FILE_NOT_FOUND = "Local file not found: %s"
+
+MSG_ILLEGAL_FILENAME_CHARS = "Illegal character(s) in filename: %r"
+
+MSG_UPLOAD_FAILED = "Failed to upload %s: %s - %s"
+
+MSG_LOCAL_FOLDER_NOT_FOUND = "Local folder not found: %s"
+
+MSG_NO_VALID_TOKEN = "Geen geldige token beschikbaar. Eerst inloggen met first_login()."
+
+
 class SharepointClient:
     """
     Client for interacting with Microsoft SharePoint via the Graph API.
@@ -68,7 +103,7 @@ class SharepointClient:
     def _init_msal_app(self, client_id: str, authority: str, client_secret: str | None, use_client_credentials: bool):
         if use_client_credentials:
             if not client_secret:
-                raise ValueError("client_secret is required for client credentials flow")
+                raise ValueError(MSG_CLIENT_SECRET_REQUIRED)
             return msal.ConfidentialClientApplication(
                 client_id,
                 authority=authority,
@@ -109,7 +144,7 @@ class SharepointClient:
         )
 
         if not site_url:
-            raise ValueError("site_url is required for SharepointClient operations")
+            raise ValueError(MSG_SITE_URL_REQUIRED)
 
         self.client_id = client_id
         self.tenant_id = tenant_id
@@ -120,7 +155,7 @@ class SharepointClient:
         self.use_client_credentials = use_client_credentials
 
         if not self.tenant_id:
-            raise ValueError("tenant_id is required for SharepointClient operations")
+            raise ValueError(MSG_TENANT_ID_REQUIRED)
         authority = f"https://login.microsoftonline.com/{self.tenant_id}"
 
         self.app = self._init_msal_app(self.client_id, authority, self.client_secret, use_client_credentials)
@@ -155,7 +190,7 @@ class SharepointClient:
 
         result = self.app.acquire_token_for_client(scopes=self.scopes)
         if "access_token" not in result:
-            raise RuntimeError(f"Token fout: {result.get('error_description')}")
+            raise RuntimeError(MSG_TOKEN_FOUT % result.get("error_description"))
         self._access_token = result["access_token"]
         expires_in = result.get("expires_in", 3600)
         self._token_expires_at = now + expires_in
@@ -182,7 +217,7 @@ class SharepointClient:
         url = f"https://graph.microsoft.com/v1.0/sites/{colon_format}"
         resp = self._session.get(url, headers=headers)
         if resp.status_code != 200:
-            raise RuntimeError(f"Fout bij ophalen site: {resp.status_code} - {resp.text}")
+            raise RuntimeError(MSG_SITE_FOUT % (resp.status_code, resp.text))
         return resp.json()["id"]
 
     def list_document_libraries(self):
@@ -307,7 +342,7 @@ class SharepointClient:
         if resp.status_code in {200, 201}:
             return resp.json()
         else:
-            raise RuntimeError(f"Failed to create folder '{folder_name}': {resp.status_code} - {resp.text}")
+            raise RuntimeError(MSG_CREATE_FOLDER_FAILED % (folder_name, resp.status_code, resp.text))
 
     def _get_or_create_folder_path(
         self,
@@ -329,7 +364,7 @@ class SharepointClient:
         """
         segments = [seg for seg in folder_path.strip("/").split("/") if seg]
         if not segments:
-            raise ValueError("folder_path must not be empty")
+            raise ValueError(MSG_FOLDER_PATH_EMPTY)
 
         current_parent = "root"
         final_folder = None
@@ -348,7 +383,7 @@ class SharepointClient:
         resp = self._session.get(url, headers=headers)
         if resp.status_code == 200:
             return resp.json()["id"]
-        raise RuntimeError(f"Failed to get default document library: {resp.status_code} - {resp.text}")
+        raise RuntimeError(MSG_DEFAULT_LIB_FAILED % (resp.status_code, resp.text))
 
     # ---------- Listing & Lookup ----------
 
@@ -387,7 +422,7 @@ class SharepointClient:
             resp = self._session.get(url, headers=headers, params=params)
             params = None  # Only use $top on first request; subsequent pages use @odata.nextLink
             if resp.status_code != 200:
-                raise RuntimeError(f"Failed to list children: {resp.status_code} - {resp.text}")
+                raise RuntimeError(MSG_LIST_CHILDREN_FAILED % (resp.status_code, resp.text))
 
             data = resp.json()
             for item in data.get("value", []):
@@ -572,7 +607,7 @@ class SharepointClient:
         def _do_download():
             resp = self._session.get(url, headers=headers, stream=True)
             if resp.status_code != 200:
-                raise RuntimeError(f"Failed to download file {item_id}: {resp.status_code} - {resp.text}")
+                raise RuntimeError(MSG_DOWNLOAD_FAILED % (item_id, resp.status_code, resp.text))
             local_path.parent.mkdir(parents=True, exist_ok=True)
             bytes_written = 0
             with open(local_path, "wb") as f:
@@ -729,7 +764,7 @@ class SharepointClient:
             # First get the item to check if it's a folder
             resp = self._session.get(url, headers=headers)
             if resp.status_code != 200:
-                raise RuntimeError(f"Failed to get item {item_id}: {resp.status_code} - {resp.text}")
+                raise RuntimeError(MSG_GET_ITEM_FAILED % (item_id, resp.status_code, resp.text))
             item = resp.json()
 
             # If it's a folder, recursively delete children first
@@ -743,7 +778,7 @@ class SharepointClient:
             # Delete the item itself
             del_resp = self._session.delete(url, headers=headers)
             if del_resp.status_code not in {200, 204}:
-                raise RuntimeError(f"Failed to delete item {item_id}: {del_resp.status_code} - {del_resp.text}")
+                raise RuntimeError(MSG_DELETE_ITEM_FAILED % (item_id, del_resp.status_code, del_resp.text))
 
         self._retry_on_library_error(_do_delete)
 
@@ -771,7 +806,7 @@ class SharepointClient:
             document_library_id = self._get_default_document_library_id()
 
         if not local_path.exists():
-            raise FileNotFoundError(f"Local file not found: {local_path}")
+            raise FileNotFoundError(MSG_LOCAL_FILE_NOT_FOUND % local_path)
 
         filename = local_path.name
 
@@ -780,7 +815,7 @@ class SharepointClient:
         bad = [c for c in filename if c in illegal_chars]
         if bad:
             logger.error("Illegal character(s) in filename %r: %s", filename, "".join(sorted(set(bad))))
-            raise ValueError(f"Illegal character(s) in filename: {filename!r}")
+            raise ValueError(MSG_ILLEGAL_FILENAME_CHARS % filename)
         headers = self._get_headers()
 
         # Check for existing item with same name
@@ -821,7 +856,7 @@ class SharepointClient:
                     resp = self._session.put(upload_url, headers=headers, data=f)
 
             if resp.status_code not in {200, 201}:
-                raise RuntimeError(f"Failed to upload {filename}: {resp.status_code} - {resp.text}")
+                raise RuntimeError(MSG_UPLOAD_FAILED % (filename, resp.status_code, resp.text))
             return resp.json()
 
         return self._retry_on_library_error(_do_upload)
@@ -906,7 +941,7 @@ class SharepointClient:
             document_library_id = self._get_default_document_library_id()
 
         if not local_folder.exists():
-            raise FileNotFoundError(f"Local folder not found: {local_folder}")
+            raise FileNotFoundError(MSG_LOCAL_FOLDER_NOT_FOUND % local_folder)
 
         uploaded = 0
         updated = 0
@@ -961,7 +996,7 @@ class SharepointClient:
         try:
             local_path = Path(local_folder)
             if not local_path.exists():
-                raise FileNotFoundError(f"Local folder not found: {local_path}")
+                raise FileNotFoundError(MSG_LOCAL_FOLDER_NOT_FOUND % local_path)
 
             # Resolve/create the remote folder path
             if remote_folder_path and remote_folder_path.strip("/"):
@@ -1000,7 +1035,7 @@ class SharepointClient:
         try:
             local_path = Path(local_folder)
             if not local_path.exists():
-                raise FileNotFoundError(f"Local folder not found: {local_path}")
+                raise FileNotFoundError(MSG_LOCAL_FOLDER_NOT_FOUND % local_path)
 
             if document_library_id is None:
                 document_library_id = self._get_default_document_library_id()
@@ -1232,7 +1267,7 @@ class SharepointClient:
 
         result = app.acquire_token_interactive(scopes=scopes or ["https://graph.microsoft.com/.default"])
         if "access_token" not in result:
-            raise RuntimeError(f"Login fout: {result.get('error_description')}")
+            raise RuntimeError(MSG_TOKEN_FOUT % result.get("error_description"))
 
         result["expires_at"] = time.time() + result.get("expires_in", 3600)
         with token_file.open("w", encoding="utf-8") as f:
@@ -1337,7 +1372,7 @@ class SharepointClient:
         """
         token_data = self._load_credentials(token_file)
         if not token_data or "access_token" not in token_data:
-            raise RuntimeError("Geen geldige token beschikbaar. Eerst inloggen met first_login().")
+            raise RuntimeError(MSG_NO_VALID_TOKEN)
 
         session = requests.Session()
         session.headers.update(
@@ -1388,7 +1423,7 @@ class MsGraphUploader:
             The uploaded item dict.
         """
         if not local_path.exists():
-            raise FileNotFoundError(f"Local file not found: {local_path}")
+            raise FileNotFoundError(MSG_LOCAL_FILE_NOT_FOUND % local_path)
 
         # Resolve folder path
         if target.folder_path and target.folder_path.strip("/"):

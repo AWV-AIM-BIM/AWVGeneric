@@ -28,6 +28,9 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 
 
+MSG_LOGIN_FOUT = "Login fout: %s"
+
+
 class OneDriveClient:
     """
     Client for interacting with Microsoft OneDrive via the Graph API.
@@ -105,7 +108,7 @@ class OneDriveClient:
         """Perform an interactive login and save the token."""
         result = self.app.acquire_token_interactive(scopes=self.scopes)
         if "access_token" not in result:
-            raise RuntimeError(f"Login fout: {result.get('error_description')}")
+            raise RuntimeError(MSG_LOGIN_FOUT % result.get("error_description"))
         result["expires_at"] = time.time() + result.get("expires_in", 3600)
         self._save_token(result)
         logger.info("Token opgeslagen in %s", self.token_file.resolve())

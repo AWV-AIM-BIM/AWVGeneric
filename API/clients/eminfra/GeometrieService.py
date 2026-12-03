@@ -13,6 +13,9 @@ from API.clients.eminfra.wkt_validator import is_valid_wkt
 logger = logging.getLogger(__name__)
 
 
+MSG_WKT_INVALID = "WKT Geometry is invalid: %s."
+
+
 class GeometrieService:
     def __init__(self, requester):
         self.requester = requester
@@ -94,7 +97,7 @@ class GeometrieService:
         :return: None
         """
         if not is_valid_wkt(wkt_string=wkt_geometry):
-            raise ValueError(f"WKT Geometry is invalid: {wkt_geometry}.")
+            raise ValueError(MSG_WKT_INVALID % wkt_geometry)
         json_body = {
             "wkt": f"{wkt_geometry}",
             "niveau": f"{geometry_log.value}",

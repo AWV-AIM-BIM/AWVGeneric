@@ -5,14 +5,19 @@ from requests import Response
 from API.auth.abstract_requester import AbstractRequester
 
 
+MSG_CERT_PATH_INVALID = "%s is not a valid path. Cert file does not exist."
+
+MSG_KEY_PATH_INVALID = "%s is not a valid path. Key file does not exist."
+
+
 class CertRequester(AbstractRequester):
     def __init__(self, cert_path: str | None = None, key_path: str | None = None, first_part_url: str = ""):
         super().__init__(first_part_url=first_part_url)
 
         if not Path(cert_path).exists():
-            raise FileNotFoundError(f"{cert_path} is not a valid path. Cert file does not exist.")
+            raise FileNotFoundError(MSG_CERT_PATH_INVALID % cert_path)
         if not Path(key_path).exists():
-            raise FileNotFoundError(f"{key_path} is not a valid path. Key file does not exist.")
+            raise FileNotFoundError(MSG_KEY_PATH_INVALID % key_path)
 
         self.cert_path = cert_path
         self.key_path = key_path

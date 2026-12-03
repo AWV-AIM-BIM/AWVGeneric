@@ -7,6 +7,11 @@ from API.clients.eminfra.wkt_validator import is_valid_wkt
 logger = logging.getLogger(__name__)
 
 
+MSG_LOCATIE_ONE_PARAM_REQUIRED = 'At least one optional parameter "doel_asset_uuid" or "wkt_geom" should be provided.'
+
+MSG_WKT_INVALID = "WKT Geometry is invalid: %s."
+
+
 class LocatieService:
     def __init__(self, requester):
         self.requester = requester
@@ -54,10 +59,10 @@ class LocatieService:
         :rtype:
         """
         if not doel_asset_uuid and not wkt_geometry:
-            raise ValueError('At least one optional parameter "doel_asset_uuid" or "wkt_geom" should be provided.')
+            raise ValueError(MSG_LOCATIE_ONE_PARAM_REQUIRED)
         elif wkt_geometry:
             if not is_valid_wkt(wkt_string=wkt_geometry):
-                raise ValueError(f"WKT Geometry is invalid: {wkt_geometry}.")
+                raise ValueError(MSG_WKT_INVALID % wkt_geometry)
             return self._update_locatie_via_wkt(asset_uuid=bron_asset_uuid, wkt_geom=wkt_geometry)
         else:
             # to do: implement a check that the relation already exists between the bron- and doel-asset.

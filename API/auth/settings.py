@@ -7,6 +7,13 @@ from typing import Optional
 from API.auth.types import AWVSettings
 
 
+MSG_SETTINGS_NOT_FOUND = (
+    "Could not find %s. Searched in ./config/, ./, and parent directories.\n"
+    "Create it in a config/ folder next to where you run your code, "
+    "or based on example files in API/ folder."
+)
+
+
 def find_settings_file(filename: str = "settings_AWV_applications.json") -> Optional[Path]:
     """
     Find settings file by searching in standard locations:
@@ -49,11 +56,7 @@ def load_settings(filename: str = "settings_AWV_applications.json") -> AWVSettin
     """Load settings from standard locations."""
     settings_path = find_settings_file(filename)
     if settings_path is None:
-        raise FileNotFoundError(
-            f"Could not find {filename}. Searched in ./config/, ./, and parent directories.\n"
-            f"Create it in a config/ folder next to where you run your code, "
-            f"or based on example files in API/ folder."
-        )
+        raise FileNotFoundError(MSG_SETTINGS_NOT_FOUND % filename)
     with settings_path.open("r", encoding="utf-8") as f:
         return json.load(f)
 

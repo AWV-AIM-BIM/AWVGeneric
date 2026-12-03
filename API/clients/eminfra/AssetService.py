@@ -20,6 +20,11 @@ from API.clients.eminfra.Generic import get_kenmerktype_and_relatietype_id
 from API.clients.eminfra.BeheerobjectService import BeheerobjectService
 
 
+MSG_PARENT_TYPE_MISSING = 'Could not retrieve property "_type" from parent Asset.'
+
+MSG_UNEXPECTED_PARENT_TYPE = "Unexpected parent_asset_type: %s"
+
+
 class AssetService:
     def __init__(self, requester):
         self.requester = requester
@@ -300,7 +305,7 @@ class AssetService:
         elif _parent_type == "beheerobject":
             parent_asset = BeheerobjectService.get_beheerobject(self, beheerobject_uuid=parent_uuid)
         else:
-            raise ValueError('Could not retrieve property "_type" from parent Asset.')
+            raise ValueError(MSG_PARENT_TYPE_MISSING)
 
         if not recursive:
             # Only return the immediate parent
@@ -406,7 +411,7 @@ class AssetService:
         elif parent_assettype.value == "beheerobject":
             prefix = "beheerobjecten"
         else:
-            raise ValueError(f"Unexpected parent_asset_type: {parent_assettype.value}")
+            raise ValueError(MSG_UNEXPECTED_PARENT_TYPE % parent_assettype.value)
 
         url = f"core/api/{prefix}/{parent_asset_uuid}/assets"
 

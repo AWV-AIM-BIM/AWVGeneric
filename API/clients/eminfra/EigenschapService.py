@@ -21,6 +21,9 @@ from API.clients.eminfra.KenmerkService import KenmerkService
 logger = logging.getLogger(__name__)
 
 
+MSG_EIGENSCHAPPEN_NOT_FOUND = "Eigenschappen konden niet opgehaald worden."
+
+
 class EigenschapService:
     def __init__(self, requester):
         self.requester = requester
@@ -139,7 +142,7 @@ class EigenschapService:
         elif len(eigenschap) == 1:
             return eigenschap[0]
         else:
-            raise ValueError("Eigenschappen konden niet opgehaald worden.")
+            raise ValueError(MSG_EIGENSCHAPPEN_NOT_FOUND)
 
     def search_eigenschapwaarden(self, asset_uuid: str) -> list[EigenschapValueDTO]:
         url = f"core/api/assets/{asset_uuid}/kenmerken/cef6a3c0-fd1b-48c3-8ee0-f723e55dd02b/eigenschapwaarden"

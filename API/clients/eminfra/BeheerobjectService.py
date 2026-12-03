@@ -14,6 +14,11 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 
 
+MSG_DEFAULT_BEHEEROBJECT_NOT_FOUND = "Default beheerobjecttype 'INSTAL (Beheerobject)' not found"
+
+MSG_REMOVE_PARENT_FAILED = "Failed to remove parent from asset: %s"
+
+
 class BeheerobjectService:
     def __init__(self, requester):
         self.requester = requester
@@ -80,7 +85,7 @@ class BeheerobjectService:
             beheerobjecttypes = self.get_beheerobjecttypes()
             default_beheerobjecttype = [item for item in beheerobjecttypes if item.naam == "INSTAL (Beheerobject)"]
             if not default_beheerobjecttype:
-                raise ValueError("Default beheerobjecttype 'INSTAL (Beheerobject)' not found")
+                raise ValueError(MSG_DEFAULT_BEHEEROBJECT_NOT_FOUND)
             beheerobjecttype = default_beheerobjecttype[0]
         json_body = {"naam": naam, "typeUuid": beheerobjecttype.uuid}
         url = "core/api/beheerobjecten"
@@ -160,7 +165,7 @@ class BeheerobjectService:
         url = f"core/api/beheerobjecten/{parent_asset_uuid}/assets/ops/remove"
         response = self.requester.put(url=url, json=payload)
         if response.status_code != 202:
-            raise ProcessLookupError(f"Failed to remove parent from asset: {response.text}")
+            raise ProcessLookupError(MSG_REMOVE_PARENT_FAILED % response.text)
         return response.json()
 
     def remove_asset_from_parent(self, asset: AssetDTO, parent_asset: AssetDTO) -> dict:

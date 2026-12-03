@@ -17,6 +17,9 @@ from API.clients.eminfra.AssetService import AssetService
 from API.clients.eminfra.Generic import get_kenmerktype_and_relatietype_id
 
 
+MSG_RELATIE_ONE_PARAM_REQUIRED = 'At least one optional parameter "bronAsset" or "doelAsset" must be provided.'
+
+
 class RelatieService:
     def __init__(self, requester):
         self.requester = requester
@@ -107,7 +110,7 @@ class RelatieService:
 
     def search_assetrelatie_otl(self, bron_asset_uuid: str | None = None, doel_asset_uuid: str | None = None) -> dict:
         if bron_asset_uuid is None and doel_asset_uuid is None:
-            raise ValueError('At least one optional parameter "bronAsset" or "doelAsset" must be provided.')
+            raise ValueError(MSG_RELATIE_ONE_PARAM_REQUIRED)
         json_body = {"filters": {}}
         if bron_asset_uuid:
             json_body["filters"]["bronAsset"] = bron_asset_uuid

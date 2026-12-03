@@ -9,6 +9,13 @@ from API.auth.enums import AuthType, Environment
 from API.auth.factory import RequesterFactory
 
 
+MSG_EMSON_RESOURCE_FAILED = "EMSON request failed (%s) for resource '%s': %s"
+
+MSG_EMSON_ASSET_FAILED = "EMSON request failed (%s) for asset '%s': %s"
+
+MSG_EMSON_ASSETRELATIE_FAILED = "EMSON request failed (%s) for assetrelatie '%s': %s"
+
+
 @dataclass
 class Query(BaseDataclass):
     """DTO for EMSON cursor-based search endpoints."""
@@ -73,8 +80,7 @@ class EMSONClient:
             response = self.requester.post(url=f"api/otl/{resource}/search", data=query.json())
             if response.status_code != 200:
                 raise ProcessLookupError(
-                    f"EMSON request failed ({response.status_code}) for resource '{resource}': "
-                    f"{response.content.decode('utf-8')}"
+                    MSG_EMSON_RESOURCE_FAILED % (response.status_code, resource, response.content.decode("utf-8"))
                 )
             data = response.json().get("@graph", [])
             cursor = response.headers.get("em-paging-next-cursor")
@@ -90,7 +96,7 @@ class EMSONClient:
         response = self.requester.get(url=f"api/otl/assets/{uuid}")
         if response.status_code != 200:
             raise ProcessLookupError(
-                f"EMSON request failed ({response.status_code}) for asset '{uuid}': {response.content.decode('utf-8')}"
+                MSG_EMSON_ASSET_FAILED % (response.status_code, uuid, response.content.decode("utf-8"))
             )
         return response.json()
 
@@ -98,8 +104,7 @@ class EMSONClient:
         response = self.requester.get(url=f"api/otl/assetrelaties/{uuid}")
         if response.status_code != 200:
             raise ProcessLookupError(
-                f"EMSON request failed ({response.status_code}) for assetrelatie '{uuid}': "
-                f"{response.content.decode('utf-8')}"
+                MSG_EMSON_ASSETRELATIE_FAILED % (response.status_code, uuid, response.content.decode("utf-8"))
             )
         return response.json()
 

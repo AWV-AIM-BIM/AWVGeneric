@@ -8,6 +8,11 @@ from requests.exceptions import RequestException
 from urllib3.util.retry import Retry
 
 
+MSG_RETRIES_MIN = "retries must be at least 1"
+
+MSG_REQUEST_FAILED = "%s request failed after %s retries. Last response: %s\nError details: %s%s"
+
+
 class AbstractRequester(Session, metaclass=abc.ABCMeta):
     """A `requests.Session` with a base URL prefix and simple retry behavior.
 
@@ -48,7 +53,7 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
         self.default_timeout = timeout
 
         if retries < 1:
-            raise ValueError("retries must be at least 1")
+            raise ValueError(MSG_RETRIES_MIN)
         self.retries = retries
         self.retry_status_codes = retry_status_codes
         self.backoff_factor = backoff_factor
@@ -138,10 +143,7 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
         exception_summary = f"\nLast exception: {last_exception}" if last_exception is not None else ""
 
         raise RuntimeError(
-            f"{method} request failed after {self.retries} retries. "
-            f"Last response: {response_summary}\n"
-            f"Error details: {error_details}"
-            f"{exception_summary}"
+            MSG_REQUEST_FAILED % (method, self.retries, response_summary, error_details, exception_summary)
         )
 
     def _get_error_details_from_response(self, response: Optional[Response]) -> object:
