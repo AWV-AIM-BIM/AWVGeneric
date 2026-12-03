@@ -10,6 +10,8 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 from API.clients.eminfra.wkt_validator import is_valid_wkt
 
+logger = logging.getLogger(__name__)
+
 
 class GeometrieService:
     def __init__(self, requester):
@@ -27,7 +29,7 @@ class GeometrieService:
         """
         response = self.requester.get(url=f"core/api/assets/{asset_uuid}/kenmerken/{self.GEOMETRIE_UUID}")
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return GeometrieKenmerk.from_dict(response.json())
 
@@ -57,7 +59,7 @@ class GeometrieService:
             url=f"core/api/assets/{asset_uuid}/kenmerken/{self.GEOMETRIE_UUID}/logs/{log_id}"
         )
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def delete_geometrie(self, asset: AssetDTO, log_id: str) -> None:
@@ -103,7 +105,7 @@ class GeometrieService:
             url=f"core/api/assets/{asset_uuid}/kenmerken/{self.GEOMETRIE_UUID}/logs", data=json.dumps(json_body)
         )
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def add_geometrie(

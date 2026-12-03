@@ -1,5 +1,7 @@
 import logging
 
+logger = logging.getLogger(__name__)
+
 
 class OnderdeelService:
     def __init__(self, requester):
@@ -10,6 +12,6 @@ class OnderdeelService:
         url = "core/api/onderdelen"
         response = self.requester.post(url, json=json_body)
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json()

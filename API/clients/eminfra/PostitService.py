@@ -13,6 +13,8 @@ from API.clients.eminfra.EMInfraDomain import (
 from utils.date_helpers import validate_dates, format_datetime
 from utils.query_dto_helpers import add_expression
 
+logger = logging.getLogger(__name__)
+
 
 class PostitService:
     def __init__(self, requester):
@@ -64,7 +66,7 @@ class PostitService:
 
         response = self.requester.get(url)
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return PostitDTO.from_dict(response.json())
 
@@ -88,7 +90,7 @@ class PostitService:
         url = f"core/api/assets/{asset_uuid}/postits"
         response = self.requester.post(url, json=json_body)
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json()
 
@@ -139,7 +141,7 @@ class PostitService:
         url = f"core/api/assets/{asset_uuid}/postits/{postit_uuid}"
         response = self.requester.put(url, json=json_body)
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json()
 
@@ -156,6 +158,6 @@ class PostitService:
         url = f"core/api/assets/{asset_uuid}/postits/ops/remove"
         response = self.requester.put(url, json=json_body)
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response

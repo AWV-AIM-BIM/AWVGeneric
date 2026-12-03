@@ -16,6 +16,8 @@ from requests import Response
 from API.auth.abstract_requester import AbstractRequester
 from API.auth.settings import find_settings_file, resolve_settings_path
 
+logger = logging.getLogger(__name__)
+
 
 class JWTRequester(AbstractRequester):
     def __init__(self, private_key_path: Path, client_id: str, first_part_url: str = ""):
@@ -124,7 +126,7 @@ class JWTRequester(AbstractRequester):
 
         # Check for HTTP codes other than 200
         if response.status_code != 200:
-            logging.error(
+            logger.error(
                 "Status:", response.status_code, "Headers:", response.headers, "Error Response:", response.content
             )
             raise RuntimeError(f"Could not get the acces token: {response.content}")

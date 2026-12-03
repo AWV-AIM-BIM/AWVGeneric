@@ -19,6 +19,8 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 from utils.date_helpers import validate_dates, format_datetime
 
+logger = logging.getLogger(__name__)
+
 
 class BestekService:
     def __init__(self, requester):
@@ -37,7 +39,7 @@ class BestekService:
             url=f"core/api/installaties/{asset_uuid}/kenmerken/{self.BESTEKKOPPELING_UUID}/bestekken"
         )
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
         return [BestekKoppeling.from_dict(item) for item in response.json()["data"]]
@@ -94,7 +96,7 @@ class BestekService:
 
         response = self.requester.post("core/api/bestekrefs/search", data=query_dto.json())
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
         bestekrefs_list = [BestekRef.from_dict(item) for item in response.json()["data"]]
@@ -122,7 +124,7 @@ class BestekService:
 
         response = self.requester.post("core/api/bestekrefs/search", data=query_dto.json())
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
         bestekrefs_list = [BestekRef.from_dict(item) for item in response.json()["data"]]
@@ -147,7 +149,7 @@ class BestekService:
             data=json.dumps({"data": [item.asdict() for item in bestekkoppelingen]}),
         )
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def change_bestekkoppelingen(self, asset: AssetDTO, bestekkoppelingen: [BestekKoppeling]) -> None:

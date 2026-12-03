@@ -18,6 +18,8 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 from API.clients.eminfra.KenmerkService import KenmerkService
 
+logger = logging.getLogger(__name__)
+
 
 class EigenschapService:
     def __init__(self, requester):
@@ -66,7 +68,7 @@ class EigenschapService:
 
         response = self.requester.post("core/api/eigenschappen/search", data=query_dto.json())
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
         return [Eigenschap.from_dict(item) for item in response.json()["data"]]
@@ -99,7 +101,7 @@ class EigenschapService:
             url=f"core/api/assets/{asset_uuid}/kenmerken/{kenmerk_uuid}/eigenschapwaarden", json=request_body
         )
         if response.status_code != 202:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def update_eigenschap(self, asset: AssetDTO, eigenschap: EigenschapValueDTO | EigenschapValueUpdateDTO) -> None:
@@ -143,7 +145,7 @@ class EigenschapService:
         url = f"core/api/assets/{asset_uuid}/kenmerken/cef6a3c0-fd1b-48c3-8ee0-f723e55dd02b/eigenschapwaarden"
         response = self.requester.post(url=url)
         if response.status_code != 200:
-            logging.error(response)
+            logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
         return [EigenschapValueDTO.from_dict(item) for item in response.json()["data"]]

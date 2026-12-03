@@ -4,6 +4,8 @@ from pathlib import Path
 from collections.abc import Generator
 from API.clients.eminfra.EMInfraDomain import AssetDocumentDTO, AssetDTO, DocumentCategorieEnum, DocumentDTO
 
+logger = logging.getLogger(__name__)
+
 
 class DocumentService:
     def __init__(self, requester):
@@ -34,7 +36,7 @@ class DocumentService:
         file = self.requester.get(doc_download_link)
 
         with open(f"{directory}/{file_name}", "wb") as f:
-            logging.info(f"Writing file {file_name} to temp location: {directory}.")
+            logger.info(f"Writing file {file_name} to temp location: {directory}.")
             f.write(file.content)
             return directory / file_name
 
