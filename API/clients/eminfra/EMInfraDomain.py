@@ -539,6 +539,8 @@ class Generator(BaseDataclass):
 @dataclass
 class EntryObjectContent(BaseDataclass):
     value: dict
+    _type: str | None = None
+    type: str | None = None
 
 
 @dataclass
