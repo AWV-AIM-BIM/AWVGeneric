@@ -695,6 +695,15 @@ class SharepointClient:
             raise FileNotFoundError(f"Local file not found: {local_path}")
 
         filename = local_path.name
+
+        # SharePoint/Windows do not allow certain characters in file names
+        illegal_chars = set('<>:"/\\|?*')
+        bad = [c for c in filename if c in illegal_chars]
+        if bad:
+            logging.error(
+                "Illegal character(s) in filename %r: %s", filename, "".join(sorted(set(bad)))
+            )
+            raise ValueError(f"Illegal character(s) in filename: {filename!r}")
         headers = self._get_headers()
 
         # Check for existing item with same name
