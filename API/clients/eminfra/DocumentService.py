@@ -36,7 +36,7 @@ class DocumentService:
         file = self.requester.get(doc_download_link)
 
         with open(f"{directory}/{file_name}", "wb") as f:
-            logger.info(f"Writing file {file_name} to temp location: {directory}.")
+            logger.info("Writing file %s to temp location: %s.", file_name, directory)
             f.write(file.content)
             return directory / file_name
 

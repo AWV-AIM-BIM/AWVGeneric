@@ -108,7 +108,7 @@ class OneDriveClient:
             raise RuntimeError(f"Login fout: {result.get('error_description')}")
         result["expires_at"] = time.time() + result.get("expires_in", 3600)
         self._save_token(result)
-        logger.info(f"Token opgeslagen in {self.token_file.resolve()}")
+        logger.info("Token opgeslagen in %s", self.token_file.resolve())
 
     def get_access_token(self) -> str:
         """Return a valid access token, refreshing if needed."""
@@ -166,13 +166,13 @@ class OneDriveClient:
         list_url = "https://graph.microsoft.com/v1.0/me/drive/root/children"
         resp = requests.get(list_url, headers=headers)
         if resp.status_code != 200:
-            logger.error(f"Fout bij ophalen lijst: {resp.status_code} - {resp.text}")
+            logger.error("Fout bij ophalen lijst: %s - %s", resp.status_code, resp.text)
             return
 
         items = resp.json().get("value", [])
         match = next((i for i in items if i["name"].lower() == filename.lower()), None)
         if not match:
-            logger.warning(f"Bestand '{filename}' niet gevonden in root")
+            logger.warning("Bestand '%s' niet gevonden in root", filename)
             return
 
         file_id = match["id"]
@@ -183,9 +183,9 @@ class OneDriveClient:
             with open(save_path, "wb") as f:
                 for chunk in download_resp.iter_content(chunk_size=8192):
                     f.write(chunk)
-            logger.info(f"✅ Bestand '{filename}' gedownload naar {save_path}")
+            logger.info("✅ Bestand '%s' gedownload naar %s", filename, save_path)
         else:
-            logger.error(f"Fout bij downloaden: {download_resp.status_code} - {download_resp.text}")
+            logger.error("Fout bij downloaden: %s - %s", download_resp.status_code, download_resp.text)
 
     def upload_file(self, local_path: Path, onedrive_path: str | None = None):
         """
@@ -198,22 +198,22 @@ class OneDriveClient:
 
         local_path = Path(local_path)
         if not local_path.exists():
-            logger.error(f"Lokaal bestand '{local_path}' bestaat niet")
+            logger.error("Lokaal bestand '%s' bestaat niet", local_path)
             return
 
         if not onedrive_path:
             onedrive_path = local_path.name  # zelfde bestandsnaam
 
         url = f"https://graph.microsoft.com/v1.0/me/drive/root:/{onedrive_path}:/content"
-        logger.info(f"⏫ Uploaden van '{local_path}' naar '{onedrive_path}' in OneDrive...")
+        logger.info("⏫ Uploaden van '%s' naar '%s' in OneDrive...", local_path, onedrive_path)
 
         with open(local_path, "rb") as f:
             resp = requests.put(url, headers=headers, data=f)
 
         if resp.status_code in {200, 201}:
-            logger.info(f"✅ Bestand succesvol geüpload als '{onedrive_path}'")
+            logger.info("✅ Bestand succesvol geüpload als '%s'", onedrive_path)
         else:
-            logger.error(f"Fout bij upload: {resp.status_code} - {resp.text}")
+            logger.error("Fout bij upload: %s - %s", resp.status_code, resp.text)
 
 
 # ---------- Gebruik ----------

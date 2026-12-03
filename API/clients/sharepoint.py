@@ -483,7 +483,11 @@ class SharepointClient:
                     raise
                 delay = min(base_delay * (2**attempt) + random.uniform(0, 1), max_delay)
                 logger.warning(
-                    f"Retryable error (attempt {attempt + 1}/{max_retries}): {exc}. Waiting {delay:.1f}s..."
+                    "Retryable error (attempt %s/%s): %s. Waiting %.1fs...",
+                    attempt + 1,
+                    max_retries,
+                    exc,
+                    delay,
                 )
                 time.sleep(delay)
 
@@ -548,16 +552,16 @@ class SharepointClient:
         if not name:
             return True
         if self._is_temporary_workbook(name):
-            logger.debug(f"Skipping temporary workbook: {name}")
+            logger.debug("Skipping temporary workbook: %s", name)
             return True
         if not self._is_safe_name(name):
-            logger.debug(f"Skipping unsafe name: {name}")
+            logger.debug("Skipping unsafe name: %s", name)
             return True
         if is_root and apply_root_filter and not self._is_expected_root_folder_name(name):
-            logger.debug(f"Skipping unexpected root folder: {name}")
+            logger.debug("Skipping unexpected root folder: %s", name)
             return True
         if self._should_skip(name):
-            logger.debug(f"Skipping control folder: {name}")
+            logger.debug("Skipping control folder: %s", name)
             return True
         return False
 
@@ -588,7 +592,7 @@ class SharepointClient:
                     item["id"], local_item_path, document_library_id, is_root=False, apply_root_filter=apply_root_filter
                 )
             elif "file" in item:
-                logger.info(f"Downloading: {local_item_path}")
+                logger.info("Downloading: %s", local_item_path)
                 self._download_file(item["id"], local_item_path, document_library_id)
 
     def sync_library_to_local(
@@ -629,7 +633,7 @@ class SharepointClient:
 
             return True
         except Exception as exc:
-            logger.error(f"sync_library_to_local failed: {exc}")
+            logger.error("sync_library_to_local failed: %s", exc)
             return False
 
     # ---------- Deletion ----------
@@ -702,9 +706,7 @@ class SharepointClient:
         illegal_chars = set('<>:"/\\|?*')
         bad = [c for c in filename if c in illegal_chars]
         if bad:
-            logger.error(
-                "Illegal character(s) in filename %r: %s", filename, "".join(sorted(set(bad)))
-            )
+            logger.error("Illegal character(s) in filename %r: %s", filename, "".join(sorted(set(bad))))
             raise ValueError(f"Illegal character(s) in filename: {filename!r}")
         headers = self._get_headers()
 
@@ -713,7 +715,7 @@ class SharepointClient:
 
         # If there's a folder with the same name, delete it first
         if existing and "folder" in existing:
-            logger.info(f"Removing conflicting folder: {filename}")
+            logger.info("Removing conflicting folder: %s", filename)
             self._delete_drive_item_recursive(existing["id"], document_library_id)
             existing = None
 
@@ -789,12 +791,12 @@ class SharepointClient:
         try:
             self._upload_or_update_file(local_file, parent_id, document_library_id)
             if remote_item and "file" in remote_item:
-                logger.info(f"Updated: {name}")
+                logger.info("Updated: %s", name)
                 return 0, 1
-            logger.info(f"Uploaded: {name}")
+            logger.info("Uploaded: %s", name)
             return 1, 0
         except Exception as exc:
-            logger.error(f"Failed to upload {name}: {exc}")
+            logger.error("Failed to upload %s: %s", name, exc)
             raise
 
     def _delete_remote_only_items(
@@ -809,11 +811,11 @@ class SharepointClient:
             if name in local_names or self._should_skip(name):
                 continue
             try:
-                logger.info(f"Deleting remote-only item: {name}")
+                logger.info("Deleting remote-only item: %s", name)
                 self._delete_library_item_recursive(remote_item["id"], document_library_id)
             except Exception as exc:
                 errors += 1
-                logger.error(f"Failed to delete remote item {name}: {exc}")
+                logger.error("Failed to delete remote item %s: %s", name, exc)
         return errors
 
     def _sync_local_dir_to_library(
@@ -845,7 +847,7 @@ class SharepointClient:
             local_names.add(name)
 
             if self._should_skip_local_item(name):
-                logger.debug(f"Skipping local item: {name}")
+                logger.debug("Skipping local item: %s", name)
                 continue
 
             if local_item.is_dir():
@@ -898,10 +900,10 @@ class SharepointClient:
             # Sync
             uploaded, updated, errors = self._sync_local_dir_to_library(local_path, parent_id, document_library_id)
 
-            logger.info(f"sync_local_to_library summary: uploaded={uploaded}, updated={updated}, errors={errors}")
+            logger.info("sync_local_to_library summary: uploaded=%s, updated=%s, errors=%s", uploaded, updated, errors)
             return errors == 0
         except Exception as exc:
-            logger.error(f"sync_local_to_library failed: {exc}")
+            logger.error("sync_local_to_library failed: %s", exc)
             return False
 
     def upload_folder_to_library(
@@ -944,15 +946,15 @@ class SharepointClient:
                 try:
                     self._upload_or_update_file(local_file, "root", document_library_id)
                     uploaded += 1
-                    logger.info(f"Uploaded: {local_file.name}")
+                    logger.info("Uploaded: %s", local_file.name)
                 except Exception as exc:
                     errors += 1
-                    logger.error(f"Failed to upload {local_file.name}: {exc}")
+                    logger.error("Failed to upload %s: %s", local_file.name, exc)
 
-            logger.info(f"upload_folder_to_library summary: uploaded={uploaded}, errors={errors}")
+            logger.info("upload_folder_to_library summary: uploaded=%s, errors=%s", uploaded, errors)
             return errors == 0
         except Exception as exc:
-            logger.error(f"upload_folder_to_library failed: {exc}")
+            logger.error("upload_folder_to_library failed: %s", exc)
             return False
 
     # ---------- Local Mirror Validation ----------
@@ -1024,7 +1026,7 @@ class SharepointClient:
             bucket_dir = local_path / bucket
             if not bucket_dir.exists():
                 bucket_dir.mkdir(parents=True, exist_ok=True)
-                logger.info(f"Created missing bucket folder: {bucket}")
+                logger.info("Created missing bucket folder: %s", bucket)
         existing_buckets = [b for b in expected_buckets if (local_path / b).exists()]
         if not existing_buckets:
             return False, "No bucket folders present in local mirror"
@@ -1103,9 +1105,9 @@ class SharepointClient:
         for old_log in log_files[keep:]:
             try:
                 old_log.unlink()
-                logger.info(f"Pruned old run log: {old_log.name}")
+                logger.info("Pruned old run log: %s", old_log.name)
             except Exception as exc:
-                logger.warning(f"Failed to prune {old_log.name}: {exc}")
+                logger.warning("Failed to prune %s: %s", old_log.name, exc)
 
     # ---------- Token persistence ----------
 
@@ -1162,7 +1164,7 @@ class SharepointClient:
         result["expires_at"] = time.time() + result.get("expires_in", 3600)
         with token_file.open("w", encoding="utf-8") as f:
             json.dump(result, f, indent=2)
-        logger.info(f"Token opgeslagen in {token_file.resolve()}")
+        logger.info("Token opgeslagen in %s", token_file.resolve())
 
         return result["access_token"]
 
@@ -1244,7 +1246,7 @@ class SharepointClient:
             self._save_token(refreshed, token_file)
             return refreshed
         else:
-            logger.warning(f"Kon token niet verversen: {refreshed.get('error_description')}")
+            logger.warning("Kon token niet verversen: %s", refreshed.get("error_description"))
             return {}
 
     def _build_service(self, token_file: Path | None = None) -> requests.Session:
@@ -1489,7 +1491,7 @@ def upload_after_run(
         set_phase("sharepoint_upload", "completed" if success else "failed")
         return success
     except Exception as exc:
-        logger.error(f"upload_after_run failed: {exc}")
+        logger.error("upload_after_run failed: %s", exc)
         set_phase("sharepoint_upload", "failed")
         return False
 
