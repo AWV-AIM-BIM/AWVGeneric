@@ -510,7 +510,7 @@ class SharepointClient:
             text = resp.text.lower()
             if any(kw in text for kw in ("rate limit", "quota", "throttle", "too many requests")):
                 return True
-        except Exception:
+        except (AttributeError, UnicodeDecodeError):
             pass
         return False
 
