@@ -7,10 +7,10 @@ class Dummy(AbstractRequester):
 
 
 def test_abstract_requester_init_bad_retries():
-    try:
+    import pytest
+
+    with pytest.raises(ValueError):
         Dummy.__init__(Dummy())
-    except Exception:
-        pass
 
 
 def test_abstract_requester_error_details_json():
