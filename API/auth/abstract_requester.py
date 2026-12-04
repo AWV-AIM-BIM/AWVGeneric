@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from requests import Response, Session
 from requests.adapters import HTTPAdapter
-from requests.exceptions import RequestException
+from requests.exceptions import RequestException, JSONDecodeError
 from urllib3.util.retry import Retry
 
 
@@ -162,15 +162,18 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
         if response is None:
             return None
 
+        # Try JSON first
         try:
             payload = response.json()
-        except Exception:
-            pass
-        else:
+        except JSONDecodeError:
+            payload = None
+
+        if payload is not None:
             if isinstance(payload, dict):
                 return payload.get("message", payload)
             return payload
 
+        # Fallback to text decoding
         try:
             return response.content.decode("utf-8", errors="replace")
         except Exception:
