@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import msal
 import requests
 
-from API.auth.settings_loader import load_settings
+from API.auth.settings import load_settings
 from API.constants.http import (
     HTTP_OK,
     HTTP_CREATED,
@@ -96,18 +96,16 @@ class SharepointClient:
         site_url: str | None,
         client_secret: str | None,
     ) -> tuple[str | None, str | None, str | None, str | None]:
-        if all([client_id, tenant_id, site_url]) and client_secret is not None:
+        # If all required values provided, no need for settings file
+        if all(v is not None for v in (client_id, tenant_id, site_url)) and client_secret is not None:
             return client_id, tenant_id, site_url, client_secret
-        try:
-            from API.auth.settings import load_settings
 
-            settings = load_settings("settings_sharepoint.json")
-            client_id = client_id or settings.get("client_id")
-            tenant_id = tenant_id or settings.get("tenant_id")
-            site_url = site_url or settings.get("site_url")
-            client_secret = client_secret or settings.get("secret") or settings.get("client_secret")
-        except Exception:
-            pass
+        settings = load_settings("settings_sharepoint.json")
+        client_id = client_id or settings.get("client_id")
+        tenant_id = tenant_id or settings.get("tenant_id")
+        site_url = site_url or settings.get("site_url")
+        client_secret = client_secret or settings.get("secret") or settings.get("client_secret")
+
         return client_id, tenant_id, site_url, client_secret
 
     def _init_msal_app(self, client_id: str, authority: str, client_secret: str | None, use_client_credentials: bool):
