@@ -1729,8 +1729,8 @@ if __name__ == "__main__":
 
     try:
         token = client.get_access_token()
-    except Exception as e:
-        pass
+    except Exception as e:  # demo code - token optional, log and continue
+        logger.debug("Demo token acquisition failed: %s", e)
 
     client.list_document_libraries()
 
