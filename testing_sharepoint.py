@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 config_path = Path(__file__).parent.parent / "config" / "settings_Sharepoint.json"
-with open(config_path) as f:
+with config_path.open() as f:
     config = json.load(f)
 
 if __name__ == '__main__':
