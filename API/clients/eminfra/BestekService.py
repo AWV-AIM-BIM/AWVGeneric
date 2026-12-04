@@ -17,7 +17,7 @@ from API.clients.eminfra.EMInfraDomain import (
     BestekKoppelingStatusEnum,
     AssetDTO,
 )
-from utils.date_helpers import validate_dates, format_datetime
+from API.clients.eminfra.date_helpers import validate_dates, format_datetime
 from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 logger = logging.getLogger(__name__)

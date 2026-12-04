@@ -14,7 +14,7 @@ from API.clients.eminfra.EMInfraDomain import (
     OperatorEnum,
     LogicalOpEnum,
 )
-from utils.date_helpers import format_datetime
+from API.clients.eminfra.date_helpers import format_datetime
 
 
 MSG_EVENT_ONE_PARAM_REQUIRED = "At least one parameter must be provided."

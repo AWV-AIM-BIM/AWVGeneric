@@ -10,7 +10,7 @@ from API.clients.eminfra.EMInfraDomain import (
     OperatorEnum,
     LogicalOpEnum,
 )
-from utils.date_helpers import validate_dates, format_datetime
+from API.clients.eminfra.date_helpers import validate_dates, format_datetime
 from utils.query_dto_helpers import add_expression
 from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
