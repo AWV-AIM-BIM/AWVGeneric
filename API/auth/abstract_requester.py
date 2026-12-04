@@ -176,5 +176,5 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
         # Fallback to text decoding
         try:
             return response.content.decode("utf-8", errors="replace")
-        except Exception:
+        except UnicodeDecodeError:
             return response.content

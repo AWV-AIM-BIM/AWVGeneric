@@ -14,7 +14,7 @@ def is_valid_wkt(wkt_string: str) -> bool:
         return False
     try:
         geom = wkt.loads(wkt_string)
-    except (ShapelyError, Exception):
+    except ShapelyError:
         return False
     else:
         return geom.is_valid
