@@ -15,6 +15,7 @@ from API.clients.eminfra.EMInfraDomain import (
     LogicalOpEnum,
 )
 from API.clients.eminfra.date_helpers import format_datetime
+from API.clients.eminfra.quero_dto_helpers import EventSearchCriteria
 
 
 MSG_EVENT_ONE_PARAM_REQUIRED = "At least one parameter must be provided."
@@ -133,12 +134,7 @@ class EventService:
 
     def search_events_by_uuid_generator(
         self,
-        asset_uuid: str,
-        created_after: datetime | None = None,
-        created_before: datetime | None = None,
-        created_by: IdentiteitKenmerk = None,
-        event_type: EventType = None,
-        event_context: EventContext = None,
+        criteria: EventSearchCriteria,
     ) -> Generator[Event]:
         """
         Search the history of em-infra, called events
@@ -147,7 +143,17 @@ class EventService:
         Additional postprocessing filtering outside the function is required to narrow down the events to
          a more restricted time range.
         """
-        if all(p is None for p in (asset_uuid, created_after, created_before, created_by, event_type, event_context)):
+        if all(
+            p is None
+            for p in (
+                criteria.asset_uuid,
+                criteria.created_after,
+                criteria.created_before,
+                criteria.created_by,
+                criteria.event_type,
+                criteria.event_context,
+            )
+        ):
             raise ValueError(MSG_EVENT_ONE_PARAM_REQUIRED)
 
         query_dto = QueryDTO(
@@ -155,7 +161,12 @@ class EventService:
         )
 
         expressions = self._build_event_search_expressions(
-            asset_uuid, created_after, created_before, created_by, event_type, event_context
+            criteria.asset_uuid,
+            criteria.created_after,
+            criteria.created_before,
+            criteria.created_by,
+            criteria.event_type,
+            criteria.event_context,
         )
         query_dto.selection.expressions = expressions
         if query_dto.selection.expressions:

@@ -74,6 +74,14 @@ MSG_LOCAL_FOLDER_NOT_FOUND = "Local folder not found: %s"
 MSG_NO_VALID_TOKEN = "Geen geldige token beschikbaar. Eerst inloggen met first_login()."
 
 
+@dataclass
+class SharepointCredentials:
+    client_id: str | None = None
+    tenant_id: str | None = None
+    site_url: str | None = None
+    client_secret: str | None = None
+
+
 class SharepointClient:
     """
     Client for interacting with Microsoft SharePoint via the Graph API.
@@ -134,10 +142,7 @@ class SharepointClient:
 
     def __init__(
         self,
-        client_id: str | None = None,
-        tenant_id: str | None = None,
-        site_url: str | None = None,
-        client_secret: str | None = None,
+        credentials: SharepointCredentials | None = None,
         scopes: list | None = None,
         token_file: Path | None = None,
         use_client_credentials: bool = True,
@@ -148,8 +153,15 @@ class SharepointClient:
         """
         Initialize the SharePoint client.
         """
+        if credentials is None:
+            credentials = SharepointCredentials(
+                client_id=kwargs.pop("client_id", None),
+                tenant_id=kwargs.pop("tenant_id", None),
+                site_url=kwargs.pop("site_url", None),
+                client_secret=kwargs.pop("client_secret", None),
+            )
         client_id, tenant_id, site_url, client_secret = self._load_settings_fallback(
-            client_id, tenant_id, site_url, client_secret
+            credentials.client_id, credentials.tenant_id, credentials.site_url, credentials.client_secret
         )
 
         if not site_url:
@@ -1107,7 +1119,7 @@ class SharepointClient:
                         bucket_end = bucket_start + 99
                         bucket_name = f"{bucket_start:04d}-{bucket_end:04d}"
                         expected.add(bucket_name)
-                    except ValueError, IndexError:
+                    except (ValueError, IndexError):
                         pass
 
         return expected

@@ -6,7 +6,7 @@ from API.clients.eminfra.EMInfraDomain import BaseDataclass
 T = TypeVar("T", bound=BaseDataclass)
 
 
-def offset_page_generator_get(
+def offset_page_generator_get(  # noqa: PLR0917
     requester,
     base: str,
     resource: str,
