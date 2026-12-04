@@ -20,7 +20,7 @@ from pathlib import Path
 import msal
 import requests
 
-from API.auth.settings_loader import load_settings
+from API.auth.settings import load_settings
 from API.constants.http import HTTP_OK
 
 logger = logging.getLogger(__name__)
