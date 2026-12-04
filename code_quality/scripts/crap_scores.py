@@ -16,12 +16,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import shutil
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 QUALITY_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_COVERAGE_JSON = str(QUALITY_DIR / "reports" / "coverage.json")
@@ -344,10 +348,10 @@ def main(argv: list[str] | None = None) -> int:
     rows = compute_crap(args.coverage, args.source, excludes)
     spots = compute_hotspots(args.source, args.churn_since, excludes)
 
-    print("## CRAP ranking\n")
-    print(render_table(rows, args.top))
-    print("## Change hot spots (churn x complexity)\n")
-    print(render_hotspots(spots, args.top))
+    logger.info("## CRAP ranking\n")
+    logger.info(render_table(rows, args.top))
+    logger.info("## Change hot spots (churn x complexity)\n")
+    logger.info(render_hotspots(spots, args.top))
 
     if args.json_out:
         Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
@@ -360,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
                 handle,
                 indent=2,
             )
-        print(f"wrote {args.json_out}")
+        logger.info("wrote %s", args.json_out)
     return 0
 
 

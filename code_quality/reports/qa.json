@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-04",
+  "date": "2026-12-04",
   "repo": "awvgeneric",
-  "commit": "84cbea5",
+  "commit": "a97daf0",
   "thresholds": {
     "ruff_issues": 0,
     "ruff_format_files": 0,
@@ -19,19 +19,19 @@
     "import_architecture_violations": 0
   },
   "metrics": {
-    "ruff_issues": 339,
-    "ruff_format_files": 11,
-    "mypy_errors": 467,
+    "ruff_issues": 13,
+    "ruff_format_files": 8,
+    "mypy_errors": 421,
     "coverage_percent": 33.2,
     "coverage_branch_percent": 3.4,
-    "max_crap": 90.0,
-    "max_complexity": 9,
+    "max_crap": 123.9,
+    "max_complexity": 11,
     "bandit_high": 0,
-    "dead_code": 0,
+    "dead_code": 4,
     "pip_audit_vulns": 0,
-    "god_classes": 4,
+    "god_classes": 5,
     "unparsable_files": 0,
-    "manual_conventions": 0,
+    "manual_conventions": 1,
     "import_architecture_violations": 0,
     "import_architecture_status": "not enabled"
   },
@@ -40,132 +40,132 @@
   "all_gates_met": false,
   "lead_target": {
     "file": "API/clients/sharepoint.py",
-    "name": "_run_command",
-    "block_type": "function",
-    "complexity": 9,
-    "coverage": 0.0,
-    "crap": 90.0,
-    "lineno": 1543
+    "name": "_upload_or_update_file_once",
+    "block_type": "method",
+    "complexity": 11,
+    "coverage": 2.3,
+    "crap": 123.9,
+    "lineno": 808
   },
   "hotspots": [
     {
       "file": "API/clients/sharepoint.py",
-      "commits": 5,
-      "lines_changed": 2175,
-      "max_complexity": 9,
-      "score": 19575
+      "commits": 22,
+      "lines_changed": 2750,
+      "max_complexity": 11,
+      "score": 30250
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
-      "commits": 4,
-      "lines_changed": 1396,
+      "commits": 5,
+      "lines_changed": 1398,
       "max_complexity": 9,
-      "score": 12564
+      "score": 12582
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
-      "commits": 3,
-      "lines_changed": 685,
+      "commits": 5,
+      "lines_changed": 701,
       "max_complexity": 9,
-      "score": 6165
+      "score": 6309
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
-      "commits": 3,
-      "lines_changed": 638,
+      "commits": 9,
+      "lines_changed": 851,
       "max_complexity": 7,
-      "score": 4466
-    },
-    {
-      "file": "API/clients/eminfra/DocumentService.py",
-      "commits": 3,
-      "lines_changed": 256,
-      "max_complexity": 8,
-      "score": 2048
+      "score": 5957
     },
     {
       "file": "API/clients/eminfra/EventService.py",
-      "commits": 3,
-      "lines_changed": 272,
+      "commits": 8,
+      "lines_changed": 468,
       "max_complexity": 7,
-      "score": 1904
+      "score": 3276
     },
     {
       "file": "API/clients/onedrive.py",
-      "commits": 2,
-      "lines_changed": 264,
+      "commits": 8,
+      "lines_changed": 328,
       "max_complexity": 7,
-      "score": 1848
+      "score": 2296
     },
     {
-      "file": "API/clients/emson.py",
-      "commits": 7,
-      "lines_changed": 292,
-      "max_complexity": 6,
-      "score": 1752
+      "file": "API/clients/eminfra/DocumentService.py",
+      "commits": 8,
+      "lines_changed": 278,
+      "max_complexity": 8,
+      "score": 2224
     },
     {
       "file": "API/clients/eminfra/ToezichterService.py",
-      "commits": 3,
-      "lines_changed": 346,
+      "commits": 7,
+      "lines_changed": 433,
       "max_complexity": 5,
-      "score": 1730
-    },
-    {
-      "file": "API/clients/eminfra/BeheerobjectService.py",
-      "commits": 3,
-      "lines_changed": 285,
-      "max_complexity": 6,
-      "score": 1710
+      "score": 2165
     },
     {
       "file": "API/clients/eminfra/PostitService.py",
-      "commits": 3,
-      "lines_changed": 224,
+      "commits": 8,
+      "lines_changed": 284,
       "max_complexity": 7,
-      "score": 1568
-    },
-    {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "commits": 3,
-      "lines_changed": 260,
-      "max_complexity": 6,
-      "score": 1560
-    },
-    {
-      "file": "API/auth/jwt.py",
-      "commits": 4,
-      "lines_changed": 226,
-      "max_complexity": 6,
-      "score": 1356
-    },
-    {
-      "file": "API/clients/eminfra/EigenschapService.py",
-      "commits": 4,
-      "lines_changed": 259,
-      "max_complexity": 5,
-      "score": 1295
-    },
-    {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "commits": 3,
-      "lines_changed": 196,
-      "max_complexity": 6,
-      "score": 1176
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "commits": 2,
-      "lines_changed": 182,
-      "max_complexity": 6,
-      "score": 1092
+      "score": 1988
     },
     {
       "file": "API/auth/factory.py",
-      "commits": 3,
-      "lines_changed": 132,
+      "commits": 7,
+      "lines_changed": 247,
       "max_complexity": 8,
-      "score": 1056
+      "score": 1976
+    },
+    {
+      "file": "API/clients/emson.py",
+      "commits": 10,
+      "lines_changed": 316,
+      "max_complexity": 6,
+      "score": 1896
+    },
+    {
+      "file": "API/clients/eminfra/BeheerobjectService.py",
+      "commits": 5,
+      "lines_changed": 303,
+      "max_complexity": 6,
+      "score": 1818
+    },
+    {
+      "file": "API/auth/jwt.py",
+      "commits": 10,
+      "lines_changed": 280,
+      "max_complexity": 6,
+      "score": 1680
+    },
+    {
+      "file": "API/clients/eminfra/RelatieService.py",
+      "commits": 5,
+      "lines_changed": 278,
+      "max_complexity": 6,
+      "score": 1668
+    },
+    {
+      "file": "API/clients/eminfra/EigenschapService.py",
+      "commits": 7,
+      "lines_changed": 279,
+      "max_complexity": 5,
+      "score": 1395
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "commits": 5,
+      "lines_changed": 223,
+      "max_complexity": 6,
+      "score": 1338
+    },
+    {
+      "file": "API/auth/abstract_requester.py",
+      "commits": 6,
+      "lines_changed": 212,
+      "max_complexity": 6,
+      "score": 1272
     },
     {
       "file": "API/clients/sngateway.py",
@@ -176,45 +176,45 @@
     },
     {
       "file": "API/clients/eminfra/AgentService.py",
-      "commits": 3,
-      "lines_changed": 158,
+      "commits": 4,
+      "lines_changed": 163,
       "max_complexity": 6,
-      "score": 948
+      "score": 978
     },
     {
       "file": "API/clients/eminfra/LocatieService.py",
-      "commits": 3,
-      "lines_changed": 161,
+      "commits": 7,
+      "lines_changed": 189,
       "max_complexity": 5,
-      "score": 805
+      "score": 945
     },
     {
       "file": "API/auth/settings.py",
-      "commits": 3,
-      "lines_changed": 97,
+      "commits": 4,
+      "lines_changed": 110,
       "max_complexity": 8,
-      "score": 776
+      "score": 880
     },
     {
       "file": "API/auth/cert.py",
-      "commits": 3,
-      "lines_changed": 94,
+      "commits": 4,
+      "lines_changed": 103,
       "max_complexity": 7,
-      "score": 658
+      "score": 721
     },
     {
       "file": "API/clients/fs.py",
-      "commits": 4,
-      "lines_changed": 129,
+      "commits": 7,
+      "lines_changed": 138,
       "max_complexity": 5,
-      "score": 645
+      "score": 690
     },
     {
       "file": "API/clients/eminfra/GeometrieService.py",
-      "commits": 3,
-      "lines_changed": 204,
+      "commits": 6,
+      "lines_changed": 224,
       "max_complexity": 3,
-      "score": 612
+      "score": 672
     },
     {
       "file": "API/clients/eminfra/EMInfraClient.py",
@@ -225,17 +225,24 @@
     },
     {
       "file": "API/clients/eminfra/paging.py",
-      "commits": 2,
-      "lines_changed": 57,
+      "commits": 3,
+      "lines_changed": 59,
       "max_complexity": 8,
-      "score": 456
+      "score": 472
     },
     {
       "file": "API/clients/eminfra/AssettypeService.py",
-      "commits": 4,
-      "lines_changed": 128,
+      "commits": 5,
+      "lines_changed": 133,
       "max_complexity": 3,
-      "score": 384
+      "score": 399
+    },
+    {
+      "file": "API/clients/locatieservices2.py",
+      "commits": 6,
+      "lines_changed": 99,
+      "max_complexity": 4,
+      "score": 396
     },
     {
       "file": "API/auth/authenticator.py",
@@ -245,25 +252,25 @@
       "score": 380
     },
     {
-      "file": "API/clients/locatieservices2.py",
-      "commits": 4,
-      "lines_changed": 88,
-      "max_complexity": 4,
-      "score": 352
+      "file": "API/clients/eminfra/date_helpers.py",
+      "commits": 1,
+      "lines_changed": 53,
+      "max_complexity": 6,
+      "score": 318
     },
     {
       "file": "API/clients/eminfra/SchadebeheerderService.py",
-      "commits": 3,
-      "lines_changed": 102,
+      "commits": 4,
+      "lines_changed": 105,
       "max_complexity": 3,
-      "score": 306
+      "score": 315
     },
     {
       "file": "API/clients/eminfra/GraphService.py",
-      "commits": 3,
-      "lines_changed": 93,
+      "commits": 5,
+      "lines_changed": 100,
       "max_complexity": 3,
-      "score": 279
+      "score": 300
     },
     {
       "file": "API/clients/locatieservices2_domain.py",
@@ -273,11 +280,25 @@
       "score": 279
     },
     {
+      "file": "API/clients/eminfra/quero_dto_helpers.py",
+      "commits": 3,
+      "lines_changed": 212,
+      "max_complexity": 1,
+      "score": 212
+    },
+    {
       "file": "API/clients/eminfra/Generic.py",
       "commits": 3,
       "lines_changed": 187,
       "max_complexity": 1,
       "score": 187
+    },
+    {
+      "file": "API/clients/eminfra/wkt_validator.py",
+      "commits": 7,
+      "lines_changed": 34,
+      "max_complexity": 5,
+      "score": 170
     },
     {
       "file": "API/auth/cookie.py",
@@ -287,25 +308,11 @@
       "score": 136
     },
     {
-      "file": "API/clients/eminfra/wkt_validator.py",
-      "commits": 2,
-      "lines_changed": 23,
-      "max_complexity": 4,
-      "score": 92
-    },
-    {
-      "file": "API/auth/settings_loader.py",
-      "commits": 3,
-      "lines_changed": 50,
-      "max_complexity": 1,
-      "score": 50
-    },
-    {
       "file": "API/clients/eminfra/OnderdeelService.py",
-      "commits": 2,
-      "lines_changed": 25,
+      "commits": 4,
+      "lines_changed": 32,
       "max_complexity": 2,
-      "score": 50
+      "score": 64
     },
     {
       "file": "API/clients/eminfra/FeedService.py",
@@ -428,15 +435,15 @@
     },
     {
       "file": "API/__init__.py",
-      "commits": 4,
-      "lines_changed": 52,
+      "commits": 6,
+      "lines_changed": 83,
       "max_complexity": 0,
       "score": 0
     },
     {
       "file": "API/auth/__init__.py",
-      "commits": 2,
-      "lines_changed": 32,
+      "commits": 4,
+      "lines_changed": 59,
       "max_complexity": 0,
       "score": 0
     },
@@ -444,6 +451,13 @@
       "file": "API/auth/enums.py",
       "commits": 2,
       "lines_changed": 28,
+      "max_complexity": 0,
+      "score": 0
+    },
+    {
+      "file": "API/auth/settings_loader.py",
+      "commits": 4,
+      "lines_changed": 60,
       "max_complexity": 0,
       "score": 0
     },
@@ -456,8 +470,8 @@
     },
     {
       "file": "API/clients/__init__.py",
-      "commits": 4,
-      "lines_changed": 28,
+      "commits": 6,
+      "lines_changed": 55,
       "max_complexity": 0,
       "score": 0
     },
@@ -470,8 +484,8 @@
     },
     {
       "file": "API/clients/eminfra/__init__.py",
-      "commits": 1,
-      "lines_changed": 0,
+      "commits": 3,
+      "lines_changed": 7,
       "max_complexity": 0,
       "score": 0
     },
@@ -479,6 +493,27 @@
       "file": "API/clients/eminfra_client.py",
       "commits": 0,
       "lines_changed": 2,
+      "max_complexity": 0,
+      "score": 0
+    },
+    {
+      "file": "API/constants/__init__.py",
+      "commits": 1,
+      "lines_changed": 46,
+      "max_complexity": 0,
+      "score": 0
+    },
+    {
+      "file": "API/constants/ascii.py",
+      "commits": 1,
+      "lines_changed": 7,
+      "max_complexity": 0,
+      "score": 0
+    },
+    {
+      "file": "API/constants/http.py",
+      "commits": 1,
+      "lines_changed": 25,
       "max_complexity": 0,
       "score": 0
     },
@@ -813,58 +848,66 @@
     }
   ],
   "ruff_per_rule": {
-    "PLR2004": 74,
-    "LOG015": 70,
-    "TRY003": 54,
-    "G004": 36,
-    "S101": 20,
-    "BLE001": 18,
-    "T201": 12,
-    "F401": 10,
-    "PLR0913": 10,
-    "PLR0917": 10,
-    "PTH123": 9,
-    "TRY300": 7,
-    "S110": 6,
-    "F403": 2,
-    "E712": 1
+    "PLR0913": 5,
+    "PLR0917": 3,
+    "RUF013": 2,
+    "TRY003": 2,
+    "F401": 1
   },
   "crap": [
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_run_command",
-      "block_type": "function",
+      "name": "_upload_or_update_file_once",
+      "block_type": "method",
+      "complexity": 11,
+      "coverage": 2.3,
+      "crap": 123.9,
+      "lineno": 808
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_download_tree",
+      "block_type": "method",
+      "complexity": 10,
+      "coverage": 4.2,
+      "crap": 98.0,
+      "lineno": 668
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_load_settings_fallback",
+      "block_type": "method",
       "complexity": 9,
       "coverage": 0.0,
       "crap": 90.0,
-      "lineno": 1543
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_sync_local_dir_to_library",
-      "block_type": "method",
-      "complexity": 9,
-      "coverage": 3.2,
-      "crap": 82.4,
-      "lineno": 811
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "upload_folder_to_library",
-      "block_type": "method",
-      "complexity": 9,
-      "coverage": 3.6,
-      "crap": 81.6,
-      "lineno": 900
+      "lineno": 101
     },
     {
       "file": "API/clients/sharepoint.py",
       "name": "_get_or_create_folder",
       "block_type": "method",
       "complexity": 9,
-      "coverage": 5.0,
-      "crap": 78.4,
-      "lineno": 230
+      "coverage": 4.3,
+      "crap": 79.9,
+      "lineno": 316
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_sync_local_dir_to_library",
+      "block_type": "method",
+      "complexity": 9,
+      "coverage": 4.3,
+      "crap": 79.9,
+      "lineno": 951
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "upload_folder_to_library",
+      "block_type": "method",
+      "complexity": 10,
+      "coverage": 12.5,
+      "crap": 77.0,
+      "lineno": 1039
     },
     {
       "file": "API/auth/factory.py",
@@ -873,16 +916,7 @@
       "complexity": 8,
       "coverage": 0.0,
       "crap": 72.0,
-      "lineno": 23
-    },
-    {
-      "file": "API/auth/settings.py",
-      "name": "find_settings_file",
-      "block_type": "function",
-      "complexity": 8,
-      "coverage": 0.0,
-      "crap": 72.0,
-      "lineno": 10
+      "lineno": 30
     },
     {
       "file": "API/clients/eminfra/paging.py",
@@ -895,48 +929,39 @@
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "list_root_items",
+      "name": "_should_skip_remote_item",
       "block_type": "method",
       "complexity": 8,
       "coverage": 0.0,
       "crap": 72.0,
-      "lineno": 178
+      "lineno": 651
+    },
+    {
+      "file": "API/auth/settings.py",
+      "name": "find_settings_file",
+      "block_type": "function",
+      "complexity": 8,
+      "coverage": 5.3,
+      "crap": 62.4,
+      "lineno": 17
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
       "name": "search_parent_asset_by_uuid",
       "block_type": "method",
       "complexity": 9,
-      "coverage": 10.5,
-      "crap": 67.0,
-      "lineno": 261
+      "coverage": 15.8,
+      "crap": 57.4,
+      "lineno": 267
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_upload_or_update_file_once",
+      "file": "API/auth/cert.py",
+      "name": "modify_kwargs_for_bearer_token",
       "block_type": "method",
-      "complexity": 8,
-      "coverage": 3.4,
-      "crap": 65.6,
-      "lineno": 676
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_discover_expected_buckets",
-      "block_type": "method",
-      "complexity": 8,
-      "coverage": 5.6,
-      "crap": 61.9,
-      "lineno": 953
-    },
-    {
-      "file": "API/clients/eminfra/DocumentService.py",
-      "name": "get_documents_by_uuid_generator",
-      "block_type": "method",
-      "complexity": 8,
-      "coverage": 8.3,
-      "crap": 57.3,
-      "lineno": 95
+      "complexity": 7,
+      "coverage": 0.0,
+      "crap": 56.0,
+      "lineno": 47
     },
     {
       "file": "API/clients/eminfra/EventService.py",
@@ -945,7 +970,7 @@
       "complexity": 7,
       "coverage": 0.0,
       "crap": 56.0,
-      "lineno": 128
+      "lineno": 135
     },
     {
       "file": "API/clients/eminfra/PostitService.py",
@@ -954,25 +979,7 @@
       "complexity": 7,
       "coverage": 0.0,
       "crap": 56.0,
-      "lineno": 21
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_is_retryable_library_error",
-      "block_type": "method",
-      "complexity": 7,
-      "coverage": 0.0,
-      "crap": 56.0,
-      "lineno": 444
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_ensure_bucket_folders",
-      "block_type": "method",
-      "complexity": 7,
-      "coverage": 0.0,
-      "crap": 56.0,
-      "lineno": 1012
+      "lineno": 24
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -981,7 +988,7 @@
       "complexity": 7,
       "coverage": 0.0,
       "crap": 56.0,
-      "lineno": 1381
+      "lineno": 1519
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -990,34 +997,70 @@
       "complexity": 7,
       "coverage": 0.0,
       "crap": 56.0,
-      "lineno": 1412
+      "lineno": 1550
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "list_root_items",
+      "block_type": "method",
+      "complexity": 8,
+      "coverage": 10.0,
+      "crap": 54.7,
+      "lineno": 264
     },
     {
       "file": "API/clients/eminfra/EventService.py",
       "name": "_build_event_search_expressions",
       "block_type": "method",
       "complexity": 7,
-      "coverage": 3.3,
-      "crap": 51.3,
-      "lineno": 64
+      "coverage": 3.4,
+      "crap": 51.1,
+      "lineno": 67
     },
     {
       "file": "API/clients/eminfra/PostitService.py",
       "name": "edit_postit",
       "block_type": "method",
       "complexity": 7,
-      "coverage": 4.2,
-      "crap": 50.1,
-      "lineno": 96
+      "coverage": 3.8,
+      "crap": 50.6,
+      "lineno": 98
     },
     {
-      "file": "API/auth/cert.py",
-      "name": "modify_kwargs_for_bearer_token",
+      "file": "API/clients/onedrive.py",
+      "name": "download_file_by_name",
       "block_type": "method",
       "complexity": 7,
-      "coverage": 10.0,
-      "crap": 42.7,
-      "lineno": 42
+      "coverage": 4.8,
+      "crap": 49.3,
+      "lineno": 164
+    },
+    {
+      "file": "API/clients/eminfra/DocumentService.py",
+      "name": "get_documents_by_uuid_generator",
+      "block_type": "method",
+      "complexity": 8,
+      "coverage": 14.3,
+      "crap": 48.3,
+      "lineno": 103
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_is_safe_name",
+      "block_type": "method",
+      "complexity": 8,
+      "coverage": 14.3,
+      "crap": 48.3,
+      "lineno": 492
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_is_retryable_library_error",
+      "block_type": "method",
+      "complexity": 7,
+      "coverage": 7.1,
+      "crap": 46.2,
+      "lineno": 530
     },
     {
       "file": "API/auth/abstract_requester.py",
@@ -1026,88 +1069,151 @@
       "complexity": 6,
       "coverage": 0.0,
       "crap": 42.0,
-      "lineno": 101
+      "lineno": 106
     },
     {
-      "file": "API/auth/jwt.py",
-      "name": "_apply_bearer_headers",
+      "file": "API/auth/abstract_requester.py",
+      "name": "_get_error_details_from_response",
       "block_type": "method",
       "complexity": 6,
       "coverage": 0.0,
       "crap": 42.0,
-      "lineno": 74
+      "lineno": 149
+    },
+    {
+      "file": "API/clients/eminfra/BeheerobjectService.py",
+      "name": "create_beheerobject",
+      "block_type": "method",
+      "complexity": 6,
+      "coverage": 0.0,
+      "crap": 42.0,
+      "lineno": 78
+    },
+    {
+      "file": "API/clients/eminfra/RelatieService.py",
+      "name": "search_assetrelatie_otl",
+      "block_type": "method",
+      "complexity": 6,
+      "coverage": 0.0,
+      "crap": 42.0,
+      "lineno": 112
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_download_tree",
+      "name": "sync_local_to_library",
       "block_type": "method",
       "complexity": 6,
       "coverage": 0.0,
       "crap": 42.0,
-      "lineno": 564
+      "lineno": 1000
+    },
+    {
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "adjust_date_bestekkoppeling_by_uuid",
+      "block_type": "method",
+      "complexity": 7,
+      "coverage": 12.5,
+      "crap": 39.8,
+      "lineno": 175
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_ensure_bucket_folders",
+      "block_type": "method",
+      "complexity": 7,
+      "coverage": 12.5,
+      "crap": 39.8,
+      "lineno": 1151
     },
     {
       "file": "API/clients/eminfra/AgentService.py",
       "name": "search_agent",
       "block_type": "method",
       "complexity": 6,
-      "coverage": 4.2,
-      "crap": 37.7,
-      "lineno": 20
+      "coverage": 4.0,
+      "crap": 37.9,
+      "lineno": 21
     },
     {
-      "file": "API/clients/emson.py",
-      "name": "get_resource_by_cursor",
-      "block_type": "method",
-      "complexity": 6,
-      "coverage": 5.6,
-      "crap": 36.3,
-      "lineno": 56
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_list_children",
-      "block_type": "method",
-      "complexity": 6,
-      "coverage": 6.2,
-      "crap": 35.7,
-      "lineno": 325
-    },
-    {
-      "file": "API/clients/onedrive.py",
-      "name": "download_file_by_name",
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "add_bestekkoppeling_by_uuid",
       "block_type": "method",
       "complexity": 7,
-      "coverage": 16.7,
-      "crap": 35.4,
-      "lineno": 158
+      "coverage": 14.3,
+      "crap": 37.9,
+      "lineno": 271
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_is_safe_name",
+      "name": "sync_library_to_local",
       "block_type": "method",
-      "complexity": 8,
-      "coverage": 25.0,
-      "crap": 35.0,
-      "lineno": 406
+      "complexity": 6,
+      "coverage": 6.7,
+      "crap": 35.3,
+      "lineno": 727
     },
     {
       "file": "API/clients/eminfra/BeheerobjectService.py",
       "name": "search_beheerobjecten_generator",
       "block_type": "method",
       "complexity": 6,
-      "coverage": 9.1,
-      "crap": 33.0,
-      "lineno": 26
+      "coverage": 8.3,
+      "crap": 33.7,
+      "lineno": 32
     },
     {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "get_kenmerken_by_uuid",
+      "file": "API/clients/sharepoint.py",
+      "name": "_discover_expected_buckets",
+      "block_type": "method",
+      "complexity": 8,
+      "coverage": 27.3,
+      "crap": 32.6,
+      "lineno": 1092
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "__init__",
       "block_type": "method",
       "complexity": 6,
-      "coverage": 11.1,
-      "crap": 31.3,
-      "lineno": 109
+      "coverage": 9.7,
+      "crap": 32.5,
+      "lineno": 143
+    },
+    {
+      "file": "API/clients/emson.py",
+      "name": "get_resource_by_cursor",
+      "block_type": "method",
+      "complexity": 6,
+      "coverage": 10.0,
+      "crap": 32.2,
+      "lineno": 64
+    },
+    {
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "search_child_assets_by_uuid_generator",
+      "block_type": "method",
+      "complexity": 6,
+      "coverage": 12.5,
+      "crap": 30.1,
+      "lineno": 220
+    },
+    {
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "_search_assets_helper_generator",
+      "block_type": "method",
+      "complexity": 5,
+      "coverage": 0.0,
+      "crap": 30.0,
+      "lineno": 168
+    },
+    {
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "end_bestekkoppeling_by_uuid",
+      "block_type": "method",
+      "complexity": 5,
+      "coverage": 0.0,
+      "crap": 30.0,
+      "lineno": 230
     },
     {
       "file": "API/clients/eminfra/ToezichterService.py",
@@ -1116,7 +1222,7 @@
       "complexity": 5,
       "coverage": 0.0,
       "crap": 30.0,
-      "lineno": 165
+      "lineno": 169
     },
     {
       "file": "API/clients/eminfra/ToezichterService.py",
@@ -1125,7 +1231,7 @@
       "complexity": 5,
       "coverage": 0.0,
       "crap": 30.0,
-      "lineno": 185
+      "lineno": 189
     },
     {
       "file": "API/clients/fs.py",
@@ -1138,21 +1244,30 @@
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_delete_remote_only_items",
+      "name": "_retry_on_library_error",
       "block_type": "method",
       "complexity": 5,
       "coverage": 0.0,
       "crap": 30.0,
-      "lineno": 792
+      "lineno": 550
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_ensure_overzicht",
+      "name": "_clear_local_mirror_target",
       "block_type": "method",
       "complexity": 5,
       "coverage": 0.0,
       "crap": 30.0,
-      "lineno": 988
+      "lineno": 581
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_sync_local_file_to_remote",
+      "block_type": "method",
+      "complexity": 5,
+      "coverage": 0.0,
+      "crap": 30.0,
+      "lineno": 910
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -1161,7 +1276,7 @@
       "complexity": 5,
       "coverage": 0.0,
       "crap": 30.0,
-      "lineno": 1000
+      "lineno": 1139
     },
     {
       "file": "API/clients/sngateway.py",
@@ -1173,94 +1288,31 @@
       "lineno": 44
     },
     {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "_update_asset",
+      "file": "API/auth/jwt.py",
+      "name": "_apply_bearer_headers",
       "block_type": "method",
       "complexity": 6,
-      "coverage": 16.7,
-      "crap": 26.8,
-      "lineno": 40
+      "coverage": 14.3,
+      "crap": 28.7,
+      "lineno": 80
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 5.0,
-      "crap": 26.4,
-      "lineno": 88
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_load_credentials",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 6.2,
-      "crap": 25.6,
-      "lineno": 1186
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_retry_on_library_error",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 6.7,
-      "crap": 25.3,
-      "lineno": 465
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "sync_local_to_library",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 6.7,
-      "crap": 25.3,
-      "lineno": 861
-    },
-    {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "add_bestekkoppeling_by_uuid",
-      "block_type": "method",
-      "complexity": 7,
-      "coverage": 28.6,
-      "crap": 24.9,
-      "lineno": 251
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "_get_error_details_from_response",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 7.7,
-      "crap": 24.7,
-      "lineno": 147
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "sync_library_to_local",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 7.7,
-      "crap": 24.7,
-      "lineno": 595
-    },
-    {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "name": "search_assetrelatie_otl",
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "get_kenmerken_by_uuid",
       "block_type": "method",
       "complexity": 6,
-      "coverage": 20.0,
-      "crap": 24.4,
-      "lineno": 108
+      "coverage": 14.3,
+      "crap": 28.7,
+      "lineno": 112
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_clear_local_mirror_target",
+      "name": "_list_children",
       "block_type": "method",
-      "complexity": 5,
-      "coverage": 8.3,
-      "crap": 24.3,
-      "lineno": 492
+      "complexity": 6,
+      "coverage": 14.3,
+      "crap": 28.7,
+      "lineno": 411
     },
     {
       "file": "API/clients/eminfra/ToezichterService.py",
@@ -1269,16 +1321,34 @@
       "complexity": 5,
       "coverage": 9.1,
       "crap": 23.8,
-      "lineno": 99
+      "lineno": 103
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_get_or_create_folder_path",
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "_update_asset",
+      "block_type": "method",
+      "complexity": 6,
+      "coverage": 21.4,
+      "crap": 23.5,
+      "lineno": 46
+    },
+    {
+      "file": "API/clients/eminfra/LocatieService.py",
+      "name": "update_locatie_by_uuid",
       "block_type": "method",
       "complexity": 5,
-      "coverage": 11.1,
-      "crap": 22.6,
-      "lineno": 282
+      "coverage": 12.5,
+      "crap": 21.7,
+      "lineno": 45
+    },
+    {
+      "file": "API/clients/eminfra/wkt_validator.py",
+      "name": "is_valid_wkt",
+      "block_type": "function",
+      "complexity": 5,
+      "coverage": 12.5,
+      "crap": 21.7,
+      "lineno": 5
     },
     {
       "file": "API/clients/sngateway.py",
@@ -1290,40 +1360,13 @@
       "lineno": 54
     },
     {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "adjust_date_bestekkoppeling_by_uuid",
-      "block_type": "method",
-      "complexity": 7,
-      "coverage": 33.3,
-      "crap": 21.5,
-      "lineno": 163
-    },
-    {
-      "file": "API/clients/eminfra/BeheerobjectService.py",
-      "name": "create_beheerobject",
-      "block_type": "method",
-      "complexity": 6,
-      "coverage": 25.0,
-      "crap": 21.2,
-      "lineno": 72
-    },
-    {
-      "file": "API/clients/eminfra/LocatieService.py",
-      "name": "update_locatie_by_uuid",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 14.3,
-      "crap": 20.7,
-      "lineno": 37
-    },
-    {
       "file": "API/auth/settings.py",
       "name": "resolve_settings_path",
       "block_type": "function",
       "complexity": 4,
       "coverage": 0.0,
       "crap": 20.0,
-      "lineno": 61
+      "lineno": 64
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
@@ -1332,7 +1375,7 @@
       "complexity": 4,
       "coverage": 0.0,
       "crap": 20.0,
-      "lineno": 344
+      "lineno": 339
     },
     {
       "file": "API/clients/eminfra/PostitService.py",
@@ -1341,61 +1384,43 @@
       "complexity": 4,
       "coverage": 0.0,
       "crap": 20.0,
-      "lineno": 37
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "prune_daily_run_logs",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 0.0,
-      "crap": 20.0,
-      "lineno": 1074
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "login_only",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 0.0,
-      "crap": 20.0,
-      "lineno": 1114
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "upload_file",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 0.0,
-      "crap": 20.0,
-      "lineno": 1294
-    },
-    {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "name": "search_assetrelaties",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 4.8,
-      "crap": 17.8,
-      "lineno": 69
+      "lineno": 40
     },
     {
       "file": "API/clients/onedrive.py",
       "name": "get_access_token",
       "block_type": "method",
       "complexity": 4,
-      "coverage": 5.6,
-      "crap": 17.5,
-      "lineno": 111
+      "coverage": 0.0,
+      "crap": 20.0,
+      "lineno": 117
     },
     {
-      "file": "API/clients/onedrive.py",
-      "name": "upload_file",
+      "file": "API/clients/sharepoint.py",
+      "name": "get_document_library_by_name",
       "block_type": "method",
       "complexity": 4,
-      "coverage": 6.7,
-      "crap": 17.0,
-      "lineno": 188
+      "coverage": 0.0,
+      "crap": 20.0,
+      "lineno": 292
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "upload_after_run",
+      "block_type": "function",
+      "complexity": 4,
+      "coverage": 0.0,
+      "crap": 20.0,
+      "lineno": 1580
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_delete_remote_only_items",
+      "block_type": "method",
+      "complexity": 5,
+      "coverage": 16.7,
+      "crap": 19.5,
+      "lineno": 932
     },
     {
       "file": "API/clients/eminfra/DocumentService.py",
@@ -1404,25 +1429,61 @@
       "complexity": 4,
       "coverage": 7.1,
       "crap": 16.8,
-      "lineno": 12
+      "lineno": 20
     },
     {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "search_child_assets_by_uuid_generator",
+      "file": "API/clients/onedrive.py",
+      "name": "upload_file",
       "block_type": "method",
-      "complexity": 6,
-      "coverage": 33.3,
-      "crap": 16.7,
-      "lineno": 214
+      "complexity": 4,
+      "coverage": 7.1,
+      "crap": 16.8,
+      "lineno": 194
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_is_http_retryable",
+      "file": "API/clients/locatieservices2.py",
+      "name": "__init__",
       "block_type": "method",
-      "complexity": 6,
-      "coverage": 33.3,
-      "crap": 16.7,
-      "lineno": 432
+      "complexity": 4,
+      "coverage": 7.7,
+      "crap": 16.6,
+      "lineno": 14
+    },
+    {
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "_get_bestekref_by_eDelta_dossiernummer",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 8.3,
+      "crap": 16.3,
+      "lineno": 91
+    },
+    {
+      "file": "API/clients/eminfra/EventService.py",
+      "name": "search_eventcontexts_generator",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 8.3,
+      "crap": 16.3,
+      "lineno": 33
+    },
+    {
+      "file": "API/clients/eminfra/RelatieService.py",
+      "name": "search_assetrelaties",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 8.3,
+      "crap": 16.3,
+      "lineno": 73
+    },
+    {
+      "file": "API/clients/eminfra/ToezichterService.py",
+      "name": "add_toezichter",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 8.3,
+      "crap": 16.3,
+      "lineno": 68
     },
     {
       "file": "API/clients/eminfra/EMInfraClient.py",
@@ -1434,22 +1495,13 @@
       "lineno": 27
     },
     {
-      "file": "API/clients/eminfra/EventService.py",
-      "name": "search_eventcontexts_generator",
+      "file": "API/clients/eminfra/EigenschapService.py",
+      "name": "search_eigenschappen",
       "block_type": "method",
       "complexity": 4,
       "coverage": 9.1,
       "crap": 16.0,
-      "lineno": 30
-    },
-    {
-      "file": "API/clients/eminfra/ToezichterService.py",
-      "name": "update_toezichtkenmerk",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 9.1,
-      "crap": 16.0,
-      "lineno": 36
+      "lineno": 46
     },
     {
       "file": "API/clients/fs.py",
@@ -1458,29 +1510,29 @@
       "complexity": 4,
       "coverage": 9.1,
       "crap": 16.0,
-      "lineno": 31
+      "lineno": 32
     },
     {
-      "file": "API/clients/eminfra/ToezichterService.py",
-      "name": "add_toezichter",
+      "file": "API/clients/onedrive.py",
+      "name": "list_root_files",
       "block_type": "method",
       "complexity": 4,
-      "coverage": 10.0,
-      "crap": 15.7,
-      "lineno": 64
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "get_document_library_by_name",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 10.0,
-      "crap": 15.7,
-      "lineno": 206
+      "coverage": 9.1,
+      "crap": 16.0,
+      "lineno": 143
     },
     {
       "file": "API/clients/eminfra/EigenschapService.py",
-      "name": "search_eigenschappen",
+      "name": "get_eigenschappen",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 11.1,
+      "crap": 15.2,
+      "lineno": 127
+    },
+    {
+      "file": "API/clients/eminfra/ToezichterService.py",
+      "name": "update_toezichtkenmerk",
       "block_type": "method",
       "complexity": 4,
       "coverage": 11.1,
@@ -1488,34 +1540,25 @@
       "lineno": 40
     },
     {
-      "file": "API/clients/eminfra/wkt_validator.py",
-      "name": "is_valid_wkt",
-      "block_type": "function",
+      "file": "API/clients/sharepoint.py",
+      "name": "upload_file",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 11.1,
+      "crap": 15.2,
+      "lineno": 1432
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "prune_daily_run_logs",
+      "block_type": "method",
       "complexity": 4,
       "coverage": 12.5,
       "crap": 14.7,
-      "lineno": 5
+      "lineno": 1212
     },
     {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "_get_bestekref_by_eDelta_dossiernummer",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 13.3,
-      "crap": 14.4,
-      "lineno": 75
-    },
-    {
-      "file": "API/clients/eminfra/EigenschapService.py",
-      "name": "get_eigenschappen",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 14.3,
-      "crap": 14.1,
-      "lineno": 121
-    },
-    {
-      "file": "API/clients/locatieservices2.py",
+      "file": "API/clients/fs.py",
       "name": "__init__",
       "block_type": "method",
       "complexity": 4,
@@ -1524,22 +1567,22 @@
       "lineno": 11
     },
     {
-      "file": "API/clients/onedrive.py",
-      "name": "list_root_files",
+      "file": "API/clients/sharepoint.py",
+      "name": "_get_or_create_folder_path",
       "block_type": "method",
-      "complexity": 4,
-      "coverage": 14.3,
-      "crap": 14.1,
-      "lineno": 137
+      "complexity": 5,
+      "coverage": 33.3,
+      "crap": 12.4,
+      "lineno": 368
     },
     {
-      "file": "API/clients/fs.py",
-      "name": "__init__",
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "create_asset_by_uuid",
       "block_type": "method",
       "complexity": 4,
       "coverage": 20.0,
       "crap": 12.2,
-      "lineno": 10
+      "lineno": 387
     },
     {
       "file": "API/auth/factory.py",
@@ -1548,7 +1591,7 @@
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 48
+      "lineno": 55
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
@@ -1557,16 +1600,34 @@
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 133
+      "lineno": 145
     },
     {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "name": "zoek_verweven_asset",
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "update_geometrie_by_uuid",
       "block_type": "method",
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 158
+      "lineno": 141
+    },
+    {
+      "file": "API/clients/eminfra/GraphService.py",
+      "name": "get_graph_by_uuid",
+      "block_type": "method",
+      "complexity": 3,
+      "coverage": 0.0,
+      "crap": 12.0,
+      "lineno": 37
+    },
+    {
+      "file": "API/clients/eminfra/RelatieService.py",
+      "name": "search_assets_via_relatie",
+      "block_type": "method",
+      "complexity": 3,
+      "coverage": 0.0,
+      "crap": 12.0,
+      "lineno": 126
     },
     {
       "file": "API/clients/eminfra/ToezichterService.py",
@@ -1575,34 +1636,34 @@
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 132
-    },
-    {
-      "file": "API/clients/emson.py",
-      "name": "get_assetrelaties_by_filter",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 0.0,
-      "crap": 12.0,
-      "lineno": 123
+      "lineno": 136
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_init_msal_app",
+      "name": "list_document_libraries",
       "block_type": "method",
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 65
+      "lineno": 244
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_parse_site_urls",
+      "name": "list_library_items",
       "block_type": "method",
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 79
+      "lineno": 258
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_is_temporary_workbook",
+      "block_type": "method",
+      "complexity": 3,
+      "coverage": 0.0,
+      "crap": 12.0,
+      "lineno": 478
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -1611,7 +1672,7 @@
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 767
+      "lineno": 906
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -1620,16 +1681,16 @@
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 1026
+      "lineno": 1165
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_create_client_for_args",
-      "block_type": "function",
+      "name": "_build_service",
+      "block_type": "method",
       "complexity": 3,
       "coverage": 0.0,
       "crap": 12.0,
-      "lineno": 1525
+      "lineno": 1382
     },
     {
       "file": "API/clients/sngateway.py",
@@ -1647,25 +1708,34 @@
       "complexity": 4,
       "coverage": 23.1,
       "crap": 11.3,
-      "lineno": 74
+      "lineno": 80
+    },
+    {
+      "file": "API/clients/emson.py",
+      "name": "__init__",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 25.0,
+      "crap": 10.8,
+      "lineno": 40
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "upload_after_run",
-      "block_type": "function",
-      "complexity": 3,
-      "coverage": 6.7,
-      "crap": 10.3,
-      "lineno": 1442
+      "name": "_load_credentials",
+      "block_type": "method",
+      "complexity": 5,
+      "coverage": 40.0,
+      "crap": 10.4,
+      "lineno": 1324
     },
     {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "_get_bestekref_by_eDelta_besteknummer",
+      "file": "API/clients/sharepoint.py",
+      "name": "_find_child_by_name",
       "block_type": "method",
-      "complexity": 4,
-      "coverage": 28.6,
-      "crap": 9.8,
-      "lineno": 105
+      "complexity": 3,
+      "coverage": 8.3,
+      "crap": 9.9,
+      "lineno": 454
     },
     {
       "file": "API/clients/eminfra/AssettypeService.py",
@@ -1674,43 +1744,43 @@
       "complexity": 3,
       "coverage": 10.0,
       "crap": 9.6,
-      "lineno": 30
-    },
-    {
-      "file": "API/auth/cert.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 11.1,
-      "crap": 9.3,
-      "lineno": 9
+      "lineno": 33
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
       "name": "get_bestekref",
       "block_type": "method",
       "complexity": 3,
-      "coverage": 11.1,
-      "crap": 9.3,
-      "lineno": 55
+      "coverage": 10.0,
+      "crap": 9.6,
+      "lineno": 71
     },
     {
-      "file": "API/clients/emson.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 4,
-      "coverage": 30.8,
-      "crap": 9.3,
-      "lineno": 32
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "list_document_libraries",
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "add_geometrie_by_uuid",
       "block_type": "method",
       "complexity": 3,
       "coverage": 11.1,
       "crap": 9.3,
-      "lineno": 158
+      "lineno": 82
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_download_file",
+      "block_type": "method",
+      "complexity": 3,
+      "coverage": 11.8,
+      "crap": 9.2,
+      "lineno": 601
+    },
+    {
+      "file": "API/auth/cert.py",
+      "name": "__init__",
+      "block_type": "method",
+      "complexity": 3,
+      "coverage": 12.5,
+      "crap": 9.0,
+      "lineno": 14
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -1722,58 +1792,13 @@
       "lineno": 11
     },
     {
-      "file": "API/clients/eminfra/GeometrieService.py",
-      "name": "add_geometrie_by_uuid",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 12.5,
-      "crap": 9.0,
-      "lineno": 76
-    },
-    {
       "file": "API/clients/sharepoint.py",
-      "name": "_load_settings_fallback",
-      "block_type": "method",
-      "complexity": 9,
-      "coverage": 100.0,
-      "crap": 9.0,
-      "lineno": 44
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_build_service",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 12.5,
-      "crap": 9.0,
-      "lineno": 1244
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "create_asset_by_uuid",
+      "name": "get_access_token",
       "block_type": "method",
       "complexity": 4,
       "coverage": 33.3,
       "crap": 8.7,
-      "lineno": 381
-    },
-    {
-      "file": "API/clients/eminfra/GraphService.py",
-      "name": "get_graph_by_uuid",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 14.3,
-      "crap": 8.7,
-      "lineno": 36
-    },
-    {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "get_bestekkoppeling_by_uuid",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 16.7,
-      "crap": 8.2,
-      "lineno": 28
+      "lineno": 206
     },
     {
       "file": "API/clients/eminfra/AgentService.py",
@@ -1782,52 +1807,16 @@
       "complexity": 5,
       "coverage": 50.0,
       "crap": 8.1,
-      "lineno": 64
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "_search_assets_helper_generator",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 50.0,
-      "crap": 8.1,
-      "lineno": 162
+      "lineno": 65
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
-      "name": "end_bestekkoppeling_by_uuid",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 50.0,
-      "crap": 8.1,
-      "lineno": 210
-    },
-    {
-      "file": "API/clients/emson.py",
-      "name": "__dict_factory_override__",
-      "block_type": "method",
-      "complexity": 5,
-      "coverage": 50.0,
-      "crap": 8.1,
-      "lineno": 23
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_should_skip_remote_item",
-      "block_type": "method",
-      "complexity": 8,
-      "coverage": 100.0,
-      "crap": 8.0,
-      "lineno": 547
-    },
-    {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "name": "search_assets_via_relatie",
+      "name": "get_bestekkoppeling_by_uuid",
       "block_type": "method",
       "complexity": 3,
       "coverage": 20.0,
       "crap": 7.6,
-      "lineno": 122
+      "lineno": 44
     },
     {
       "file": "API/clients/eminfra/SchadebeheerderService.py",
@@ -1836,79 +1825,34 @@
       "complexity": 3,
       "coverage": 20.0,
       "crap": 7.6,
-      "lineno": 28
+      "lineno": 29
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "login_only",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 41.7,
+      "crap": 7.2,
+      "lineno": 1252
     },
     {
       "file": "API/clients/eminfra/KenmerkService.py",
       "name": "get_kenmerktype_by_naam",
       "block_type": "method",
       "complexity": 3,
-      "coverage": 22.2,
-      "crap": 7.2,
-      "lineno": 52
+      "coverage": 28.6,
+      "crap": 6.3,
+      "lineno": 55
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_find_child_by_name",
+      "name": "_init_msal_app",
       "block_type": "method",
       "complexity": 3,
-      "coverage": 25.0,
-      "crap": 6.8,
-      "lineno": 368
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 29
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "get",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 71
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "post",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 77
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "put",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 83
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "patch",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 89
-    },
-    {
-      "file": "API/auth/abstract_requester.py",
-      "name": "delete",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 95
+      "coverage": 28.6,
+      "crap": 6.3,
+      "lineno": 120
     },
     {
       "file": "API/auth/authenticator.py",
@@ -1920,22 +1864,31 @@
       "lineno": 22
     },
     {
+      "file": "API/auth/factory.py",
+      "name": "_get_first_part_url",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 23
+    },
+    {
       "file": "API/auth/jwt.py",
       "name": "_ensure_headers",
       "block_type": "method",
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 69
+      "lineno": 75
     },
     {
-      "file": "API/auth/settings.py",
-      "name": "load_settings",
-      "block_type": "function",
+      "file": "API/auth/jwt.py",
+      "name": "modify_kwargs_for_bearer_token",
+      "block_type": "method",
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 48
+      "lineno": 92
     },
     {
       "file": "API/clients/eminfra/AgentService.py",
@@ -1944,25 +1897,16 @@
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 89
+      "lineno": 90
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
-      "name": "search_asset_by_name_generator",
+      "name": "create_asset_by_uuid_and_relatie",
       "block_type": "method",
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 190
-    },
-    {
-      "file": "API/clients/eminfra/BeheerobjectService.py",
-      "name": "get_beheerobjecttypes",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 67
+      "lineno": 343
     },
     {
       "file": "API/clients/eminfra/BeheerobjectService.py",
@@ -1971,7 +1915,7 @@
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 136
+      "lineno": 142
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -1989,16 +1933,7 @@
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 26
-    },
-    {
-      "file": "API/clients/eminfra/EigenschapService.py",
-      "name": "list_eigenschap",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 116
+      "lineno": 32
     },
     {
       "file": "API/clients/eminfra/KenmerkService.py",
@@ -2007,25 +1942,97 @@
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 32
+      "lineno": 35
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "get_kenmerktype_by_uuid",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 42
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "add_kenmerk_to_assettype",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 72
     },
     {
       "file": "API/clients/eminfra/LocatieService.py",
-      "name": "_update_locatie_via_wkt",
+      "name": "_update_locatie_via_relatie",
       "block_type": "method",
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 83
+      "lineno": 111
+    },
+    {
+      "file": "API/clients/eminfra/OnderdeelService.py",
+      "name": "create_onderdeel",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 11
+    },
+    {
+      "file": "API/clients/eminfra/RelatieService.py",
+      "name": "search_relaties_generator",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 28
+    },
+    {
+      "file": "API/clients/eminfra/ToezichterService.py",
+      "name": "get_identiteit",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 91
+    },
+    {
+      "file": "API/clients/emson.py",
+      "name": "get_assetrelatie_by_uuid",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 104
     },
     {
       "file": "API/clients/locatieservices2.py",
-      "name": "zoek_puntlocatie_via_wegsegment",
+      "name": "zoek_puntlocatie_via_xy",
       "block_type": "method",
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 40
+      "lineno": 35
+    },
+    {
+      "file": "API/clients/onedrive.py",
+      "name": "__init__",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 56
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "close",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 0.0,
+      "crap": 6.0,
+      "lineno": 190
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -2034,52 +2041,25 @@
       "complexity": 2,
       "coverage": 0.0,
       "crap": 6.0,
-      "lineno": 1006
+      "lineno": 1145
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_main",
-      "block_type": "function",
-      "complexity": 2,
-      "coverage": 0.0,
-      "crap": 6.0,
-      "lineno": 1572
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "list_library_items",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 33.3,
-      "crap": 5.7,
-      "lineno": 172
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_delete_library_item_recursive",
+      "file": "API/auth/abstract_requester.py",
+      "name": "__init__",
       "block_type": "method",
       "complexity": 2,
-      "coverage": 5.3,
-      "crap": 5.4,
-      "lineno": 638
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_download_file",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 6.7,
+      "coverage": 6.2,
       "crap": 5.3,
-      "lineno": 512
+      "lineno": 34
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_get_site_id",
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "search_asset_by_name_generator",
       "block_type": "method",
       "complexity": 2,
-      "coverage": 8.3,
+      "coverage": 7.7,
       "crap": 5.1,
-      "lineno": 141
+      "lineno": 196
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -2091,22 +2071,31 @@
       "lineno": 133
     },
     {
+      "file": "API/clients/emson.py",
+      "name": "__dict_factory_override__",
+      "block_type": "method",
+      "complexity": 5,
+      "coverage": 100.0,
+      "crap": 5.0,
+      "lineno": 31
+    },
+    {
       "file": "API/auth/jwt.py",
       "name": "get_access_token",
       "block_type": "method",
       "complexity": 2,
       "coverage": 10.0,
       "crap": 4.9,
-      "lineno": 112
+      "lineno": 117
     },
     {
-      "file": "API/clients/eminfra/PostitService.py",
-      "name": "add_postit",
+      "file": "API/clients/sharepoint.py",
+      "name": "_delete_library_item_recursive",
       "block_type": "method",
       "complexity": 2,
       "coverage": 10.0,
       "crap": 4.9,
-      "lineno": 72
+      "lineno": 770
     },
     {
       "file": "API/auth/jwt.py",
@@ -2115,43 +2104,61 @@
       "complexity": 2,
       "coverage": 11.1,
       "crap": 4.8,
-      "lineno": 94
-    },
-    {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "name": "create_assetrelatie",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 12.5,
-      "crap": 4.7,
-      "lineno": 31
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_refresh_token",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 12.5,
-      "crap": 4.7,
-      "lineno": 1217
+      "lineno": 99
     },
     {
       "file": "API/clients/eminfra/PostitService.py",
-      "name": "get_postit",
+      "name": "add_postit",
       "block_type": "method",
       "complexity": 2,
-      "coverage": 14.3,
-      "crap": 4.5,
-      "lineno": 54
+      "coverage": 12.5,
+      "crap": 4.7,
+      "lineno": 74
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_get_default_document_library_id",
+      "file": "API/clients/eminfra/RelatieService.py",
+      "name": "remove_relatie",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 12.5,
+      "crap": 4.7,
+      "lineno": 141
+    },
+    {
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "_get_bestekref_by_eDelta_besteknummer",
+      "block_type": "method",
+      "complexity": 4,
+      "coverage": 66.7,
+      "crap": 4.6,
+      "lineno": 119
+    },
+    {
+      "file": "API/auth/jwt.py",
+      "name": "get_oauth_token",
       "block_type": "method",
       "complexity": 2,
       "coverage": 14.3,
       "crap": 4.5,
-      "lineno": 313
+      "lineno": 65
+    },
+    {
+      "file": "API/clients/eminfra/AgentService.py",
+      "name": "add_betrokkenerelatie",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 14.3,
+      "crap": 4.5,
+      "lineno": 78
+    },
+    {
+      "file": "API/clients/onedrive.py",
+      "name": "login_interactive",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 14.3,
+      "crap": 4.5,
+      "lineno": 108
     },
     {
       "file": "API/auth/authenticator.py",
@@ -2163,8 +2170,17 @@
       "lineno": 46
     },
     {
-      "file": "API/auth/jwt.py",
-      "name": "__init__",
+      "file": "API/clients/eminfra/DocumentService.py",
+      "name": "upload_document",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 16.7,
+      "crap": 4.3,
+      "lineno": 68
+    },
+    {
+      "file": "API/clients/eminfra/LocatieService.py",
+      "name": "get_locatie_by_uuid",
       "block_type": "method",
       "complexity": 2,
       "coverage": 16.7,
@@ -2172,40 +2188,22 @@
       "lineno": 21
     },
     {
-      "file": "API/auth/jwt.py",
-      "name": "get_oauth_token",
+      "file": "API/clients/eminfra/PostitService.py",
+      "name": "get_postit",
       "block_type": "method",
       "complexity": 2,
       "coverage": 16.7,
       "crap": 4.3,
-      "lineno": 59
+      "lineno": 56
     },
     {
-      "file": "API/clients/eminfra/AgentService.py",
-      "name": "add_betrokkenerelatie",
+      "file": "API/clients/eminfra/RelatieService.py",
+      "name": "create_assetrelatie",
       "block_type": "method",
       "complexity": 2,
       "coverage": 16.7,
       "crap": 4.3,
-      "lineno": 77
-    },
-    {
-      "file": "API/clients/eminfra/DocumentService.py",
-      "name": "upload_document",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 16.7,
-      "crap": 4.3,
-      "lineno": 60
-    },
-    {
-      "file": "API/clients/eminfra/GeometrieService.py",
-      "name": "get_geometrie_by_uuid",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 16.7,
-      "crap": 4.3,
-      "lineno": 19
+      "lineno": 35
     },
     {
       "file": "API/clients/eminfra/RelatieService.py",
@@ -2214,25 +2212,16 @@
       "complexity": 2,
       "coverage": 16.7,
       "crap": 4.3,
-      "lineno": 55
+      "lineno": 59
     },
     {
-      "file": "API/clients/eminfra/RelatieService.py",
-      "name": "remove_relatie",
+      "file": "API/auth/jwt.py",
+      "name": "__init__",
       "block_type": "method",
       "complexity": 2,
-      "coverage": 16.7,
-      "crap": 4.3,
-      "lineno": 137
-    },
-    {
-      "file": "API/clients/eminfra/GeometrieService.py",
-      "name": "update_geometrie_by_uuid",
-      "block_type": "method",
-      "complexity": 3,
-      "coverage": 50.0,
-      "crap": 4.1,
-      "lineno": 135
+      "coverage": 18.2,
+      "crap": 4.2,
+      "lineno": 29
     },
     {
       "file": "API/clients/emson.py",
@@ -2241,16 +2230,16 @@
       "complexity": 3,
       "coverage": 50.0,
       "crap": 4.1,
-      "lineno": 106
+      "lineno": 112
     },
     {
-      "file": "API/clients/eminfra/BeheerobjectService.py",
-      "name": "remove_asset_from_parent_by_uuid",
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "get_geometrie_by_uuid",
       "block_type": "method",
       "complexity": 2,
       "coverage": 20.0,
       "crap": 4.0,
-      "lineno": 143
+      "lineno": 25
     },
     {
       "file": "API/clients/eminfra/GeometrieService.py",
@@ -2259,43 +2248,16 @@
       "complexity": 2,
       "coverage": 20.0,
       "crap": 4.0,
-      "lineno": 45
-    },
-    {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "get_kenmerktype_by_uuid",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 20.0,
-      "crap": 4.0,
-      "lineno": 39
-    },
-    {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "update_kenmerk_by_uuid",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 20.0,
-      "crap": 4.0,
-      "lineno": 76
+      "lineno": 51
     },
     {
       "file": "API/clients/eminfra/LocatieService.py",
-      "name": "get_locatie_by_uuid",
+      "name": "_update_locatie_via_wkt",
       "block_type": "method",
       "complexity": 2,
       "coverage": 20.0,
       "crap": 4.0,
-      "lineno": 13
-    },
-    {
-      "file": "API/clients/eminfra/OnderdeelService.py",
-      "name": "create_onderdeel",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 20.0,
-      "crap": 4.0,
-      "lineno": 8
+      "lineno": 93
     },
     {
       "file": "API/clients/eminfra/PostitService.py",
@@ -2304,16 +2266,7 @@
       "complexity": 2,
       "coverage": 20.0,
       "crap": 4.0,
-      "lineno": 147
-    },
-    {
-      "file": "API/clients/onedrive.py",
-      "name": "login_interactive",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 20.0,
-      "crap": 4.0,
-      "lineno": 102
+      "lineno": 149
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -2322,16 +2275,43 @@
       "complexity": 2,
       "coverage": 20.0,
       "crap": 4.0,
-      "lineno": 420
+      "lineno": 506
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_sync_local_file_to_remote",
+      "file": "API/auth/abstract_requester.py",
+      "name": "get",
       "block_type": "method",
-      "complexity": 4,
-      "coverage": 100.0,
-      "crap": 4.0,
-      "lineno": 771
+      "complexity": 2,
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 76
+    },
+    {
+      "file": "API/auth/abstract_requester.py",
+      "name": "post",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 82
+    },
+    {
+      "file": "API/auth/abstract_requester.py",
+      "name": "put",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 88
+    },
+    {
+      "file": "API/auth/abstract_requester.py",
+      "name": "patch",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 94
     },
     {
       "file": "API/auth/authenticator.py",
@@ -2352,94 +2332,58 @@
       "lineno": 33
     },
     {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "get",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 25.0,
-      "crap": 3.7,
-      "lineno": 24
-    },
-    {
-      "file": "API/clients/eminfra/ToezichterService.py",
-      "name": "get_identiteit",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 25.0,
-      "crap": 3.7,
-      "lineno": 87
-    },
-    {
-      "file": "API/clients/eminfra/ToezichterService.py",
-      "name": "get_toezichtgroep",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 25.0,
-      "crap": 3.7,
-      "lineno": 93
-    },
-    {
-      "file": "API/clients/emson.py",
-      "name": "get_asset_by_uuid",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 25.0,
-      "crap": 3.7,
-      "lineno": 89
-    },
-    {
-      "file": "API/clients/locatieservices2.py",
-      "name": "zoek_puntlocatie_via_xy",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 25.0,
-      "crap": 3.7,
-      "lineno": 32
-    },
-    {
       "file": "API/clients/eminfra/BeheerobjectService.py",
       "name": "wijzig_boomstructuur_by_uuid",
       "block_type": "method",
       "complexity": 2,
-      "coverage": 28.6,
-      "crap": 3.5,
-      "lineno": 92
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 98
     },
     {
-      "file": "API/auth/jwt.py",
-      "name": "modify_kwargs_for_bearer_token",
+      "file": "API/clients/eminfra/EigenschapService.py",
+      "name": "list_eigenschap",
       "block_type": "method",
       "complexity": 2,
-      "coverage": 33.3,
-      "crap": 3.2,
-      "lineno": 86
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "create_asset_by_uuid_and_relatie",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 33.3,
-      "crap": 3.2,
-      "lineno": 337
-    },
-    {
-      "file": "API/clients/eminfra/LocatieService.py",
-      "name": "_update_locatie_via_relatie",
-      "block_type": "method",
-      "complexity": 2,
-      "coverage": 33.3,
-      "crap": 3.2,
-      "lineno": 101
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 122
     },
     {
       "file": "API/clients/onedrive.py",
       "name": "_load_token",
       "block_type": "method",
       "complexity": 2,
+      "coverage": 25.0,
+      "crap": 3.7,
+      "lineno": 97
+    },
+    {
+      "file": "API/auth/settings.py",
+      "name": "load_settings",
+      "block_type": "function",
+      "complexity": 2,
       "coverage": 33.3,
       "crap": 3.2,
-      "lineno": 91
+      "lineno": 55
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "update_kenmerk_by_uuid",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 33.3,
+      "crap": 3.2,
+      "lineno": 79
+    },
+    {
+      "file": "API/clients/emson.py",
+      "name": "get_asset_by_uuid",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 33.3,
+      "crap": 3.2,
+      "lineno": 96
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -2461,21 +2405,21 @@
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_is_temporary_workbook",
+      "name": "_parse_site_urls",
       "block_type": "method",
       "complexity": 3,
       "coverage": 100.0,
       "crap": 3.0,
-      "lineno": 392
+      "lineno": 134
     },
     {
-      "file": "API/clients/eminfra/AssettypeService.py",
-      "name": "get_all_assettypes_generator",
+      "file": "API/clients/sharepoint.py",
+      "name": "_refresh_token",
       "block_type": "method",
       "complexity": 2,
       "coverage": 42.9,
       "crap": 2.7,
-      "lineno": 53
+      "lineno": 1355
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
@@ -2484,11 +2428,29 @@
       "complexity": 2,
       "coverage": 50.0,
       "crap": 2.5,
-      "lineno": 176
+      "lineno": 182
     },
     {
-      "file": "API/clients/emson.py",
-      "name": "get_assetrelatie_by_uuid",
+      "file": "API/clients/eminfra/AssettypeService.py",
+      "name": "get_all_assettypes_generator",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 50.0,
+      "crap": 2.5,
+      "lineno": 56
+    },
+    {
+      "file": "API/clients/eminfra/BeheerobjectService.py",
+      "name": "remove_asset_from_parent_by_uuid",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 50.0,
+      "crap": 2.5,
+      "lineno": 149
+    },
+    {
+      "file": "API/clients/eminfra/ToezichterService.py",
+      "name": "get_toezichtgroep",
       "block_type": "method",
       "complexity": 2,
       "coverage": 50.0,
@@ -2496,22 +2458,31 @@
       "lineno": 97
     },
     {
-      "file": "API/clients/onedrive.py",
-      "name": "__init__",
+      "file": "API/clients/sharepoint.py",
+      "name": "_get_site_id",
       "block_type": "method",
       "complexity": 2,
       "coverage": 50.0,
       "crap": 2.5,
-      "lineno": 50
+      "lineno": 227
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "get_access_token",
+      "name": "_get_default_document_library_id",
       "block_type": "method",
       "complexity": 2,
       "coverage": 50.0,
       "crap": 2.5,
-      "lineno": 127
+      "lineno": 399
+    },
+    {
+      "file": "API/auth/abstract_requester.py",
+      "name": "delete",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 100.0,
+      "crap": 2.0,
+      "lineno": 100
     },
     {
       "file": "API/auth/authenticator.py",
@@ -2523,13 +2494,40 @@
       "lineno": 108
     },
     {
-      "file": "API/auth/factory.py",
-      "name": "_get_first_part_url",
+      "file": "API/auth/cert.py",
+      "name": "get",
       "block_type": "method",
-      "complexity": 2,
-      "coverage": 100.0,
+      "complexity": 1,
+      "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 16
+      "lineno": 26
+    },
+    {
+      "file": "API/auth/cert.py",
+      "name": "post",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 30
+    },
+    {
+      "file": "API/auth/cert.py",
+      "name": "put",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 34
+    },
+    {
+      "file": "API/auth/cert.py",
+      "name": "patch",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 38
     },
     {
       "file": "API/auth/factory.py",
@@ -2538,52 +2536,25 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 42
+      "lineno": 49
     },
     {
-      "file": "API/auth/settings_loader.py",
-      "name": "get_auth_config",
-      "block_type": "function",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 8
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "__init__",
+      "file": "API/auth/jwt.py",
+      "name": "delete",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 24
+      "lineno": 61
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
-      "name": "update_commentaar",
+      "name": "get_asset_by_uuid",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 135
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "activeer_asset",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 152
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "deactiveer_asset",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 159
+      "lineno": 33
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
@@ -2592,7 +2563,16 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 249
+      "lineno": 255
+    },
+    {
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "search_parent_asset",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 325
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
@@ -2601,19 +2581,10 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 418
+      "lineno": 424
     },
     {
       "file": "API/clients/eminfra/BeheerobjectService.py",
-      "name": "get_beheerobject",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 21
-    },
-    {
-      "file": "API/clients/eminfra/BestekService.py",
       "name": "__init__",
       "block_type": "method",
       "complexity": 1,
@@ -2622,31 +2593,49 @@
       "lineno": 24
     },
     {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "change_bestekkoppelingen",
+      "file": "API/clients/eminfra/BeheerobjectService.py",
+      "name": "get_beheerobject",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 151
+      "lineno": 27
+    },
+    {
+      "file": "API/clients/eminfra/BeheerobjectService.py",
+      "name": "get_beheerobjecttypes",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 100.0,
+      "crap": 2.0,
+      "lineno": 73
+    },
+    {
+      "file": "API/clients/eminfra/BeheerobjectService.py",
+      "name": "wijzig_boomstructuur",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 125
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
-      "name": "end_bestekkoppeling",
+      "name": "__init__",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 235
+      "lineno": 40
     },
     {
       "file": "API/clients/eminfra/DocumentService.py",
-      "name": "_create_document",
+      "name": "get_documents_generator",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 41
+      "lineno": 135
     },
     {
       "file": "API/clients/eminfra/EMInfraClient.py",
@@ -2694,22 +2683,40 @@
       "lineno": 528
     },
     {
+      "file": "API/clients/eminfra/EMInfraDomain.py",
+      "name": "__post_init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 875
+    },
+    {
+      "file": "API/clients/eminfra/EMInfraDomain.py",
+      "name": "__post_init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 896
+    },
+    {
+      "file": "API/clients/eminfra/EMInfraDomain.py",
+      "name": "__post_init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 937
+    },
+    {
       "file": "API/clients/eminfra/EigenschapService.py",
       "name": "update_eigenschap",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 105
-    },
-    {
-      "file": "API/clients/eminfra/EventService.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 22
+      "lineno": 111
     },
     {
       "file": "API/clients/eminfra/Generic.py",
@@ -2721,22 +2728,76 @@
       "lineno": 4
     },
     {
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "__init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 21
+    },
+    {
+      "file": "API/clients/eminfra/GraphService.py",
+      "name": "__init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 8
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "__init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 24
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "get",
+      "block_type": "method",
+      "complexity": 2,
+      "coverage": 100.0,
+      "crap": 2.0,
+      "lineno": 27
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "update_kenmerk",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 97
+    },
+    {
+      "file": "API/clients/eminfra/KenmerkService.py",
+      "name": "get_kenmerken",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 133
+    },
+    {
       "file": "API/clients/eminfra/SchadebeheerderService.py",
       "name": "__init__",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 15
+      "lineno": 16
     },
     {
-      "file": "API/clients/eminfra/SchadebeheerderService.py",
-      "name": "add_schadebeheerder",
+      "file": "API/clients/eminfra/ToezichterService.py",
+      "name": "get_toezichter",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 57
+      "lineno": 37
     },
     {
       "file": "API/clients/fs.py",
@@ -2745,7 +2806,7 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 64
+      "lineno": 63
     },
     {
       "file": "API/clients/onedrive.py",
@@ -2754,34 +2815,61 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 97
-    },
-    {
-      "file": "API/clients/onedrive.py",
-      "name": "list_folder_files",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 151
-    },
-    {
-      "file": "API/clients/onedrive.py",
-      "name": "delete_file",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 0.0,
-      "crap": 2.0,
-      "lineno": 155
+      "lineno": 103
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_save_token",
+      "name": "__enter__",
       "block_type": "method",
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 1106
+      "lineno": 196
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "__exit__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 199
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "__del__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 203
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_get_headers",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 220
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_should_skip",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 486
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "first_login",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 1301
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -2790,7 +2878,16 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 1291
+      "lineno": 1429
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "report_bucket_name",
+      "block_type": "function",
+      "complexity": 1,
+      "coverage": 0.0,
+      "crap": 2.0,
+      "lineno": 1463
     },
     {
       "file": "API/clients/sharepoint.py",
@@ -2799,7 +2896,7 @@
       "complexity": 1,
       "coverage": 0.0,
       "crap": 2.0,
-      "lineno": 1378
+      "lineno": 1516
     },
     {
       "file": "API/clients/sngateway.py",
@@ -2821,66 +2918,75 @@
     },
     {
       "file": "API/clients/sharepoint.py",
-      "name": "_build_arg_parser",
+      "name": "write_daily_run_log",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 7.7,
+      "crap": 1.8,
+      "lineno": 1183
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "report_sharepoint_url",
       "block_type": "function",
       "complexity": 1,
-      "coverage": 5.3,
-      "crap": 1.9,
-      "lineno": 1494
+      "coverage": 7.1,
+      "crap": 1.8,
+      "lineno": 1481
+    },
+    {
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "update_commentaar",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 14.3,
+      "crap": 1.6,
+      "lineno": 141
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
       "name": "create_asset_and_relatie",
       "block_type": "method",
       "complexity": 1,
-      "coverage": 9.1,
-      "crap": 1.8,
-      "lineno": 361
+      "coverage": 14.3,
+      "crap": 1.6,
+      "lineno": 367
     },
     {
-      "file": "API/clients/eminfra/BestekService.py",
-      "name": "add_bestekkoppeling",
+      "file": "API/clients/eminfra/DocumentService.py",
+      "name": "_create_document",
       "block_type": "method",
       "complexity": 1,
-      "coverage": 10.0,
-      "crap": 1.7,
-      "lineno": 310
+      "coverage": 14.3,
+      "crap": 1.6,
+      "lineno": 49
     },
     {
       "file": "API/clients/eminfra/DocumentService.py",
       "name": "_bulk_create",
       "block_type": "method",
       "complexity": 1,
-      "coverage": 11.1,
-      "crap": 1.7,
-      "lineno": 143
+      "coverage": 14.3,
+      "crap": 1.6,
+      "lineno": 151
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "write_daily_run_log",
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "update_commentaar_by_uuid",
       "block_type": "method",
       "complexity": 1,
-      "coverage": 10.0,
-      "crap": 1.7,
-      "lineno": 1045
+      "coverage": 20.0,
+      "crap": 1.5,
+      "lineno": 127
     },
     {
       "file": "API/clients/eminfra/BestekService.py",
-      "name": "adjust_date_bestekkoppeling",
+      "name": "add_bestekkoppeling",
       "block_type": "method",
       "complexity": 1,
-      "coverage": 16.7,
-      "crap": 1.6,
-      "lineno": 190
-    },
-    {
-      "file": "API/clients/eminfra/GeometrieService.py",
-      "name": "add_geometrie",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 16.7,
-      "crap": 1.6,
-      "lineno": 109
+      "coverage": 20.0,
+      "crap": 1.5,
+      "lineno": 322
     },
     {
       "file": "API/auth/authenticator.py",
@@ -2937,40 +3043,22 @@
       "lineno": 7
     },
     {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "search_parent_asset",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 25.0,
-      "crap": 1.4,
-      "lineno": 319
-    },
-    {
       "file": "API/clients/eminfra/AssettypeService.py",
       "name": "get_assettype",
       "block_type": "method",
       "complexity": 1,
       "coverage": 25.0,
       "crap": 1.4,
-      "lineno": 17
+      "lineno": 20
     },
     {
-      "file": "API/clients/eminfra/BeheerobjectService.py",
-      "name": "wijzig_boomstructuur",
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "end_bestekkoppeling",
       "block_type": "method",
       "complexity": 1,
       "coverage": 25.0,
       "crap": 1.4,
-      "lineno": 119
-    },
-    {
-      "file": "API/clients/eminfra/DocumentService.py",
-      "name": "get_documents_generator",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 25.0,
-      "crap": 1.4,
-      "lineno": 127
+      "lineno": 255
     },
     {
       "file": "API/clients/eminfra/FeedService.py",
@@ -2982,67 +3070,13 @@
       "lineno": 8
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "_upload_or_update_file",
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "add_geometrie",
       "block_type": "method",
       "complexity": 1,
-      "coverage": 25.0,
+      "coverage": 28.6,
       "crap": 1.4,
-      "lineno": 746
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "report_bucket_name",
-      "block_type": "function",
-      "complexity": 1,
-      "coverage": 25.0,
-      "crap": 1.4,
-      "lineno": 1325
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "report_sharepoint_url",
-      "block_type": "function",
-      "complexity": 1,
-      "coverage": 25.0,
-      "crap": 1.4,
-      "lineno": 1343
-    },
-    {
-      "file": "API/auth/cert.py",
-      "name": "get",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 33.3,
-      "crap": 1.3,
-      "lineno": 21
-    },
-    {
-      "file": "API/auth/cert.py",
-      "name": "post",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 33.3,
-      "crap": 1.3,
-      "lineno": 25
-    },
-    {
-      "file": "API/auth/cert.py",
-      "name": "put",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 33.3,
-      "crap": 1.3,
-      "lineno": 29
-    },
-    {
-      "file": "API/auth/cert.py",
-      "name": "patch",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 33.3,
-      "crap": 1.3,
-      "lineno": 33
+      "lineno": 115
     },
     {
       "file": "API/auth/cert.py",
@@ -3051,7 +3085,7 @@
       "complexity": 1,
       "coverage": 33.3,
       "crap": 1.3,
-      "lineno": 37
+      "lineno": 42
     },
     {
       "file": "API/auth/cookie.py",
@@ -3105,16 +3139,25 @@
       "complexity": 1,
       "coverage": 33.3,
       "crap": 1.3,
-      "lineno": 42
+      "lineno": 48
     },
     {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "update_asset_by_uuid",
+      "file": "API/auth/jwt.py",
+      "name": "put",
       "block_type": "method",
       "complexity": 1,
       "coverage": 33.3,
       "crap": 1.3,
-      "lineno": 73
+      "lineno": 53
+    },
+    {
+      "file": "API/auth/jwt.py",
+      "name": "patch",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 33.3,
+      "crap": 1.3,
+      "lineno": 57
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
@@ -3123,34 +3166,16 @@
       "complexity": 1,
       "coverage": 33.3,
       "crap": 1.3,
-      "lineno": 94
+      "lineno": 100
     },
     {
-      "file": "API/clients/eminfra/GraphService.py",
-      "name": "__init__",
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "update_toestand",
       "block_type": "method",
       "complexity": 1,
       "coverage": 33.3,
       "crap": 1.3,
-      "lineno": 7
-    },
-    {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "get_kenmerken",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 33.3,
-      "crap": 1.3,
-      "lineno": 130
-    },
-    {
-      "file": "API/clients/eminfra/LocatieService.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 33.3,
-      "crap": 1.3,
-      "lineno": 9
+      "lineno": 115
     },
     {
       "file": "API/clients/eminfra/SchadebeheerderService.py",
@@ -3159,7 +3184,7 @@
       "complexity": 1,
       "coverage": 33.3,
       "crap": 1.3,
-      "lineno": 43
+      "lineno": 44
     },
     {
       "file": "API/clients/locatieservices2_domain.py",
@@ -3171,6 +3196,24 @@
       "lineno": 13
     },
     {
+      "file": "API/clients/sharepoint.py",
+      "name": "_upload_or_update_file",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 33.3,
+      "crap": 1.3,
+      "lineno": 885
+    },
+    {
+      "file": "API/clients/sharepoint.py",
+      "name": "_save_token",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 33.3,
+      "crap": 1.3,
+      "lineno": 1244
+    },
+    {
       "file": "API/clients/sngateway.py",
       "name": "add_new_asset_filter",
       "block_type": "method",
@@ -3180,58 +3223,13 @@
       "lineno": 34
     },
     {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "update_commentaar_by_uuid",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 44.4,
-      "crap": 1.2,
-      "lineno": 121
-    },
-    {
       "file": "API/auth/jwt.py",
       "name": "get",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 38
-    },
-    {
-      "file": "API/auth/jwt.py",
-      "name": "put",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 50.0,
-      "crap": 1.1,
-      "lineno": 47
-    },
-    {
-      "file": "API/auth/jwt.py",
-      "name": "patch",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 50.0,
-      "crap": 1.1,
-      "lineno": 51
-    },
-    {
-      "file": "API/auth/jwt.py",
-      "name": "delete",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 50.0,
-      "crap": 1.1,
-      "lineno": 55
-    },
-    {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "get_asset_by_uuid",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 50.0,
-      "crap": 1.1,
-      "lineno": 27
+      "lineno": 44
     },
     {
       "file": "API/clients/eminfra/AssetService.py",
@@ -3240,25 +3238,25 @@
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 84
+      "lineno": 90
     },
     {
-      "file": "API/clients/eminfra/AssetService.py",
-      "name": "update_toestand",
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "get_bestekkoppeling",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 109
+      "lineno": 61
     },
     {
-      "file": "API/clients/eminfra/DocumentService.py",
-      "name": "__init__",
+      "file": "API/clients/eminfra/BestekService.py",
+      "name": "adjust_date_bestekkoppeling",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 9
+      "lineno": 206
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3271,12 +3269,12 @@
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
-      "name": "__post_init__",
+      "name": "__hash__",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 628
+      "lineno": 732
     },
     {
       "file": "API/clients/eminfra/FeedService.py",
@@ -3288,40 +3286,22 @@
       "lineno": 5
     },
     {
-      "file": "API/clients/eminfra/GeometrieService.py",
-      "name": "get_geometrie",
+      "file": "API/clients/eminfra/GraphService.py",
+      "name": "get_graph",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 34
+      "lineno": 66
     },
     {
-      "file": "API/clients/eminfra/GeometrieService.py",
-      "name": "delete_geometrie",
+      "file": "API/clients/eminfra/LocatieService.py",
+      "name": "get_locatie",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 63
-    },
-    {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "__init__",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 50.0,
-      "crap": 1.1,
-      "lineno": 21
-    },
-    {
-      "file": "API/clients/eminfra/KenmerkService.py",
-      "name": "update_kenmerk",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 50.0,
-      "crap": 1.1,
-      "lineno": 94
+      "lineno": 35
     },
     {
       "file": "API/clients/eminfra/LocatieService.py",
@@ -3330,7 +3310,7 @@
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 64
+      "lineno": 72
     },
     {
       "file": "API/clients/eminfra/OnderdeelService.py",
@@ -3339,25 +3319,43 @@
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 5
+      "lineno": 8
     },
     {
-      "file": "API/clients/eminfra/ToezichterService.py",
-      "name": "__init__",
+      "file": "API/clients/eminfra/SchadebeheerderService.py",
+      "name": "get_schadebeheerder",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 23
+      "lineno": 20
     },
     {
-      "file": "API/clients/sharepoint.py",
-      "name": "first_login",
+      "file": "API/clients/onedrive.py",
+      "name": "list_folder_files",
       "block_type": "method",
       "complexity": 1,
       "coverage": 50.0,
       "crap": 1.1,
-      "lineno": 1163
+      "lineno": 157
+    },
+    {
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "update_asset_by_uuid",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 100.0,
+      "crap": 1.0,
+      "lineno": 79
+    },
+    {
+      "file": "API/clients/eminfra/AssetService.py",
+      "name": "deactiveer_asset_by_uuid",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 100.0,
+      "crap": 1.0,
+      "lineno": 161
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3474,7 +3472,16 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 552
+      "lineno": 554
+    },
+    {
+      "file": "API/clients/eminfra/EMInfraDomain.py",
+      "name": "__post_init__",
+      "block_type": "method",
+      "complexity": 1,
+      "coverage": 66.7,
+      "crap": 1.0,
+      "lineno": 630
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3483,7 +3490,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 607
+      "lineno": 648
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3492,7 +3499,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 646
+      "lineno": 663
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3501,7 +3508,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 661
+      "lineno": 719
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3510,16 +3517,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 717
-    },
-    {
-      "file": "API/clients/eminfra/EMInfraDomain.py",
-      "name": "__hash__",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 100.0,
-      "crap": 1.0,
-      "lineno": 730
+      "lineno": 736
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3528,7 +3526,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 734
+      "lineno": 752
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3537,7 +3535,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 768
+      "lineno": 770
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3546,7 +3544,7 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 856
+      "lineno": 811
     },
     {
       "file": "API/clients/eminfra/EMInfraDomain.py",
@@ -3555,67 +3553,32 @@
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 873
+      "lineno": 910
     },
     {
-      "file": "API/clients/eminfra/EMInfraDomain.py",
-      "name": "__post_init__",
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "get_geometrie",
       "block_type": "method",
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 894
+      "lineno": 40
     },
     {
-      "file": "API/clients/eminfra/EMInfraDomain.py",
-      "name": "__post_init__",
+      "file": "API/clients/eminfra/GeometrieService.py",
+      "name": "delete_geometrie",
       "block_type": "method",
       "complexity": 1,
       "coverage": 100.0,
       "crap": 1.0,
-      "lineno": 935
-    },
-    {
-      "file": "API/clients/eminfra/GraphService.py",
-      "name": "get_graph",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 100.0,
-      "crap": 1.0,
-      "lineno": 65
-    },
-    {
-      "file": "API/clients/eminfra/LocatieService.py",
-      "name": "get_locatie",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 100.0,
-      "crap": 1.0,
-      "lineno": 27
-    },
-    {
-      "file": "API/clients/eminfra/SchadebeheerderService.py",
-      "name": "get_schadebeheerder",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 100.0,
-      "crap": 1.0,
-      "lineno": 19
-    },
-    {
-      "file": "API/clients/sharepoint.py",
-      "name": "_get_headers",
-      "block_type": "method",
-      "complexity": 1,
-      "coverage": 100.0,
-      "crap": 1.0,
-      "lineno": 134
+      "lineno": 69
     }
   ],
   "god_classes_detail": {
     "available": true,
-    "count": 4,
+    "count": 5,
     "classes": [
+      "API/clients/sharepoint.py:SharepointCredentials",
       "API/clients/sharepoint.py:SharepointClient",
       "API/clients/sharepoint.py:GraphUploadTarget",
       "API/clients/sharepoint.py:MsGraphUploader",
@@ -3645,9 +3608,9 @@
   "tools": {
     "ruff": true,
     "mypy": true,
-    "bandit": false,
-    "vulture": false,
-    "pip-audit": false,
+    "bandit": true,
+    "vulture": true,
+    "pip-audit": true,
     "radon": true,
     "pytest": true,
     "lint-imports": false

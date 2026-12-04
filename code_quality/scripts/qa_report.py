@@ -18,12 +18,19 @@ import argparse
 import ast
 import datetime
 import json
+import logging
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+# Threshold for "in" clause size check
+MAX_IN_CLAUSE_ITEMS = 4
 
 QUALITY_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = QUALITY_DIR.parent
@@ -370,7 +377,7 @@ def check_membership_tests(paths: list[str]) -> int:
                 continue
             for match in re.finditer(r"\bin\s*\[([^\]]*)\]", text):
                 items = [x for x in match.group(1).split(",") if x.strip()]
-                if len(items) >= 4:
+                if len(items) >= MAX_IN_CLAUSE_ITEMS:
                     count += 1
     return count
 
@@ -1037,18 +1044,18 @@ def main(argv: list[str] | None = None) -> int:
     with REPORT_FILE.open("w", encoding="utf-8") as handle:
         handle.write(render_report(snapshot, history, regressions))
 
-    print(f"wrote {REPORT_FILE}")
-    print(f"wrote {SNAPSHOT_FILE}")
+    logger.info("wrote %s", REPORT_FILE)
+    logger.info("wrote %s", SNAPSHOT_FILE)
     for name, value in metrics.items():
-        print(f"  {name}: {value}")
+        logger.info("  %s: %s", name, value)
     if failed:
-        print("failed gates:")
+        logger.info("failed gates:")
         for gate in failed:
-            print(f"  {gate}")
+            logger.info("  %s", gate)
     if regressions:
-        print("ratchet regressions:")
+        logger.info("ratchet regressions:")
         for item in regressions:
-            print(f"  {item}")
+            logger.info("  %s", item)
 
     # with --fail-on only the named gates block the run, without it every gate does
     blocked = bool(failed) if enforced else not all_met

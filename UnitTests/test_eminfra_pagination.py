@@ -8,6 +8,7 @@ from API.clients.eminfra.EMInfraDomain import (
     TermDTO,
     OperatorEnum,
 )
+from API.clients.eminfra.quero_dto_helpers import EventSearchCriteria
 
 
 def make_asset_dict(uuid):
@@ -131,7 +132,9 @@ def test_event_service_search_events_by_uuid_generator_multi_page():
             return Ev2()
 
     service = EventService(Req())
-    results = list(service.search_events_by_uuid_generator("00000000-0000-0000-0000-000000000001"))
+    results = list(
+        service.search_events_by_uuid_generator(EventSearchCriteria(asset_uuid="00000000-0000-0000-0000-000000000001"))
+    )
     assert len(results) == 2
     assert results[0].eventNumber == 1
     assert results[1].eventNumber == 2

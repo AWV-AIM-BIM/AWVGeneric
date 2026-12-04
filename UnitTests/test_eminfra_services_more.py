@@ -1,7 +1,8 @@
 from API.clients.eminfra.AssetService import AssetService
+from API.clients.eminfra.BestekService import BestekService
 from API.clients.eminfra.EventService import EventService
 from API.clients.eminfra.PostitService import PostitService
-from API.clients.eminfra.BestekService import BestekService
+from API.clients.eminfra.quero_dto_helpers import EventSearchCriteria
 from UnitTests.helpers.mock_requester import MockRequester, MockResponse
 
 
@@ -99,5 +100,7 @@ def test_event_service_search_events_by_uuid_generator_empty():
         }
     )
     service = EventService(requester)
-    results = list(service.search_events_by_uuid_generator("00000000-0000-0000-0000-000000000001"))
+    results = list(
+        service.search_events_by_uuid_generator(EventSearchCriteria(asset_uuid="00000000-0000-0000-0000-000000000001"))
+    )
     assert results == []
