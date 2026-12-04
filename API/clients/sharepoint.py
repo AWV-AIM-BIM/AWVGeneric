@@ -1529,8 +1529,8 @@ class DailyLibrarySyncGate:
                         return True
                     if row and row["status"] == "failed":
                         return False
-            except Exception:
-                pass
+            except sqlite3.Error as exc:
+                logger.debug("DB poll error (download): %s", exc)
             time.sleep(poll_interval)
         return False
 
@@ -1558,8 +1558,8 @@ class DailyLibrarySyncGate:
                         return True
                     if row and row["status"] == "failed":
                         return False
-            except Exception:
-                pass
+            except sqlite3.Error as exc:
+                logger.debug("DB poll error (upload): %s", exc)
             time.sleep(poll_interval)
         return False
 
