@@ -21,25 +21,25 @@ def consistent_uuid(uuid: str, mapping: dict[str, str]) -> str:
 
 
 def sanitize_value(value: Any, mapping: dict[str, str], path: str = "") -> Any:
-    if isinstance(value, str):
-        # Remap UUIDs
-        if len(value) == 36 and value.count("-") == 4:
-            return consistent_uuid(value, mapping)
-        # Hash emails
-        if "@" in value and "." in value:
-            h = hashlib.sha256(value.encode()).hexdigest()
-            return f"user{h[:8]}@example.com"
-        # Hash names in certain contexts
-        if any(k in path.lower() for k in ["naam", "name", "commentaar", "omschrijving"]):
-            if len(value) > 3 and not value.startswith("http"):
-                h = hashlib.sha256(value.encode()).hexdigest()
-                return f"Sanitized_{h[:12]}"
-        return value
-    elif isinstance(value, dict):
+    if isinstance(value, dict):
         return {k: sanitize_value(v, mapping, f"{path}.{k}") for k, v in value.items()}
-    elif isinstance(value, list):
+    if isinstance(value, list):
         return [sanitize_value(item, mapping, path) for item in value]
-    return value
+    if not isinstance(value, str):
+        return value
+
+    if len(value) == 36 and value.count("-") == 4:
+        return consistent_uuid(value, mapping)
+
+    result = value
+    if "@" in value and "." in value:
+        h = hashlib.sha256(value.encode()).hexdigest()
+        result = f"user{h[:8]}@example.com"
+    elif any(k in path.lower() for k in ["naam", "name", "commentaar", "omschrijving"]):
+        if len(value) > 3 and not value.startswith("http"):
+            h = hashlib.sha256(value.encode()).hexdigest()
+            result = f"Sanitized_{h[:12]}"
+    return result
 
 
 def main():
