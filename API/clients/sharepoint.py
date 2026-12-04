@@ -555,7 +555,7 @@ class SharepointClient:
             except Exception as exc:
                 if attempt == max_retries or not self._is_retryable_library_error(exc):
                     raise
-                delay = min(base_delay * (2**attempt) + random.uniform(0, 1), max_delay)
+                delay = min(base_delay, max_delay)
                 logger.warning(
                     "Retryable error (attempt %s/%s): %s. Waiting %.1fs...",
                     attempt + 1,
