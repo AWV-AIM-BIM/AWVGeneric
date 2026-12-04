@@ -22,6 +22,16 @@ import msal
 import requests
 
 from API.auth.settings_loader import load_settings
+from API.constants.http import (
+    HTTP_OK,
+    HTTP_CREATED,
+    HTTP_NO_CONTENT,
+    HTTP_REQUEST_TIMEOUT,
+    HTTP_TOO_MANY_REQUESTS,
+    HTTP_SERVER_ERROR_MIN,
+    HTTP_SERVER_ERROR_MAX,
+)
+from API.constants.ascii import ASCII_CONTROL_MAX, ASCII_DEL
 
 logger = logging.getLogger(__name__)
 
@@ -216,7 +226,7 @@ class SharepointClient:
         colon_format = site_path.replace("/sites/", ":/sites/")
         url = f"https://graph.microsoft.com/v1.0/sites/{colon_format}"
         resp = self._session.get(url, headers=headers)
-        if resp.status_code != 200:
+        if resp.status_code != HTTP_OK:
             raise RuntimeError(MSG_SITE_FOUT % (resp.status_code, resp.text))
         return resp.json()["id"]
 
@@ -227,7 +237,7 @@ class SharepointClient:
         url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drives"
         resp = self._session.get(url, headers=headers)
 
-        if resp.status_code == 200:
+        if resp.status_code == HTTP_OK:
             items = resp.json().get("value", [])
             for item in items:
                 pass
@@ -257,7 +267,7 @@ class SharepointClient:
             headers = self._get_headers()
             url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drives"
             resp = self._session.get(url, headers=headers)
-            if resp.status_code == 200:
+            if resp.status_code == HTTP_OK:
                 libraries = resp.json().get("value", [])
                 for library in libraries:
                     library_name = library.get("name", "(default)")
@@ -283,7 +293,7 @@ class SharepointClient:
         url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drives"
         resp = self._session.get(url, headers=headers)
 
-        if resp.status_code == 200:
+        if resp.status_code == HTTP_OK:
             items = resp.json().get("value", [])
             for item in items:
                 if item.get("name") == library_name:
@@ -319,9 +329,9 @@ class SharepointClient:
             url = f"https://graph.microsoft.com/v1.0/drives/{document_library_id}/root/children"
         else:
             url = f"https://graph.microsoft.com/v1.0/drives/{document_library_id}/items/{parent_id}/children"
-
         resp = self._session.get(url, headers=headers)
-        if resp.status_code == 200:
+
+        if resp.status_code == HTTP_OK:
             items = resp.json().get("value", [])
             for item in items:
                 if item.get("name") == folder_name and "folder" in item:
@@ -339,7 +349,7 @@ class SharepointClient:
             "@microsoft.graph.conflictBehavior": "rename",
         }
         resp = self._session.post(create_url, headers=headers, json=create_payload)
-        if resp.status_code in {200, 201}:
+        if resp.status_code in {HTTP_OK, HTTP_CREATED}:
             return resp.json()
         else:
             raise RuntimeError(MSG_CREATE_FOLDER_FAILED % (folder_name, resp.status_code, resp.text))
@@ -381,7 +391,7 @@ class SharepointClient:
         headers = self._get_headers()
         url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive"
         resp = self._session.get(url, headers=headers)
-        if resp.status_code == 200:
+        if resp.status_code == HTTP_OK:
             return resp.json()["id"]
         raise RuntimeError(MSG_DEFAULT_LIB_FAILED % (resp.status_code, resp.text))
 
@@ -421,7 +431,7 @@ class SharepointClient:
         while url:
             resp = self._session.get(url, headers=headers, params=params)
             params = None  # Only use $top on first request; subsequent pages use @odata.nextLink
-            if resp.status_code != 200:
+            if resp.status_code != HTTP_OK:
                 raise RuntimeError(MSG_LIST_CHILDREN_FAILED % (resp.status_code, resp.text))
 
             data = resp.json()
@@ -478,7 +488,7 @@ class SharepointClient:
             return False
         if "/" in name or "\\" in name:
             return False
-        if any(ord(c) < 32 or ord(c) == 127 for c in name):
+        if any(ord(c) < ASCII_CONTROL_MAX or ord(c) == ASCII_DEL for c in name):
             return False
         return True
 
@@ -497,7 +507,7 @@ class SharepointClient:
     def _is_http_retryable(self, resp) -> bool:
         try:
             status = resp.status_code
-            if status in {408, 429} or 500 <= status < 600:
+            if status in {HTTP_REQUEST_TIMEOUT, HTTP_TOO_MANY_REQUESTS} or HTTP_SERVER_ERROR_MIN <= status < HTTP_SERVER_ERROR_MAX:
                 return True
             text = resp.text.lower()
             if any(kw in text for kw in ("rate limit", "quota", "throttle", "too many requests")):
@@ -606,7 +616,7 @@ class SharepointClient:
 
         def _do_download():
             resp = self._session.get(url, headers=headers, stream=True)
-            if resp.status_code != 200:
+            if resp.status_code != HTTP_OK:
                 raise RuntimeError(MSG_DOWNLOAD_FAILED % (item_id, resp.status_code, resp.text))
             local_path.parent.mkdir(parents=True, exist_ok=True)
             bytes_written = 0
@@ -763,7 +773,7 @@ class SharepointClient:
         def _do_delete():
             # First get the item to check if it's a folder
             resp = self._session.get(url, headers=headers)
-            if resp.status_code != 200:
+            if resp.status_code != HTTP_OK:
                 raise RuntimeError(MSG_GET_ITEM_FAILED % (item_id, resp.status_code, resp.text))
             item = resp.json()
 
@@ -771,13 +781,13 @@ class SharepointClient:
             if "folder" in item:
                 children_url = f"{url}/children"
                 children_resp = self._session.get(children_url, headers=headers)
-                if children_resp.status_code == 200:
+                if children_resp.status_code == HTTP_OK:
                     for child in children_resp.json().get("value", []):
                         self._delete_library_item_recursive(child["id"], document_library_id)
 
             # Delete the item itself
             del_resp = self._session.delete(url, headers=headers)
-            if del_resp.status_code not in {200, 204}:
+            if del_resp.status_code not in {HTTP_OK, HTTP_NO_CONTENT}:
                 raise RuntimeError(MSG_DELETE_ITEM_FAILED % (item_id, del_resp.status_code, del_resp.text))
 
         self._retry_on_library_error(_do_delete)
@@ -855,7 +865,7 @@ class SharepointClient:
                     # Creating new file using :/path:/content
                     resp = self._session.put(upload_url, headers=headers, data=f)
 
-            if resp.status_code not in {200, 201}:
+            if resp.status_code not in {HTTP_OK, HTTP_CREATED}:
                 raise RuntimeError(MSG_UPLOAD_FAILED % (filename, resp.status_code, resp.text))
             return resp.json()
 

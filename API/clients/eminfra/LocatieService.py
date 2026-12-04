@@ -3,6 +3,7 @@ import logging
 
 from API.clients.eminfra.EMInfraDomain import LocatieKenmerk, AssetDTO
 from API.clients.eminfra.wkt_validator import is_valid_wkt
+from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class LocatieService:
         :rtype:
         """
         response = self.requester.get(url=f"core/api/assets/{asset_uuid}/kenmerken/{self.LOCATIE_UUID}")
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         return LocatieKenmerk.from_dict(response.json())
@@ -103,7 +104,7 @@ class LocatieService:
         response = self.requester.put(
             url=f"core/api/assets/{asset_uuid}/kenmerken/{self.LOCATIE_UUID}/geometrie", data=json.dumps(json_body)
         )
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
@@ -121,6 +122,6 @@ class LocatieService:
         response = self.requester.put(
             url=f"core/api/assets/{bron_asset_uuid}/kenmerken/{self.LOCATIE_UUID}", data=json.dumps(json_body)
         )
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))

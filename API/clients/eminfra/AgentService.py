@@ -11,6 +11,7 @@ from API.clients.eminfra.EMInfraDomain import (
     BetrokkenerelatieDTO,
     AssetDTO,
 )
+from API.constants.http import HTTP_ACCEPTED
 
 
 class AgentService:
@@ -82,13 +83,13 @@ class AgentService:
             "rol": f"{rol}",
         }
         response = self.requester.post(url="core/api/betrokkenerelaties", json=json_body)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json()
 
     def remove_betrokkenerelatie(self, betrokkenerelatie_uuid: str) -> dict:
         url = f"core/api/betrokkenerelaties/{betrokkenerelatie_uuid}"
         response = self.requester.delete(url=url)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response

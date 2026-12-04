@@ -21,6 +21,7 @@ import msal
 import requests
 
 from API.auth.settings_loader import load_settings
+from API.constants.http import HTTP_OK
 
 logger = logging.getLogger(__name__)
 
@@ -146,7 +147,7 @@ class OneDriveClient:
         url = "https://graph.microsoft.com/v1.0/me/drive/root/children"
         resp = requests.get(url, headers=headers)
 
-        if resp.status_code == 200:
+        if resp.status_code == HTTP_OK:
             items = resp.json().get("value", [])
             for item in items:
                 soort = "Map" if "folder" in item else "Bestand"
@@ -168,7 +169,7 @@ class OneDriveClient:
         # Zoek het bestand in de root
         list_url = "https://graph.microsoft.com/v1.0/me/drive/root/children"
         resp = requests.get(list_url, headers=headers)
-        if resp.status_code != 200:
+        if resp.status_code != HTTP_OK:
             logger.error("Fout bij ophalen lijst: %s - %s", resp.status_code, resp.text)
             return
 
@@ -182,7 +183,7 @@ class OneDriveClient:
         download_url = f"https://graph.microsoft.com/v1.0/me/drive/items/{file_id}/content"
         download_resp = requests.get(download_url, headers=headers, stream=True)
 
-        if download_resp.status_code == 200:
+        if download_resp.status_code == HTTP_OK:
             with save_path.open("wb") as f:
                 for chunk in download_resp.iter_content(chunk_size=8192):
                     f.write(chunk)

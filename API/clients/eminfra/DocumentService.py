@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 from collections.abc import Generator
 from API.clients.eminfra.EMInfraDomain import AssetDocumentDTO, AssetDTO, DocumentCategorieEnum, DocumentDTO
+from API.constants.http import HTTP_ACCEPTED
 
 logger = logging.getLogger(__name__)
 
@@ -174,6 +175,6 @@ class DocumentService:
         url = f"core/api/assets/{asset_uuid}/documenten/ops/delete"
         data = {"name": "delete", "description": None, "async": False, "uuids": [f"{document.uuid}"]}
         response = self.requester.put(url, json=data)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ValueError(response.status_code, response.text)
         return response

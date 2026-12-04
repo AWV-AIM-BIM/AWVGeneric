@@ -17,6 +17,7 @@ from API.clients.eminfra.EMInfraDomain import (
     ToezichtgroepTypeEnum,
     ToezichtKenmerkUpdateDTO,
 )
+from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 
 MSG_TOEZICHTER_BRON_INVALID = ' Parameter "bron" should be one of these values: ("PNO", "EXTERN"), not %s.'
@@ -29,7 +30,7 @@ class ToezichterService:
 
     def get_toezichter_by_uuid(self, asset_uuid: str) -> ToezichterKenmerk:
         response = self.requester.get(url=f"core/api/assets/{asset_uuid}/kenmerken/{self.TOEZICHTER_UUID}")
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return ToezichterKenmerk.from_dict(response.json())
 
@@ -61,7 +62,7 @@ class ToezichterService:
         response = self.requester.put(
             url=f"core/api/assets/{asset_uuid}/kenmerken/{self.TOEZICHTER_UUID}", json=payload
         )
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def add_toezichter(self, asset_uuid: str, toezichtgroep_uuid: str, toezichter_uuid: str) -> None:
@@ -84,18 +85,18 @@ class ToezichterService:
         response = self.requester.put(
             url=f"core/api/assets/{asset_uuid}/kenmerken/{self.TOEZICHTER_UUID}", json=payload
         )
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def get_identiteit(self, toezichter_uuid: str) -> IdentiteitKenmerk:
         response = self.requester.get(url=f"identiteit/api/identiteiten/{toezichter_uuid}")
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return IdentiteitKenmerk.from_dict(response.json())
 
     def get_toezichtgroep(self, toezichtgroep_uuid: str) -> ToezichtgroepDTO:
         response = self.requester.get(url=f"identiteit/api/toezichtgroepen/{toezichtgroep_uuid}")
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return ToezichtgroepDTO.from_dict(response.json())
 

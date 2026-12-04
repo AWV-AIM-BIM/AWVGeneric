@@ -12,6 +12,7 @@ from API.clients.eminfra.EMInfraDomain import (
     AssetDTO,
     BoomstructuurAssetTypeEnum,
 )
+from API.constants.http import HTTP_ACCEPTED
 
 
 MSG_DEFAULT_BEHEEROBJECT_NOT_FOUND = "Default beheerobjecttype 'INSTAL (Beheerobject)' not found"
@@ -90,7 +91,7 @@ class BeheerobjectService:
         json_body = {"naam": naam, "typeUuid": beheerobjecttype.uuid}
         url = "core/api/beheerobjecten"
         response = self.requester.post(url, json=json_body)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json()
 
@@ -118,7 +119,7 @@ class BeheerobjectService:
             ],
         }
         response = self.requester.put(url="core/api/beheerobjecten/ops/reorganize", json=json_body)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
 
     def wijzig_boomstructuur(
@@ -141,7 +142,7 @@ class BeheerobjectService:
     def update_beheerobject_status(self, beheerObject: BeheerobjectDTO, status: bool) -> dict:
         json_body = {"naam": beheerObject.naam, "actief": status, "typeUuid": beheerObject.type.get("uuid")}
         response = self.requester.put(url=f"core/api/beheerobjecten/{beheerObject.uuid}", json=json_body)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json()
 
@@ -164,7 +165,7 @@ class BeheerobjectService:
         }
         url = f"core/api/beheerobjecten/{parent_asset_uuid}/assets/ops/remove"
         response = self.requester.put(url=url, json=payload)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(MSG_REMOVE_PARENT_FAILED % response.text)
         return response.json()
 

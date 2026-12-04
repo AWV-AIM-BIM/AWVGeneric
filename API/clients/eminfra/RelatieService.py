@@ -15,6 +15,7 @@ from API.clients.eminfra.EMInfraDomain import (
 )
 from API.clients.eminfra.AssetService import AssetService
 from API.clients.eminfra.Generic import get_kenmerktype_and_relatietype_id
+from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 
 MSG_RELATIE_ONE_PARAM_REQUIRED = 'At least one optional parameter "bronAsset" or "doelAsset" must be provided.'
@@ -51,7 +52,7 @@ class RelatieService:
         }
         url = "core/api/assetrelaties"
         response = self.requester.post(url=url, json=json_body)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return self.get_assetrelatie(response.json().get("uuid"))
 
@@ -65,7 +66,7 @@ class RelatieService:
         """
         url = f"core/api/assetrelaties/{assetrelatie_uuid}"
         response = self.requester.get(url=url)
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return AssetRelatieDTO.from_dict(response.json())
 
@@ -104,7 +105,7 @@ class RelatieService:
             query_dto.selection.expressions.append(expression)
         url = "core/api/assetrelaties/search"
         response = self.requester.post(url=url, data=query_dto.json())
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return [AssetRelatieDTO.from_dict(item) for item in response.json()["data"]]
 
@@ -118,7 +119,7 @@ class RelatieService:
             json_body["filters"]["doelAsset"] = doel_asset_uuid
         url = "core/api/otl/assetrelaties/search"
         response = self.requester.post(url=url, json=json_body)
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json().get("@graph")
 
@@ -133,7 +134,7 @@ class RelatieService:
         kenmerktype_id, relatietype_id = get_kenmerktype_and_relatietype_id(relatie=relatie)
         url = f"core/api/assets/{asset_uuid}/kenmerken/{kenmerktype_id}/assets-via/{relatietype_id}"
         resp = self.requester.get(url=url)
-        if resp.status_code != 200:
+        if resp.status_code != HTTP_OK:
             raise ProcessLookupError(resp.content.decode())
         return [AssetDTO.from_dict(item) for item in resp.json()["data"]]
 
@@ -155,7 +156,7 @@ class RelatieService:
             "uuids": [f"{doel_asset_uuid}"],
         }
         resp = self.requester.put(url=url, json=request_body)
-        if resp.status_code != 202:
+        if resp.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(resp.content.decode())
 
     def zoek_verweven_asset(self, bron_asset_uuid: str) -> AssetDTO | None:

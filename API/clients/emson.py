@@ -7,6 +7,7 @@ from typing import Any, Optional
 from API.clients.eminfra.EMInfraDomain import BaseDataclass
 from API.auth.enums import AuthType, Environment
 from API.auth.factory import RequesterFactory
+from API.constants.http import HTTP_OK
 
 
 MSG_EMSON_RESOURCE_FAILED = "EMSON request failed (%s) for resource '%s': %s"
@@ -78,7 +79,7 @@ class EMSONClient:
         )
         while True:
             response = self.requester.post(url=f"api/otl/{resource}/search", data=query.json())
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 raise ProcessLookupError(
                     MSG_EMSON_RESOURCE_FAILED % (response.status_code, resource, response.content.decode("utf-8"))
                 )
@@ -94,7 +95,7 @@ class EMSONClient:
 
     def get_asset_by_uuid(self, uuid: str) -> dict[str, Any]:
         response = self.requester.get(url=f"api/otl/assets/{uuid}")
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(
                 MSG_EMSON_ASSET_FAILED % (response.status_code, uuid, response.content.decode("utf-8"))
             )
@@ -102,7 +103,7 @@ class EMSONClient:
 
     def get_assetrelatie_by_uuid(self, uuid: str) -> dict[str, Any]:
         response = self.requester.get(url=f"api/otl/assetrelaties/{uuid}")
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(
                 MSG_EMSON_ASSETRELATIE_FAILED % (response.status_code, uuid, response.content.decode("utf-8"))
             )

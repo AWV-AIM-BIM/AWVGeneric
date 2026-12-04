@@ -17,6 +17,7 @@ from API.clients.eminfra.EMInfraDomain import (
     KenmerkType,
 )
 from API.clients.eminfra.KenmerkService import KenmerkService
+from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +71,7 @@ class EigenschapService:
             query_dto.selection.expressions.append(expression_uri)
 
         response = self.requester.post("core/api/eigenschappen/search", data=query_dto.json())
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
@@ -103,7 +104,7 @@ class EigenschapService:
         response = self.requester.patch(
             url=f"core/api/assets/{asset_uuid}/kenmerken/{kenmerk_uuid}/eigenschapwaarden", json=request_body
         )
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
@@ -147,7 +148,7 @@ class EigenschapService:
     def search_eigenschapwaarden(self, asset_uuid: str) -> list[EigenschapValueDTO]:
         url = f"core/api/assets/{asset_uuid}/kenmerken/cef6a3c0-fd1b-48c3-8ee0-f723e55dd02b/eigenschapwaarden"
         response = self.requester.post(url=url)
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 

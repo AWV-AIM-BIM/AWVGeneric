@@ -15,6 +15,7 @@ from API.clients.eminfra.EMInfraDomain import (
     KenmerkType,
     AssetDTO,
 )
+from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class KenmerkService:
     def get(self, asset: AssetDTO, kenmerk_uuid: str) -> dict:
         url = f"core/api/assets/{asset.uuid}/kenmerken/{kenmerk_uuid}"
         resp = self.requester.get(url=url)
-        if resp.status_code != 200:
+        if resp.status_code != HTTP_OK:
             logger.error(resp)
             raise ProcessLookupError(resp.content.decode())
         return resp.json()
@@ -34,7 +35,7 @@ class KenmerkService:
     def put(self, asset: AssetDTO, kenmerk_uuid: str, payload: dict) -> None:
         url = f"core/api/assets/{asset.uuid}/kenmerken/{kenmerk_uuid}"
         resp = self.requester.put(url=url, json=payload)
-        if resp.status_code != 202:
+        if resp.status_code != HTTP_ACCEPTED:
             logger.error(resp)
             raise ProcessLookupError(resp.content.decode())
 
@@ -62,7 +63,7 @@ class KenmerkService:
         )
 
         response = self.requester.post("core/api/kenmerktypes/search", data=query_dto.json())
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
@@ -71,7 +72,7 @@ class KenmerkService:
     def add_kenmerk_to_assettype(self, assettype_uuid: str, kenmerktype_uuid: str) -> None:
         add_dto = AssetTypeKenmerkTypeAddDTO(kenmerkType=ResourceRefDTO(uuid=kenmerktype_uuid))
         response = self.requester.post(f"core/api/assettypes/{assettype_uuid}/kenmerktypes", data=add_dto.json())
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
@@ -89,7 +90,7 @@ class KenmerkService:
         :rtype:
         """
         response = self.requester.put(url=f"core/api/assets/{asset_uuid}/kenmerken/{kenmerk_uuid}", json=request_body)
-        if response.status_code != 202:
+        if response.status_code != HTTP_ACCEPTED:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
@@ -121,7 +122,7 @@ class KenmerkService:
         """
         url = f"core/api/assets/{asset_uuid}/kenmerken"
         response = self.requester.get(url)
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
         all_kenmerken = [KenmerkType.from_dict(item) for item in response.json()["data"]]

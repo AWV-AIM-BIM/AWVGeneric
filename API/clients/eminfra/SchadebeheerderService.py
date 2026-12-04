@@ -9,6 +9,7 @@ from API.clients.eminfra.EMInfraDomain import (
     AssetDTO,
 )
 from API.clients.eminfra.KenmerkService import KenmerkService
+from API.constants.http import HTTP_OK
 
 
 class SchadebeheerderService:
@@ -35,7 +36,7 @@ class SchadebeheerderService:
             ),
         )
         response = self.requester.post(url="core/api/beheerders/search", data=query_dto.json())
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             raise ProcessLookupError(response.content.decode("utf-8"))
 
         return [SchadebeheerderKenmerk.from_dict(item) for item in response.json()["data"]]

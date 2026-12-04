@@ -15,6 +15,7 @@ from requests import Response
 
 from API.auth.abstract_requester import AbstractRequester
 from API.auth.settings import find_settings_file, resolve_settings_path
+from API.constants.http import HTTP_OK
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +129,7 @@ class JWTRequester(AbstractRequester):
         response = requests.post(url, data=request_body, headers=headers)
 
         # Check for HTTP codes other than 200
-        if response.status_code != 200:
+        if response.status_code != HTTP_OK:
             logger.error(
                 "Status:", response.status_code, "Headers:", response.headers, "Error Response:", response.content
             )
