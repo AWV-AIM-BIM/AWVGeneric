@@ -610,7 +610,7 @@ class SharepointClient:
                 raise RuntimeError(MSG_DOWNLOAD_FAILED % (item_id, resp.status_code, resp.text))
             local_path.parent.mkdir(parents=True, exist_ok=True)
             bytes_written = 0
-            with open(local_path, "wb") as f:
+            with local_path.open("wb") as f:
                 for chunk in resp.iter_content(chunk_size=chunk_size):
                     if chunk:
                         f.write(chunk)
@@ -842,7 +842,7 @@ class SharepointClient:
         headers["Content-Type"] = "application/octet-stream"
 
         def _do_upload():
-            with open(local_path, "rb") as f:
+            with local_path.open("rb") as f:
                 if (
                     method == "PUT"
                     and "items/" in upload_url
@@ -1184,7 +1184,7 @@ class SharepointClient:
         log_file = logs_dir / f"run_{today}.log"
 
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        with open(log_file, "a", encoding="utf-8") as f:
+        with log_file.open("a", encoding="utf-8") as f:
             f.write(f"{timestamp} - {status}\n")
 
     def prune_daily_run_logs(

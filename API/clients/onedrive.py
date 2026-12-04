@@ -183,7 +183,7 @@ class OneDriveClient:
         download_resp = requests.get(download_url, headers=headers, stream=True)
 
         if download_resp.status_code == 200:
-            with open(save_path, "wb") as f:
+            with save_path.open("wb") as f:
                 for chunk in download_resp.iter_content(chunk_size=8192):
                     f.write(chunk)
             logger.info("✅ Bestand '%s' gedownload naar %s", filename, save_path)
@@ -210,7 +210,7 @@ class OneDriveClient:
         url = f"https://graph.microsoft.com/v1.0/me/drive/root:/{onedrive_path}:/content"
         logger.info("⏫ Uploaden van '%s' naar '%s' in OneDrive...", local_path, onedrive_path)
 
-        with open(local_path, "rb") as f:
+        with local_path.open("rb") as f:
             resp = requests.put(url, headers=headers, data=f)
 
         if resp.status_code in {200, 201}:

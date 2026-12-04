@@ -36,7 +36,7 @@ class FSClient:
         total_size = 0
         chunk_size = 1024 * 1024
 
-        with open(file_path, "wb") as f, tqdm(unit_scale=True, unit="B", desc=file_path.name) as pbar:
+        with file_path.open("wb") as f, tqdm(unit_scale=True, unit="B", desc=file_path.name) as pbar:
             for chunk in response.iter_content(chunk_size=chunk_size):
                 if chunk:
                     f.write(chunk)

@@ -106,7 +106,7 @@ class JWTRequester(AbstractRequester):
             "jti": "".join(choice(string.ascii_lowercase) for _ in range(20)),
         }
 
-        with open(self.private_key_path) as private_key:
+        with self.private_key_path.open() as private_key:
             private_key_json = json.load(private_key)
             key = jwt_algo.RSAAlgorithm.from_jwk(json.dumps(private_key_json))
             token = encode(payload=payload, key=key, algorithm="RS256")

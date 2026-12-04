@@ -40,7 +40,7 @@ class DocumentService:
         )[1]
         file = self.requester.get(doc_download_link)
 
-        with open(f"{directory}/{file_name}", "wb") as f:
+        with (directory / file_name).open("wb") as f:
             logger.info("Writing file %s to temp location: %s.", file_name, directory)
             f.write(file.content)
             return directory / file_name
@@ -57,7 +57,7 @@ class DocumentService:
         :rtype: DocumentDTO
         """
         url = "dms/api/documenten"
-        with open(file_path, "rb") as f:
+        with file_path.open("rb") as f:
             files = [("file", (file_path.name, f))]
             response = self.requester.post(url, files=files)
 
