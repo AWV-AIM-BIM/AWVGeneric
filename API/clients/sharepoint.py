@@ -748,11 +748,11 @@ class SharepointClient:
             # Download the tree
             apply_root_filter = bool(remote_folder_path and remote_folder_path.strip("/"))
             self._download_tree(parent_id, local_path, document_library_id, apply_root_filter=apply_root_filter)
-
-            return True
         except Exception as exc:
             logger.error("sync_library_to_local failed: %s", exc)
             return False
+        else:
+            return True
 
     # ---------- Deletion ----------
 
@@ -908,14 +908,15 @@ class SharepointClient:
         remote_item = remote_items.get(name)
         try:
             self._upload_or_update_file(local_file, parent_id, document_library_id)
+        except Exception as exc:
+            logger.error("Failed to upload %s: %s", name, exc)
+            raise
+        else:
             if remote_item and "file" in remote_item:
                 logger.info("Updated: %s", name)
                 return 0, 1
             logger.info("Uploaded: %s", name)
             return 1, 0
-        except Exception as exc:
-            logger.error("Failed to upload %s: %s", name, exc)
-            raise
 
     def _delete_remote_only_items(
         self,
@@ -1017,12 +1018,12 @@ class SharepointClient:
 
             # Sync
             uploaded, updated, errors = self._sync_local_dir_to_library(local_path, parent_id, document_library_id)
-
-            logger.info("sync_local_to_library summary: uploaded=%s, updated=%s, errors=%s", uploaded, updated, errors)
-            return errors == 0
         except Exception as exc:
             logger.error("sync_local_to_library failed: %s", exc)
             return False
+        else:
+            logger.info("sync_local_to_library summary: uploaded=%s, updated=%s, errors=%s", uploaded, updated, errors)
+            return errors == 0
 
     def upload_folder_to_library(
         self,
@@ -1068,12 +1069,12 @@ class SharepointClient:
                 except Exception as exc:
                     errors += 1
                     logger.error("Failed to upload %s: %s", local_file.name, exc)
-
-            logger.info("upload_folder_to_library summary: uploaded=%s, errors=%s", uploaded, errors)
-            return errors == 0
         except Exception as exc:
             logger.error("upload_folder_to_library failed: %s", exc)
             return False
+        else:
+            logger.info("upload_folder_to_library summary: uploaded=%s, errors=%s", uploaded, errors)
+            return errors == 0
 
     # ---------- Local Mirror Validation ----------
 
@@ -1607,11 +1608,12 @@ def upload_after_run(
     try:
         success = client.sync_local_to_library(local_folder, remote_folder_path, document_library_id)
         set_phase("sharepoint_upload", "completed" if success else "failed")
-        return success
     except Exception as exc:
         logger.error("upload_after_run failed: %s", exc)
         set_phase("sharepoint_upload", "failed")
         return False
+    else:
+        return success
 
 
 # ---------- CLI Interface ----------

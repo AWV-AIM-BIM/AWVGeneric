@@ -164,11 +164,12 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
 
         try:
             payload = response.json()
+        except Exception:
+            pass
+        else:
             if isinstance(payload, dict):
                 return payload.get("message", payload)
             return payload
-        except Exception:
-            pass
 
         try:
             return response.content.decode("utf-8", errors="replace")
