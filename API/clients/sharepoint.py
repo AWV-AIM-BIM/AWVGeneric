@@ -554,7 +554,6 @@ class SharepointClient:
         Base delay 2s, max delay 120s, max retries 5.
         """
         import time
-        import random
 
         base_delay = 2
         max_delay = 120
