@@ -27,7 +27,7 @@ class ExcelModifier:
             Environment.AIM: 'https://services-aim.apps-dev.mow.vlaanderen.be/awvinfra/ui/?asset='
         }
 
-    def add_hyperlink(self, sheet: str = None, link_type: ApplicationEnum = ApplicationEnum.EM_INFRA,
+    def add_hyperlink(self, sheet: str | None = None, link_type: ApplicationEnum = ApplicationEnum.EM_INFRA,
                                 env: Environment = Environment.PRD) -> None:
         """Adds a hyperlink to the Excel file
 
