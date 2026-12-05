@@ -22,7 +22,7 @@ def get_winter_summer_time_interval(date: datetime, timezone='Europe/Brussels') 
         return 1  # "Winter Time (Standard Time)"
 
 
-def validate_dates(start_datetime: datetime = None, end_datetime: datetime = None) -> bool:
+def validate_dates(start_datetime: datetime | None = None, end_datetime: datetime | None = None) -> bool:
     """
     Validates that at least one date is provided, converts string dates to datetime,
     and ensures that start_date (if given) is earlier than end_date.
