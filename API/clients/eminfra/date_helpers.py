@@ -3,6 +3,13 @@ from datetime import timedelta, datetime
 import pytz
 
 
+class DateValidationError(ValueError):
+    """Raised when date validation fails in :func:`validate_dates`."""
+
+    MISSING_DATETIME = "One of both parameters 'start_datetime' or 'end_datetime' must be provided"
+    NOT_CHRONOLOGICAL = "start_datetime and end_datetime must be in chronological order"
+
+
 def get_winter_summer_time_interval(date: datetime, timezone='Europe/Brussels') -> int:
     """
     Determines if the given datetime is in summer time (DST) or winter time (Standard Time).
@@ -34,11 +41,11 @@ def validate_dates(start_datetime: datetime | None = None, end_datetime: datetim
     """
     # One of both parameters must be provided
     if start_datetime is None and end_datetime is None:
-        raise ValueError("One of both parameters 'start_datetime' or 'end_datetime' must be provided")
+        raise DateValidationError(DateValidationError.MISSING_DATETIME)
 
     # Check if both are present and if the start_date is earlier than end_date
     if start_datetime and end_datetime and start_datetime >= end_datetime:
-        raise ValueError("start_datetime and end_datetime must be in chronological order")
+        raise DateValidationError(DateValidationError.NOT_CHRONOLOGICAL)
     return True
 
 
