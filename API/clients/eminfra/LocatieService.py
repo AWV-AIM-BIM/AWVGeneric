@@ -119,7 +119,7 @@ class LocatieService:
         :rtype:
         """
         if doel_asset_uuid is None:
-            raise ValueError("doel_asset_uuid is required")
+            raise ValueError("doel_asset_uuid is required")  # noqa: TRY003
         json_body = {"relatie": {"asset": {"uuid": f"{doel_asset_uuid}", "_type": "installatie"}}}
         response = self.requester.put(
             url=f"core/api/assets/{bron_asset_uuid}/kenmerken/{self.LOCATIE_UUID}", data=json.dumps(json_body)

@@ -302,7 +302,7 @@ class BestekService:
 
         # Check if the new bestekkoppeling doesn't exist and append at the first index position, else do nothing
         if new_bestekRef is None:
-            raise ValueError("new_bestekRef is required")
+            raise ValueError("new_bestekRef is required")  # noqa: TRY003
         if not (
             matching_koppeling := next(
                 (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == (new_bestekRef.uuid if new_bestekRef is not None else None)),

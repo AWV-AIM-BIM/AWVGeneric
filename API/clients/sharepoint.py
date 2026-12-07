@@ -176,7 +176,7 @@ class SharepointClient:
         if not self.tenant_id:
             raise ValueError(MSG_TENANT_ID_REQUIRED)
         if not self.client_id:
-            raise ValueError("client_id is required")
+            raise ValueError("client_id is required")  # noqa: TRY003
         authority = f"https://login.microsoftonline.com/{self.tenant_id}"
 
         self.app = self._init_msal_app(self.client_id, authority, self.client_secret, use_client_credentials)
@@ -1316,7 +1316,7 @@ class SharepointClient:
             RuntimeError: If login fails.
         """
         if not self.client_id or not self.tenant_id:
-            raise ValueError("client_id and tenant_id are required")
+            raise ValueError("client_id and tenant_id are required")  # noqa: TRY003
         return SharepointClient.login_only(
             client_id=self.client_id,
             tenant_id=self.tenant_id,

@@ -124,7 +124,7 @@ class PostitService:
 
         actual_postit = self.get_postit(asset_uuid=asset_uuid, postit_uuid=postit_uuid)
         if actual_postit is None:
-            raise ValueError("postit not found")
+            raise ValueError("postit not found")  # noqa: TRY003
         actual_commentaar = actual_postit.commentaar
         actual_startDatum = actual_postit.startDatum
         actual_eindDatum = actual_postit.eindDatum
