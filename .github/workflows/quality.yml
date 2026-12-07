@@ -51,7 +51,7 @@ jobs:
         # minimum version this package supports.
         # Note: `uv sync` removes tools that are not in the lock file, so install
         # the quality tools explicitly instead of using `uv sync`.
-        run: uv pip install ruff==0.17.0 "mypy<2" radon bandit vulture pip-audit
+        run: uv pip install ruff==0.17.0 "ty" radon bandit vulture pip-audit
 
       - name: Tests and coverage
         env:
@@ -75,7 +75,7 @@ jobs:
 
       - name: Type check
         continue-on-error: true
-        run: uv run mypy API UnitTests code_quality/scripts
+        run: uv run ty check API UnitTests code_quality/scripts
 
       - name: Security
         continue-on-error: true
