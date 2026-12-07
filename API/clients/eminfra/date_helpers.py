@@ -10,7 +10,7 @@ class DateValidationError(ValueError):
     NOT_CHRONOLOGICAL = "start_datetime and end_datetime must be in chronological order"
 
 
-def get_winter_summer_time_interval(date: datetime, timezone='Europe/Brussels') -> int:
+def get_winter_summer_time_interval(date: datetime, timezone="Europe/Brussels") -> int:
     """
     Determines if the given datetime is in summer time (DST) or winter time (Standard Time).
 
@@ -50,11 +50,10 @@ def validate_dates(start_datetime: datetime | None = None, end_datetime: datetim
 
 
 def format_datetime(datetime: datetime) -> str:
-    """ Formats datetime to a string, including the correct time_interval during winter/summer time
+    """Formats datetime to a string, including the correct time_interval during winter/summer time
 
     :param datetime: datetime
     :return: date as string '%Y-%m-%dT00:00:00.000+00:00'
     """
     hour_interval = get_winter_summer_time_interval(date=datetime)
-    return f'{datetime.strftime("%Y-%m-%dT%H:%M:%S")}.000+0{hour_interval}:00'
-
+    return f"{datetime.strftime('%Y-%m-%dT%H:%M:%S')}.000+0{hour_interval}:00"

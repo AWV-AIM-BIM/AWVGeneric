@@ -81,7 +81,11 @@ class EventService:
             expressions.append(
                 ExpressionDTO(
                     terms=[
-                        TermDTO(property="createdOn", operator=OperatorEnum.GTE, value=format_datetime(criteria.created_after))
+                        TermDTO(
+                            property="createdOn",
+                            operator=OperatorEnum.GTE,
+                            value=format_datetime(criteria.created_after),
+                        )
                     ],
                     logicalOp=LogicalOpEnum.AND,
                 )

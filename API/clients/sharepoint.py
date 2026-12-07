@@ -516,12 +516,15 @@ class SharepointClient:
     def _is_http_retryable(self, resp) -> bool:
         try:
             status = resp.status_code
-            if status in {HTTP_REQUEST_TIMEOUT, HTTP_TOO_MANY_REQUESTS} or HTTP_SERVER_ERROR_MIN <= status < HTTP_SERVER_ERROR_MAX:
+            if (
+                status in {HTTP_REQUEST_TIMEOUT, HTTP_TOO_MANY_REQUESTS}
+                or HTTP_SERVER_ERROR_MIN <= status < HTTP_SERVER_ERROR_MAX
+            ):
                 return True
             text = resp.text.lower()
             if any(kw in text for kw in ("rate limit", "quota", "throttle", "too many requests")):
                 return True
-        except (AttributeError, UnicodeDecodeError):
+        except AttributeError, UnicodeDecodeError:
             pass
         return False
 
@@ -988,7 +991,7 @@ class SharepointClient:
                     u, up = self._sync_local_file_to_remote(local_item, parent_id, remote_items, document_library_id)
                     uploaded += u
                     updated += up
-                except (RequestException, OSError):
+                except RequestException, OSError:
                     errors += 1
 
         errors += self._delete_remote_only_items(remote_items, local_names, document_library_id)
@@ -1116,7 +1119,7 @@ class SharepointClient:
                         bucket_end = bucket_start + 99
                         bucket_name = f"{bucket_start:04d}-{bucket_end:04d}"
                         expected.add(bucket_name)
-                    except (ValueError, IndexError):
+                    except ValueError, IndexError:
                         pass
 
         return expected
@@ -1714,7 +1717,7 @@ def _main():
     client = _create_client_for_args(args)
     try:
         return _run_command(client, args)
-    except (RequestException, OSError):
+    except RequestException, OSError:
         return 1
 
 
