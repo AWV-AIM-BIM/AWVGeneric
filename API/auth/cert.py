@@ -1,3 +1,4 @@
+from typing import Any
 from pathlib import Path
 
 from requests import Response
@@ -14,32 +15,42 @@ class CertRequester(AbstractRequester):
     def __init__(self, cert_path: str | None = None, key_path: str | None = None, first_part_url: str = ""):
         super().__init__(first_part_url=first_part_url)
 
-        if not Path(cert_path).exists():
+        if cert_path is None or not Path(cert_path).exists():
             raise FileNotFoundError(MSG_CERT_PATH_INVALID % cert_path)
-        if not Path(key_path).exists():
+        if key_path is None or not Path(key_path).exists():
             raise FileNotFoundError(MSG_KEY_PATH_INVALID % key_path)
 
         self.cert_path = cert_path
         self.key_path = key_path
         self.first_part_url = first_part_url
 
-    def get(self, url: str = "", **kwargs) -> Response:
+    def get(self, url: str | bytes, params: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if params is not None:
+            kwargs["params"] = params
         return super().get(url=url, cert=(self.cert_path, self.key_path), **kwargs)
 
-    def post(self, url: str = "", **kwargs) -> Response:
+    def post(self, url: str | bytes, data: Any = None, json: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if data is not None:
+            kwargs["data"] = data
+        if json is not None:
+            kwargs["json"] = json
         return super().post(url=url, cert=(self.cert_path, self.key_path), **kwargs)
 
-    def put(self, url: str = "", **kwargs) -> Response:
+    def put(self, url: str | bytes, data: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if data is not None:
+            kwargs["data"] = data
         return super().put(url=url, cert=(self.cert_path, self.key_path), **kwargs)
 
-    def patch(self, url: str = "", **kwargs) -> Response:
+    def patch(self, url: str | bytes, data: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if data is not None:
+            kwargs["data"] = data
         return super().patch(url=url, cert=(self.cert_path, self.key_path), **kwargs)
 
-    def delete(self, url: str = "", **kwargs) -> Response:
+    def delete(self, url: str | bytes, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
         return super().delete(url=url, cert=(self.cert_path, self.key_path), **kwargs)
 

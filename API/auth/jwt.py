@@ -10,6 +10,7 @@ import requests
 import string
 
 from random import choice
+from typing import Any
 
 from requests import Response
 
@@ -41,21 +42,31 @@ class JWTRequester(AbstractRequester):
         self.requested_at: datetime.datetime = self.expires
         super().__init__(first_part_url=first_part_url)
 
-    def get(self, url="", **kwargs) -> Response:
+    def get(self, url: str | bytes = "", params: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if params is not None:
+            kwargs["params"] = params
         return super().get(url=url, **kwargs)
 
-    def post(self, url="", **kwargs) -> Response:
+    def post(self, url: str | bytes = "", data: Any = None, json: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
         kwargs = self.modify_kwargs_for_files(kwargs)
+        if data is not None:
+            kwargs["data"] = data
+        if json is not None:
+            kwargs["json"] = json
         return super().post(url=url, **kwargs)
 
-    def put(self, url="", **kwargs) -> Response:
+    def put(self, url: str | bytes = "", data: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if data is not None:
+            kwargs["data"] = data
         return super().put(url=url, **kwargs)
 
-    def patch(self, url="", **kwargs) -> Response:
+    def patch(self, url: str | bytes = "", data: Any = None, **kwargs) -> Response:
         kwargs = self.modify_kwargs_for_bearer_token(kwargs)
+        if data is not None:
+            kwargs["data"] = data
         return super().patch(url=url, **kwargs)
 
     def delete(self, url="", **kwargs) -> Response:
@@ -109,12 +120,12 @@ class JWTRequester(AbstractRequester):
 
         with self.private_key_path.open() as private_key:
             private_key_json = json.load(private_key)
-            key = jwt_algo.RSAAlgorithm.from_jwk(json.dumps(private_key_json))
+            key: Any = jwt_algo.RSAAlgorithm.from_jwk(json.dumps(private_key_json))
             token = encode(payload=payload, key=key, algorithm="RS256")
 
         return token
 
-    def get_access_token(self, token: str) -> (str, int):
+    def get_access_token(self, token: str) -> tuple[str, int]:
         # Authorization access token generation
         url = "https://authenticatie.vlaanderen.be/op/v1/token"
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
