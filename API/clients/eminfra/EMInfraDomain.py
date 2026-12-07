@@ -939,17 +939,19 @@ class AssetTypeKenmerkTypeDTO(BaseDataclass):
 
 
 def construct_naampad(asset: AssetDTO) -> str:
-    naampad = asset.naam
+    naampad = asset.naam or ""
     parent = asset.parent
     while parent is not None:
         # parent is dictionary (Beheerobject)
         if isinstance(parent, dict):
-            naampad = parent.get("naam") + "/" + naampad
-            parent = parent.get("parent")
-
-        else:
-            naampad = f"{parent.naam}/{naampad}"
+            naampad = f"{parent.get('naam') or ''}/{naampad}"
+            nxt = parent.get("parent")
+            parent = nxt if isinstance(nxt, (dict, InfraObjectDTO)) else None
+        elif isinstance(parent, InfraObjectDTO):
+            naampad = f"{parent.naam or ''}/{naampad}"
             parent = parent.parent
+        else:
+            break
     return naampad
 
 
