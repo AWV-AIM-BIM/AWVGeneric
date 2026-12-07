@@ -27,7 +27,7 @@ class BestekkoppelingSpec:
     eDelta_dossiernummer_old: str | None = None
     start_datetime: datetime = datetime.now()
     end_datetime: datetime | None = None
-    categorie: str = BestekCategorieEnum.WERKBESTEK
+    categorie: BestekCategorieEnum = BestekCategorieEnum.WERKBESTEK
     insert_index: int = 0
 
 
