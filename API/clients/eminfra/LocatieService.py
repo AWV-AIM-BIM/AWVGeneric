@@ -43,7 +43,7 @@ class LocatieService:
         return self.get_locatie_by_uuid(asset_uuid=asset.uuid)
 
     def update_locatie_by_uuid(
-        self, bron_asset_uuid: str, doel_asset_uuid: AssetDTO | None = None, wkt_geometry: str | None = None
+        self, bron_asset_uuid: str, doel_asset_uuid: str | None = None, wkt_geometry: str | None = None
     ) -> None:
         """
         Update locatie based on a WKT-string or via an existing relation
@@ -86,8 +86,8 @@ class LocatieService:
         :return: None
         :rtype:
         """
-        return self.update_locatie_by_uuid(
-            bron_asset_uuid=bron_asset.uuid, doel_asset_uuid=doel_asset.uuid, wkt_geometry=wkt_geometry
+        self.update_locatie_by_uuid(
+            bron_asset_uuid=bron_asset.uuid, doel_asset_uuid=doel_asset.uuid if doel_asset is not None else None, wkt_geometry=wkt_geometry
         )
 
     def _update_locatie_via_wkt(self, asset_uuid: str, wkt_geom: str) -> None:
@@ -108,7 +108,7 @@ class LocatieService:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
-    def _update_locatie_via_relatie(self, bron_asset_uuid: str, doel_asset_uuid: str) -> None:
+    def _update_locatie_via_relatie(self, bron_asset_uuid: str, doel_asset_uuid: str | None = None) -> None:
         """
         Update het kenmerk locatie via een bestaande steun-relatie
         :param bron_asset_uuid: Bron Asset UUID
@@ -118,6 +118,8 @@ class LocatieService:
         :return: None
         :rtype:
         """
+        if doel_asset_uuid is None:
+            raise ValueError("doel_asset_uuid is required")
         json_body = {"relatie": {"asset": {"uuid": f"{doel_asset_uuid}", "_type": "installatie"}}}
         response = self.requester.put(
             url=f"core/api/assets/{bron_asset_uuid}/kenmerken/{self.LOCATIE_UUID}", data=json.dumps(json_body)
