@@ -73,31 +73,41 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
         self.mount("http://", adapter)
         self.mount("https://", adapter)
 
-    def get(self, url: str = "", **kwargs: Any) -> Response:
+    def get(self, url: str | bytes, params: Any = None, **kwargs: Any) -> Response:
         """Send a GET request with base URL + retries."""
         if "timeout" not in kwargs:
             kwargs["timeout"] = self.default_timeout
+        if params is not None:
+            kwargs["params"] = params
         return self._request_with_retries(super().get, "GET", url, **kwargs)
 
-    def post(self, url: str = "", **kwargs: Any) -> Response:
+    def post(self, url: str | bytes, data: Any = None, json: Any = None, **kwargs: Any) -> Response:
         """Send a POST request with base URL + retries."""
         if "timeout" not in kwargs:
             kwargs["timeout"] = self.default_timeout
+        if data is not None:
+            kwargs["data"] = data
+        if json is not None:
+            kwargs["json"] = json
         return self._request_with_retries(super().post, "POST", url, **kwargs)
 
-    def put(self, url: str = "", **kwargs: Any) -> Response:
+    def put(self, url: str | bytes, data: Any = None, **kwargs: Any) -> Response:
         """Send a PUT request with base URL + retries."""
         if "timeout" not in kwargs:
             kwargs["timeout"] = self.default_timeout
+        if data is not None:
+            kwargs["data"] = data
         return self._request_with_retries(super().put, "PUT", url, **kwargs)
 
-    def patch(self, url: str = "", **kwargs: Any) -> Response:
+    def patch(self, url: str | bytes, data: Any = None, **kwargs: Any) -> Response:
         """Send a PATCH request with base URL + retries."""
         if "timeout" not in kwargs:
             kwargs["timeout"] = self.default_timeout
+        if data is not None:
+            kwargs["data"] = data
         return self._request_with_retries(super().patch, "PATCH", url, **kwargs)
 
-    def delete(self, url: str = "", **kwargs: Any) -> Response:
+    def delete(self, url: str | bytes, **kwargs: Any) -> Response:
         """Send a DELETE request with base URL + retries."""
         if "timeout" not in kwargs:
             kwargs["timeout"] = self.default_timeout
@@ -107,7 +117,7 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
         self,
         request_func: Callable[..., Response],
         method: str,
-        url: str,
+        url: str | bytes,
         **kwargs: Any,
     ) -> Response:
         """Execute a request function with retries and consistent error reporting.
