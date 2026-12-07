@@ -225,7 +225,7 @@ if __name__ == "__main__":
     settings = load_settings()
 
     client = OneDriveClient(
-        client_id=settings["azure"]["client_id"],
+        client_id=settings.get("azure", {}).get("client_id") or "",
         token_file=Path(settings.get("files", {}).get("token_file") or "token_onedrive.json"),
     )
 
