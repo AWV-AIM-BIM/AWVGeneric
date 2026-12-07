@@ -30,29 +30,31 @@ class AgentService:
         :return: Generator[AgentDTO]
         :rtype:
         """
-        query_dto = QueryDTO(
-            size=100,
-            from_=0,
-            pagingMode=PagingModeEnum.OFFSET,
-            expansions={"fields": ["contactInfo"]},
-            selection=SelectionDTO(
-                expressions=[ExpressionDTO(terms=[TermDTO(property="naam", operator=OperatorEnum.EQ, value=naam)])]
-            ),
-        )
+        expressions: list[ExpressionDTO] = [
+            ExpressionDTO(terms=[TermDTO(property="naam", operator=OperatorEnum.EQ, value=naam)])
+        ]
         if ovocode:
-            query_dto.selection.expressions.append(
+            expressions.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="ovoCode", operator=OperatorEnum.EQ, value=ovocode)],
                     logicalOp=LogicalOpEnum.AND,
                 )
             )
         if actief is not None:
-            query_dto.selection.expressions.append(
+            expressions.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="actief", operator=OperatorEnum.EQ, value=actief)],
                     logicalOp=LogicalOpEnum.AND,
                 )
             )
+
+        query_dto = QueryDTO(
+            size=100,
+            from_=0,
+            pagingMode=PagingModeEnum.OFFSET,
+            expansions={"fields": ["contactInfo"]},
+            selection=SelectionDTO(expressions=expressions),
+        )
         url = "core/api/agents/search"
         while True:
             json_dict = self.requester.post(url, data=query_dto.json()).json()
