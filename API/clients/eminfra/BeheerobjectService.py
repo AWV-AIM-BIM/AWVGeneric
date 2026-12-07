@@ -100,7 +100,7 @@ class BeheerobjectService:
         child_asset_uuid: str,
         parent_asset_uuid: str,
         parentType: BoomstructuurAssetTypeEnum = BoomstructuurAssetTypeEnum.ASSET,
-    ) -> dict:
+    ) -> None:
         """
         Assets verplaatsen in de boomstructuur met 1 parent en 1 child-asset.
 
