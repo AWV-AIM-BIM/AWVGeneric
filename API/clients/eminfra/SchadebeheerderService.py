@@ -1,3 +1,4 @@
+import logging
 from API.clients.eminfra.EMInfraDomain import (
     SchadebeheerderKenmerk,
     QueryDTO,
@@ -12,21 +13,31 @@ from API.clients.eminfra.KenmerkService import KenmerkService
 from API.constants.http import HTTP_OK
 
 
+logger = logging.getLogger(__name__)
+
+
 class SchadebeheerderService:
     def __init__(self, requester):
         self.requester = requester
         self.SCHADEBEHEERDER_UUID = "d911dc02-f214-4f64-9c46-720dbdeb0d02"
 
     def get_schadebeheerder(self, asset: AssetDTO | None = None) -> SchadebeheerderKenmerk | None:
+        if asset is None:
+            return None
         return self.get_schadebeheerder_by_uuid(asset_uuid=asset.uuid)
 
     def get_schadebeheerder_by_uuid(self, asset_uuid: str) -> SchadebeheerderKenmerk | None:
-        data = KenmerkService.get(self, asset_uuid, self.SCHADEBEHEERDER_UUID)
+        url = f"core/api/assets/{asset_uuid}/kenmerken/{self.SCHADEBEHEERDER_UUID}"
+        resp = self.requester.get(url=url)
+        if resp.status_code != HTTP_OK:
+            logger.error(resp)
+            raise ProcessLookupError(resp.content.decode())
+        data = resp.json()
         if sb := data.get("schadeBeheerder"):
-            return [SchadebeheerderKenmerk.from_dict(sb)]
+            return SchadebeheerderKenmerk.from_dict(sb)
         return None
 
-    def get_schadebeheerder_by_name(self, name: str) -> [SchadebeheerderKenmerk]:
+    def get_schadebeheerder_by_name(self, name: str) -> list[SchadebeheerderKenmerk]:
         query_dto = QueryDTO(
             size=10,
             from_=0,
@@ -51,8 +62,8 @@ class SchadebeheerderService:
         :return: None
         """
         payload = {"schadeBeheerder": {"uuid": schadebeheerder.uuid}}
-        KenmerkService.update_kenmerk_by_uuid(
-            self, asset_uuid=asset_uuid, kenmerk_uuid=self.SCHADEBEHEERDER_UUID, request_body=payload
+        KenmerkService(self.requester).update_kenmerk_by_uuid(
+            asset_uuid=asset_uuid, kenmerk_uuid=self.SCHADEBEHEERDER_UUID, request_body=payload
         )
 
     def add_schadebeheerder(self, asset: AssetDTO, schadebeheerder: SchadebeheerderKenmerk) -> None:
