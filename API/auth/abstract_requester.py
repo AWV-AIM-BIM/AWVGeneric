@@ -156,7 +156,7 @@ class AbstractRequester(Session, metaclass=abc.ABCMeta):
             MSG_REQUEST_FAILED % (method, self.retries, response_summary, error_details, exception_summary)
         )
 
-    def _get_error_details_from_response(self, response: Optional[Response]) -> object:
+    def _get_error_details_from_response(self, response: Any) -> object:
         """Extract the most useful error details from a response.
 
         Tries JSON first (and returns the `message` field when present), then
