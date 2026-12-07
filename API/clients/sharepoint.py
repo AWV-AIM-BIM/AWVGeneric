@@ -10,7 +10,7 @@ Notes:
 - Requires MSAL and requests libraries
 - Designed for Azure AD registered applications with site access
 """
-
+import argparse
 import logging
 import json
 import time
