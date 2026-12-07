@@ -1,3 +1,4 @@
+from typing import Any
 from API.auth.abstract_requester import AbstractRequester
 from API.auth.enums import Environment, AuthType
 
@@ -18,7 +19,9 @@ class RequesterFactory:
     }
 
     @classmethod
-    def _get_first_part_url(cls, env: Environment) -> str:
+    def _get_first_part_url(cls, env: Environment | None) -> str:
+        if env is None:
+            raise ValueError(MSG_INVALID_ENV % env)
         first_part_url = cls.first_part_url_dict.get(env)
         if first_part_url is None:
             raise ValueError(MSG_INVALID_ENV % env)
@@ -56,7 +59,7 @@ class RequesterFactory:
         from API.auth.settings import load_settings
 
         settings = load_settings(settings_filename)
-        specific_settings = settings["authentication"][auth_type.name][env.name.lower()]
+        specific_settings: Any = settings["authentication"][auth_type.name][env.name.lower()]
 
         if auth_type == AuthType.JWT:
             from API.auth.jwt import JWTRequester
@@ -100,5 +103,8 @@ class RequesterFactory:
             if cookie_value is None:
                 raise ValueError(MSG_COOKIE_REQUIRED)
             return cls._create_cookie_requester(cookie_value, first_part_url)
+
+        if auth_type is None or env is None:
+            raise ValueError(MSG_INVALID_AUTH_TYPE % auth_type)
 
         return cls._create_token_requester(auth_type, env, first_part_url, settings_filename)
