@@ -71,7 +71,7 @@ class RelatieService:
         return AssetRelatieDTO.from_dict(response.json())
 
     def search_assetrelaties(
-        self, bron_asset_uuid: str, doel_asset_uuid: str, relatie: RelatieEnum = None
+        self, bron_asset_uuid: str, doel_asset_uuid: str, relatie: RelatieEnum | None = None
     ) -> [AssetRelatieDTO]:
         """
         Search assetrelaties between two assets

@@ -81,7 +81,7 @@ class EigenschapService:
         self,
         asset_uuid: str,
         eigenschap: EigenschapValueDTO | EigenschapValueUpdateDTO,
-        kenmerktype: KenmerkType = None,
+        kenmerktype: KenmerkType | None = None,
     ) -> None:
         """
         Updates an eigenschap value on an asset, handling both DTO types.

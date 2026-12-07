@@ -7,8 +7,8 @@ from API.auth.factory import RequesterFactory
 class SNGatewayClient:
     def __init__(
         self,
-        auth_type: AuthType = None,
-        env: Environment = None,
+        auth_type: AuthType | None = None,
+        env: Environment | None = None,
         settings_path: Path | None = None,
         cookie: str | None = None,
         authenticator=None,

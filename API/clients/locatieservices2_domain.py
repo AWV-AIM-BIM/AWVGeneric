@@ -7,7 +7,7 @@ class WegsegmentPuntLocatie:
     puntlocatie_id: str
     afstand: float
     geometrie: dict
-    eigenschappen: dict = None
+    eigenschappen: dict | None = None
 
     @classmethod
     def from_dict(cls, data: dict):

@@ -17,7 +17,7 @@ class SchadebeheerderService:
         self.requester = requester
         self.SCHADEBEHEERDER_UUID = "d911dc02-f214-4f64-9c46-720dbdeb0d02"
 
-    def get_schadebeheerder(self, asset: AssetDTO = None) -> SchadebeheerderKenmerk | None:
+    def get_schadebeheerder(self, asset: AssetDTO | None = None) -> SchadebeheerderKenmerk | None:
         return self.get_schadebeheerder_by_uuid(asset_uuid=asset.uuid)
 
     def get_schadebeheerder_by_uuid(self, asset_uuid: str) -> SchadebeheerderKenmerk | None:

@@ -43,7 +43,7 @@ class LocatieService:
         return self.get_locatie_by_uuid(asset_uuid=asset.uuid)
 
     def update_locatie_by_uuid(
-        self, bron_asset_uuid: str, doel_asset_uuid: AssetDTO = None, wkt_geometry: str | None = None
+        self, bron_asset_uuid: str, doel_asset_uuid: AssetDTO | None = None, wkt_geometry: str | None = None
     ) -> None:
         """
         Update locatie based on a WKT-string or via an existing relation
@@ -70,7 +70,7 @@ class LocatieService:
             return self._update_locatie_via_relatie(bron_asset_uuid=bron_asset_uuid, doel_asset_uuid=doel_asset_uuid)
 
     def update_locatie(
-        self, bron_asset: AssetDTO, doel_asset: AssetDTO = None, wkt_geometry: str | None = None
+        self, bron_asset: AssetDTO, doel_asset: AssetDTO | None = None, wkt_geometry: str | None = None
     ) -> None:
         """
         Update locatie based on a WKT-string or via an existing relation

@@ -100,7 +100,7 @@ class ToezichterService:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return ToezichtgroepDTO.from_dict(response.json())
 
-    def search_toezichtgroep_lgc(self, naam: str, type: ToezichtgroepTypeEnum = None) -> Generator[ToezichtgroepDTO]:
+    def search_toezichtgroep_lgc(self, naam: str, type: ToezichtgroepTypeEnum | None = None) -> Generator[ToezichtgroepDTO]:
         query_dto = QueryDTO(
             size=10,
             from_=0,

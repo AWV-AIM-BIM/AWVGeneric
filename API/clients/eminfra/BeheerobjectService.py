@@ -32,7 +32,7 @@ class BeheerobjectService:
     def search_beheerobjecten_generator(
         self,
         naam: str,
-        beheerobjecttype: BeheerobjectTypeDTO = None,
+        beheerobjecttype: BeheerobjectTypeDTO | None = None,
         actief: bool | None = None,
         operator: OperatorEnum = OperatorEnum.CONTAINS,
     ) -> Generator[BeheerobjectDTO]:
@@ -75,7 +75,7 @@ class BeheerobjectService:
         json_dict = self.requester.get(url).json()
         return [BeheerobjectTypeDTO.from_dict(item) for item in json_dict["data"]]
 
-    def create_beheerobject(self, naam: str, beheerobjecttype: BeheerobjectTypeDTO = None) -> dict | None:
+    def create_beheerobject(self, naam: str, beheerobjecttype: BeheerobjectTypeDTO | None = None) -> dict | None:
         """
 
         :param naam:

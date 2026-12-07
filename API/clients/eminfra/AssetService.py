@@ -48,7 +48,7 @@ class AssetService:
         asset: AssetDTO,
         naam: str | None = None,
         actief: bool | None = None,
-        toestand: AssetDTOToestand = None,
+        toestand: AssetDTOToestand | None = None,
         commentaar: str | None = None,
     ) -> dict:
         """
@@ -81,7 +81,7 @@ class AssetService:
         asset_uuid: str,
         naam: str | None = None,
         actief: bool | None = None,
-        toestand: AssetDTOToestand = None,
+        toestand: AssetDTOToestand | None = None,
         commentaar: str | None = None,
     ) -> dict:
         asset = self.get_asset_by_uuid(asset_uuid=asset_uuid)
@@ -92,7 +92,7 @@ class AssetService:
         asset: AssetDTO,
         naam: str | None = None,
         actief: bool | None = None,
-        toestand: AssetDTOToestand = None,
+        toestand: AssetDTOToestand | None = None,
         commentaar: str | None = None,
     ) -> dict:
         return self._update_asset(asset=asset, naam=naam, actief=actief, toestand=toestand, commentaar=commentaar)
@@ -451,7 +451,7 @@ class AssetService:
         yield from self.get_objects_from_oslo_search_endpoint_gen(url_part="assets", filter_dict=filter, size=size)
 
     def get_objects_from_oslo_search_endpoint_gen(
-        self, url_part: str, filter_dict: dict = "{}", size: int = 100, expansions_fields: [str] = None
+        self, url_part: str, filter_dict: dict = "{}", size: int = 100, expansions_fields: list[str] | None = None
     ) -> Generator:
         """Returns Generator objects for each OSLO endpoint
 

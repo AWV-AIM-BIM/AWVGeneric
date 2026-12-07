@@ -79,8 +79,8 @@ class RequesterFactory:
     @classmethod
     def create_requester(
         cls,
-        auth_type: AuthType = None,
-        env: Environment = None,
+        auth_type: AuthType | None = None,
+        env: Environment | None = None,
         settings_filename: str | None = None,
         cookie: str | None = None,
         authenticator=None,
