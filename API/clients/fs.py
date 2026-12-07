@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any, Generator
 
 from tqdm import tqdm
 
@@ -60,7 +61,7 @@ class FSClient:
                     chunk_rest = yield from self._process_chunk(chunk_rest, pbar)
 
     @classmethod
-    def _process_chunk(cls, chunk_rest, pbar) -> str:
+    def _process_chunk(cls, chunk_rest, pbar) -> Generator[str, None, Any]:
         chunks = chunk_rest.split("\n")
         chunk_rest = chunks.pop(-1)
         pbar.update(len(chunks))
