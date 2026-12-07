@@ -83,7 +83,6 @@ class RequesterFactory:
         cls,
         auth_type: AuthType = None,
         env: Environment = None,
-        settings_path: Path | None = None,
         settings_filename: str | None = None,
         cookie: str | None = None,
         authenticator=None,
