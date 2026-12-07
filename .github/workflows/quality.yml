@@ -102,7 +102,7 @@ jobs:
             --source API \
             --skip-tests \
             --no-history \
-            --fail-on ruff,bandit,dead-code
+            --fail-on ruff,format,bandit,dead-code
 
       - name: Upload QA report
         if: always()
