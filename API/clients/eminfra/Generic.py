@@ -1,7 +1,7 @@
 from API.clients.eminfra.EMInfraDomain import RelatieEnum
 
 
-def get_kenmerktype_and_relatietype_id(relatie: RelatieEnum) -> (str, str):
+def get_kenmerktype_and_relatietype_id(relatie: RelatieEnum) -> tuple[str, str]:
     """
     Returns kenmerktype_uuid and relatietype_uuid.
 
@@ -92,4 +92,5 @@ def get_kenmerktype_and_relatietype_id(relatie: RelatieEnum) -> (str, str):
             "de86510a-d61c-46fb-805d-c04c78b27ab6",
         ],
     }
-    return relaties_dict[relatie.value]
+    result = relaties_dict[relatie.value]
+    return (result[0], result[1])
