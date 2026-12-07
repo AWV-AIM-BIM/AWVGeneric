@@ -119,11 +119,14 @@ class ToezichterService:
             ),
         )
         if type:
-            query_dto.selection.expressions.append(
+            sel = query_dto.selection
+            exprs = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="type", operator=OperatorEnum.EQ, value=type)], logicalOp=LogicalOpEnum.AND
                 )
             )
+            query_dto.selection = SelectionDTO(expressions=exprs)
         url = "identiteit/api/toezichtgroepen/search"
         while True:
             json_dict = self.requester.post(url, data=query_dto.json()).json()
@@ -195,8 +198,11 @@ class ToezichterService:
         """
         query_dto = QueryDTO(size=5, from_=0, pagingMode=PagingModeEnum.OFFSET, selection=SelectionDTO(expressions=[]))
 
-        query_dto.selection.expressions.extend(self._build_name_search_expressions(naam))
-        query_dto.selection.expressions.extend(self._build_filter_expressions(actief, bron))
+        sel = query_dto.selection
+        exprs = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+        exprs.extend(self._build_name_search_expressions(naam))
+        exprs.extend(self._build_filter_expressions(actief, bron))
+        query_dto.selection = SelectionDTO(expressions=exprs)
 
         if query_dto.size is None:
             query_dto.size = 100
