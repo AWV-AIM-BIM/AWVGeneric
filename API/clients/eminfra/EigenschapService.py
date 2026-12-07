@@ -68,7 +68,10 @@ class EigenschapService:
             expression_uri = ExpressionDTO(
                 terms=[TermDTO(property="uri", operator=OperatorEnum.CONTAINS, value=uri)], logicalOp=LogicalOpEnum.AND
             )
-            query_dto.selection.expressions.append(expression_uri)
+            sel = query_dto.selection
+            exprs: list[ExpressionDTO] = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs.append(expression_uri)
+            query_dto.selection = SelectionDTO(expressions=exprs)
 
         response = self.requester.post("core/api/eigenschappen/search", data=query_dto.json())
         if response.status_code != HTTP_OK:
@@ -98,8 +101,10 @@ class EigenschapService:
         # Determine how to retrieve the UUID for the kenmerk
         if hasattr(eigenschap, "kenmerkType") and hasattr(eigenschap.kenmerkType, "uuid"):
             kenmerk_uuid = eigenschap.kenmerkType.uuid
+        elif isinstance(kenmerktype, dict):
+            kenmerk_uuid = kenmerktype.get("uuid")
         else:
-            kenmerk_uuid = kenmerktype.type.get("uuid", None)
+            kenmerk_uuid = None
 
         response = self.requester.patch(
             url=f"core/api/assets/{asset_uuid}/kenmerken/{kenmerk_uuid}/eigenschapwaarden", json=request_body
@@ -130,9 +135,12 @@ class EigenschapService:
         """
         # ophalen kenmerk_uuid
         kenmerk_service = KenmerkService(requester=self.requester)
-        kenmerk = kenmerk_service.get_kenmerken_by_uuid(asset_uuid=asset_uuid, naam=kenmerktype)[0]
+        kenmerken = kenmerk_service.get_kenmerken_by_uuid(asset_uuid=asset_uuid, naam=kenmerktype)
+        if not kenmerken:
+            return None
+        kenmerk = kenmerken[0]
 
-        kenmerk_uuid = kenmerk.type["uuid"]
+        kenmerk_uuid = kenmerk.type.uuid if kenmerk.type is not None else None
         # ophalen alle eigenschapwaarden
         url = f"core/api/assets/{asset_uuid}/kenmerken/{kenmerk_uuid}/eigenschapwaarden"
         json_dict = self.requester.get(url).json()
