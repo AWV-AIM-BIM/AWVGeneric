@@ -27,7 +27,7 @@ MSG_TOKEN_ERROR = "Could not get the acces token: %s"
 
 
 class JWTRequester(AbstractRequester):
-    def __init__(self, private_key_path: Path, client_id: str, first_part_url: str = ""):
+    def __init__(self, private_key_path: Path | str, client_id: str, first_part_url: str = ""):
         if "cryptography" not in sys.modules:
             raise ModuleNotFoundError(MSG_CRYPTO_REQUIRED)
 
