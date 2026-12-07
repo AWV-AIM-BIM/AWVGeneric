@@ -8,7 +8,7 @@ from API.clients.eminfra.EMInfraDomain import (
     TermDTO,
     OperatorEnum,
 )
-from API.clients.eminfra.quero_dto_helpers import EventSearchCriteria
+from API.clients.eminfra.query_dto_helpers import EventSearchCriteria
 
 
 def make_asset_dict(uuid):

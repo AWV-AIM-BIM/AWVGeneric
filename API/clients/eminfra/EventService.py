@@ -14,7 +14,7 @@ from API.clients.eminfra.EMInfraDomain import (
     LogicalOpEnum,
 )
 from API.clients.eminfra.date_helpers import format_datetime
-from API.clients.eminfra.quero_dto_helpers import EventSearchCriteria
+from API.clients.eminfra.query_dto_helpers import EventSearchCriteria
 
 
 MSG_EVENT_ONE_PARAM_REQUIRED = "At least one parameter must be provided."

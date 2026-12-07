@@ -11,7 +11,7 @@ from API.clients.eminfra.EMInfraDomain import (
     LogicalOpEnum,
 )
 from API.clients.eminfra.date_helpers import validate_dates, format_datetime
-from utils.query_dto_helpers import add_expression
+from API.clients.eminfra.query_dto_helpers import add_expression
 from API.constants.http import HTTP_OK, HTTP_ACCEPTED
 
 logger = logging.getLogger(__name__)
