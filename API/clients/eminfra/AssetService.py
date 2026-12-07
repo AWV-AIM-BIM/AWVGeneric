@@ -59,7 +59,7 @@ class AssetService:
         json_body = {
             "naam": asset.naam,
             "actief": asset.actief,
-            "toestand": asset.toestand.value,
+            "toestand": asset.toestand.value if asset.toestand is not None else None,
             "commentaar": asset.commentaar,
         }
         # update asset eigenschappen naam, actief, toestand en commentaar
@@ -159,8 +159,8 @@ class AssetService:
         return self._update_asset(asset=asset, actief=True)
 
     def deactiveer_asset_by_uuid(self, asset_uuid: str) -> dict:
-        asset_uuid = self.get_asset_by_uuid(asset_uuid=asset_uuid)
-        return self._update_asset(asset=asset_uuid, actief=False)
+        asset = self.get_asset_by_uuid(asset_uuid=asset_uuid)
+        return self._update_asset(asset=asset, actief=False)
 
     def deactiveer_asset(self, asset: AssetDTO) -> dict:
         return self._update_asset(asset=asset, actief=False)
@@ -185,12 +185,15 @@ class AssetService:
         Status actief default None. Set status actief (boolean) to filter active or inactive assets.
         """
         if actief is not None:
-            query_dto.selection.expressions.append(
+            sel = query_dto.selection
+            exprs: list[ExpressionDTO] = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="actief", operator=OperatorEnum.EQ, value=actief)],
                     logicalOp=LogicalOpEnum.AND,
                 )
             )
+            query_dto.selection = SelectionDTO(expressions=exprs)
         yield from self._search_assets_helper_generator(query_dto)
 
     def search_asset_by_name_generator(self, asset_name: str, exact_search: bool = True) -> Generator[AssetDTO]:
@@ -266,7 +269,7 @@ class AssetService:
 
     def search_parent_asset_by_uuid(
         self, asset_uuid: str, recursive: bool = False, return_all_parents: bool = False
-    ) -> AssetDTO | list[AssetDTO] | BeheerobjectDTO | None:
+    ) -> AssetDTO | list[AssetDTO | BeheerobjectDTO] | BeheerobjectDTO | None:
         """
         Search for the parent asset(s) of a given asset UUID.
 
@@ -304,7 +307,7 @@ class AssetService:
         if _parent_type in ("installatie", "onderdeel"):
             parent_asset = self.get_asset_by_uuid(asset_uuid=parent_uuid)
         elif _parent_type == "beheerobject":
-            parent_asset = BeheerobjectService.get_beheerobject(self, beheerobject_uuid=parent_uuid)
+            parent_asset = BeheerobjectService(self.requester).get_beheerobject(beheerobject_uuid=parent_uuid)
         else:
             raise ValueError(MSG_PARENT_TYPE_MISSING)
 
@@ -313,18 +316,20 @@ class AssetService:
             return parent_asset
 
         # Recursive case
-        parents = [parent_asset]
-        if next_parent := self.search_parent_asset(parent_asset, recursive=True, return_all_parents=True):
+        parents: list[AssetDTO | BeheerobjectDTO] = [parent_asset]
+        if isinstance(parent_asset, AssetDTO) and (next_parent := self.search_parent_asset(parent_asset, recursive=True, return_all_parents=True)):
             if isinstance(next_parent, list):
                 parents.extend(next_parent)
             else:
                 parents.append(next_parent)
 
-        return parents if return_all_parents else parents[-1]
+        if not return_all_parents:
+            return parents[-1]
+        return parents
 
     def search_parent_asset(
         self, asset: AssetDTO, recursive: bool = False, return_all_parents: bool = False
-    ) -> AssetDTO | list[AssetDTO] | BeheerobjectDTO | None:
+    ) -> AssetDTO | list[AssetDTO | BeheerobjectDTO] | BeheerobjectDTO | None:
         """
         Search for the parent asset(s) of a given asset UUID.
 
@@ -451,7 +456,7 @@ class AssetService:
         yield from self.get_objects_from_oslo_search_endpoint_gen(url_part="assets", filter_dict=filter, size=size)
 
     def get_objects_from_oslo_search_endpoint_gen(
-        self, url_part: str, filter_dict: dict = "{}", size: int = 100, expansions_fields: list[str] | None = None
+        self, url_part: str, filter_dict: dict | None = None, size: int = 100, expansions_fields: list[str] | None = None
     ) -> Generator:
         """Returns Generator objects for each OSLO endpoint
 
@@ -465,6 +470,8 @@ class AssetService:
         :type expansions_fields: [str]
         :return: Generator
         """
+        if filter_dict is None:
+            filter_dict = {}
         body = {"size": size, "fromCursor": None, "filters": filter_dict, "expansion": {"fields": []}}
         if expansions_fields:
             body["expansion"]["fields"] = expansions_fields
