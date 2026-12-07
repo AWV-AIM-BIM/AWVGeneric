@@ -115,7 +115,7 @@ class EventService:
         if criteria.event_type:
             expressions.append(
                 ExpressionDTO(
-                    terms=[TermDTO(property="eventType", operator=OperatorEnum.EQ, value=criteria.event_type.value)],
+                    terms=[TermDTO(property="eventType", operator=OperatorEnum.EQ, value=str(criteria.event_type))],
                     logicalOp=LogicalOpEnum.AND,
                 )
             )
@@ -159,9 +159,11 @@ class EventService:
         )
 
         expressions = self._build_event_search_expressions(criteria)
-        query_dto.selection.expressions = expressions
-        if query_dto.selection.expressions:
-            query_dto.selection.expressions[0].logicalOp = None
+        query_dto.selection = SelectionDTO(expressions=expressions)
+        if isinstance(query_dto.selection, SelectionDTO) and query_dto.selection.expressions:
+            first = query_dto.selection.expressions[0]
+            if isinstance(first, ExpressionDTO):
+                first.logicalOp = None
 
         url = "core/api/events/search"
         while True:
