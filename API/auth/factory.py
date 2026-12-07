@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from API.auth.abstract_requester import AbstractRequester
 from API.auth.enums import Environment, AuthType
 

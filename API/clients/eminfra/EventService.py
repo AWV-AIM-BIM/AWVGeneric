@@ -1,9 +1,8 @@
 from collections.abc import Generator
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from API.clients.eminfra.EMInfraDomain import (
     EventType,
-    IdentiteitKenmerk,
     EventContext,
     Event,
     QueryDTO,
