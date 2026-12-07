@@ -142,13 +142,13 @@ class BestekService:
             raise ValueError(MSG_BESTEK_SINGLE % (eDelta_besteknummer, len(bestekrefs_list)))
         return bestekrefs_list[0]
 
-    def change_bestekkoppelingen_by_uuid(self, asset_uuid: str, bestekkoppelingen: [BestekKoppeling]) -> None:
+    def change_bestekkoppelingen_by_uuid(self, asset_uuid: str, bestekkoppelingen: list[BestekKoppeling]) -> None:
         """
 
         :param asset_uuid: Asset uuid
         :type asset_uuid: str
         :param bestekkoppelingen: List of BestekKoppeling
-        :type bestekkoppelingen: [BestekKoppeling]
+        :type bestekkoppelingen: list[BestekKoppeling]
         :return: None
         :rtype:
         """
@@ -160,13 +160,13 @@ class BestekService:
             logger.error(response)
             raise ProcessLookupError(response.content.decode("utf-8"))
 
-    def change_bestekkoppelingen(self, asset: AssetDTO, bestekkoppelingen: [BestekKoppeling]) -> None:
+    def change_bestekkoppelingen(self, asset: AssetDTO, bestekkoppelingen: list[BestekKoppeling]) -> None:
         """
 
         :param asset: Asset
         :type asset: AssetDTO
         :param bestekkoppelingen: List of BestekKoppeling
-        :type bestekkoppelingen: [BestekKoppeling]
+        :type bestekkoppelingen: list[BestekKoppeling]
         :return: None
         :rtype:
         """
@@ -192,7 +192,7 @@ class BestekService:
         validate_dates(start_datetime=start_datetime, end_datetime=end_datetime)
         bestekkoppelingen = self.get_bestekkoppeling_by_uuid(asset_uuid=asset_uuid)
         if matching_koppeling := next(
-            (k for k in bestekkoppelingen if k.bestekRef.uuid == bestek_ref_uuid),
+            (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == bestek_ref_uuid),
             None,
         ):
             if start_datetime:
@@ -242,7 +242,7 @@ class BestekService:
         end_datetime_formatted = format_datetime(end_datetime)
         bestekkoppelingen = self.get_bestekkoppeling_by_uuid(asset_uuid=asset_uuid)
         if matching_koppeling := next(
-            (k for k in bestekkoppelingen if k.bestekRef.uuid == bestek_ref_uuid),
+            (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == bestek_ref_uuid),
             None,
         ):
             matching_koppeling.eindDatum = end_datetime_formatted
@@ -301,9 +301,11 @@ class BestekService:
         bestekkoppelingen = self.get_bestekkoppeling_by_uuid(asset_uuid)
 
         # Check if the new bestekkoppeling doesn't exist and append at the first index position, else do nothing
+        if new_bestekRef is None:
+            raise ValueError("new_bestekRef is required")
         if not (
             matching_koppeling := next(
-                (k for k in bestekkoppelingen if k.bestekRef.uuid == new_bestekRef.uuid),
+                (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == (new_bestekRef.uuid if new_bestekRef is not None else None)),
                 None,
             )
         ):
@@ -361,7 +363,7 @@ class BestekService:
             bestekref = self.get_bestekref(eDelta_dossiernummer=spec.eDelta_dossiernummer_old)
 
         self.end_bestekkoppeling_by_uuid(
-            asset_uuid=asset_uuid, bestek_ref_uuid=bestekref.uuid, end_datetime=spec.start_datetime
+            asset_uuid=asset_uuid, bestek_ref_uuid=bestekref.uuid if bestekref is not None else "", end_datetime=spec.start_datetime
         )
 
         # Add bestekkoppeling
