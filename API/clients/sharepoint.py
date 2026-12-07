@@ -146,8 +146,6 @@ class SharepointClient:
         scopes: list | None = None,
         token_file: Path | None = None,
         use_client_credentials: bool = True,
-        settings_path: Path | None = None,
-        authenticator=None,
         **kwargs,
     ):
         """

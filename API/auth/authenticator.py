@@ -117,4 +117,4 @@ class AWVAppAuthenticator:
         from API.clients.sharepoint import SharepointClient
 
         merged_kwargs = {**self._kwargs, **kwargs}
-        return SharepointClient(authenticator=self, **merged_kwargs)
+        return SharepointClient(**merged_kwargs)
