@@ -72,7 +72,7 @@ class RelatieService:
 
     def search_assetrelaties(
         self, bron_asset_uuid: str, doel_asset_uuid: str, relatie: RelatieEnum | None = None
-    ) -> [AssetRelatieDTO]:
+    ) -> list[AssetRelatieDTO]:
         """
         Search assetrelaties between two assets
 
@@ -102,7 +102,10 @@ class RelatieService:
                 terms=[TermDTO(property="type", operator=OperatorEnum.EQ, value=relatietype_uuid)],
                 logicalOp=LogicalOpEnum.AND,
             )
-            query_dto.selection.expressions.append(expression)
+            sel = query_dto.selection
+            exprs = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs.append(expression)
+            query_dto.selection = SelectionDTO(expressions=exprs)
         url = "core/api/assetrelaties/search"
         response = self.requester.post(url=url, data=query_dto.json())
         if response.status_code != HTTP_OK:
@@ -123,7 +126,7 @@ class RelatieService:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return response.json().get("@graph")
 
-    def search_assets_via_relatie(self, asset_uuid: str, relatie: RelatieEnum) -> [AssetDTO]:
+    def search_assets_via_relatie(self, asset_uuid: str, relatie: RelatieEnum) -> list[AssetDTO]:
         """
         Returns a list of assets via the relatie.
 
@@ -167,12 +170,18 @@ class RelatieService:
         :param bron_asset_uuid: uuid van de bron asset (Legacy)
         :return:
         """
-        relaties = self.search_assetrelatie_otl(bron_asset_uuid=bron_asset_uuid)
+        relaties = self.search_assetrelatie_otl(bron_asset_uuid=bron_asset_uuid) or []
         relatie_gemigreerd = next(
-            (r for r in relaties if r.get("@type") == "https://lgc.data.wegenenverkeer.be/ns/onderdeel#GemigreerdNaar"),
+            (r for r in relaties if isinstance(r, dict) and r.get("@type") == "https://lgc.data.wegenenverkeer.be/ns/onderdeel#GemigreerdNaar"),
             None,
         )
-        asset_uuid_gemigreerd = relatie_gemigreerd.get("RelatieObject.doelAssetId").get(
-            "DtcIdentificator.identificator"
-        )[:36]
-        return AssetService.get_asset_by_uuid(self, asset_uuid=asset_uuid_gemigreerd)
+        if not isinstance(relatie_gemigreerd, dict):
+            return None
+        doel = relatie_gemigreerd.get("RelatieObject.doelAssetId")
+        if not isinstance(doel, dict):
+            return None
+        ident = doel.get("DtcIdentificator.identificator")
+        if not isinstance(ident, str):
+            return None
+        asset_uuid_gemigreerd = ident[:36]
+        return AssetService(self.requester).get_asset_by_uuid(asset_uuid=asset_uuid_gemigreerd)
