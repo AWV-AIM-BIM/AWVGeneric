@@ -39,7 +39,7 @@ class KenmerkService:
             logger.error(resp)
             raise ProcessLookupError(resp.content.decode())
 
-    def get_kenmerktype_by_uuid(self, assettype_uuid: str) -> [AssetTypeKenmerkTypeDTO]:
+    def get_kenmerktype_by_uuid(self, assettype_uuid: str) -> list[AssetTypeKenmerkTypeDTO]:
         """
         Returns a list of kenmerktypes of an assettype
 
