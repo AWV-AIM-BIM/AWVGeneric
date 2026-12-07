@@ -36,30 +36,28 @@ class BeheerobjectService:
         actief: bool | None = None,
         operator: OperatorEnum = OperatorEnum.CONTAINS,
     ) -> Generator[BeheerobjectDTO]:
-        query_dto = QueryDTO(
-            size=100,
-            from_=0,
-            pagingMode=PagingModeEnum.OFFSET,
-            selection=SelectionDTO(
-                expressions=[ExpressionDTO(terms=[TermDTO(property="naam", operator=operator, value=naam)])]
-            ),
-        )
-
+        expressions: list[ExpressionDTO] = [ExpressionDTO(terms=[TermDTO(property="naam", operator=operator, value=naam)])]
         if beheerobjecttype:
-            query_dto.selection.expressions.append(
+            expressions.append(
                 ExpressionDTO(
                     logicalOp=LogicalOpEnum.AND,
                     terms=[TermDTO(property="type", operator=OperatorEnum.EQ, value=beheerobjecttype.uuid)],
                 )
             )
-
         if actief is not None:
-            query_dto.selection.expressions.append(
+            expressions.append(
                 ExpressionDTO(
                     logicalOp=LogicalOpEnum.AND,
                     terms=[TermDTO(property="actief", operator=OperatorEnum.EQ, value=actief)],
                 )
             )
+
+        query_dto = QueryDTO(
+            size=100,
+            from_=0,
+            pagingMode=PagingModeEnum.OFFSET,
+            selection=SelectionDTO(expressions=expressions),
+        )
 
         url = "core/api/beheerobjecten/search"
         while True:
@@ -127,7 +125,7 @@ class BeheerobjectService:
         childAsset: AssetDTO,
         parentAsset: AssetDTO,
         parentType: BoomstructuurAssetTypeEnum = BoomstructuurAssetTypeEnum.ASSET,
-    ) -> dict:
+    ) -> None:
         """
         Assets verplaatsen in de boomstructuur met 1 parent en 1 child-asset.
 
@@ -140,7 +138,8 @@ class BeheerobjectService:
         )
 
     def update_beheerobject_status(self, beheerObject: BeheerobjectDTO, status: bool) -> dict:
-        json_body = {"naam": beheerObject.naam, "actief": status, "typeUuid": beheerObject.type.get("uuid")}
+        type_uuid = beheerObject.type.get("uuid") if isinstance(beheerObject.type, dict) else None
+        json_body = {"naam": beheerObject.naam, "actief": status, "typeUuid": type_uuid}
         response = self.requester.put(url=f"core/api/beheerobjecten/{beheerObject.uuid}", json=json_body)
         if response.status_code != HTTP_ACCEPTED:
             raise ProcessLookupError(response.content.decode("utf-8"))
