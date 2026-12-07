@@ -9,6 +9,7 @@ from API.clients.eminfra.EMInfraDomain import (
     SelectionDTO,
     OperatorEnum,
     LogicalOpEnum,
+    ExpressionDTO,
 )
 from API.clients.eminfra.date_helpers import validate_dates, format_datetime
 from API.clients.eminfra.query_dto_helpers import add_expression
@@ -31,10 +32,11 @@ class PostitService:
             add_expression(query_dto, "startDatum", OperatorEnum.GTE, start_datum)
         if eind_datum:
             add_expression(query_dto, "eindDatum", OperatorEnum.LTE, eind_datum)
-        if start_datum and eind_datum and query_dto.selection.expressions:
-            query_dto.selection.expressions[-1].logicalOp = LogicalOpEnum.AND
-        if query_dto.size is None:
-            query_dto.size = 100
+        if start_datum and eind_datum and query_dto.selection is not None and isinstance(query_dto.selection, SelectionDTO) and query_dto.selection.expressions:
+            sel = query_dto.selection
+            last = sel.expressions[-1]
+            if isinstance(last, ExpressionDTO):
+                last.logicalOp = LogicalOpEnum.AND
         return query_dto
 
     def search_postits_generator(
@@ -121,6 +123,8 @@ class PostitService:
             validate_dates(start_datetime=start_datum, end_datetime=eind_datum)
 
         actual_postit = self.get_postit(asset_uuid=asset_uuid, postit_uuid=postit_uuid)
+        if actual_postit is None:
+            raise ValueError("postit not found")
         actual_commentaar = actual_postit.commentaar
         actual_startDatum = actual_postit.startDatum
         actual_eindDatum = actual_postit.eindDatum
