@@ -10,6 +10,7 @@ Notes:
 - Requires MSAL and requests libraries
 - Designed for Azure AD registered applications with site access
 """
+
 import argparse
 import logging
 import json
@@ -75,6 +76,14 @@ MSG_ILLEGAL_FILENAME_CHARS = "Illegal character(s) in filename: %r"
 MSG_UPLOAD_FAILED = "Failed to upload %s: %s - %s"
 
 MSG_LOCAL_FOLDER_NOT_FOUND = "Local folder not found: %s"
+
+MSG_CREATE_UPLOAD_SESSION_FAILED = "Failed to create upload session for %s: %s - %s"
+
+MSG_UPLOAD_CHUNK_FAILED = "Failed to upload chunk: %s - %s"
+
+MSG_COMPLETE_UPLOAD_FAILED = "Failed to complete upload: %s - %s"
+
+MSG_UPLOAD_INCOMPLETE = "Upload incomplete"
 
 MSG_NO_VALID_TOKEN = "Geen geldige token beschikbaar. Eerst inloggen met first_login()."
 
@@ -200,7 +209,7 @@ class SharepointClient:
     def __enter__(self):
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, _exc_type, _exc_val, _exc_tb):
         self.close()
         return False
 
@@ -530,7 +539,7 @@ class SharepointClient:
             text = resp.text.lower()
             if any(kw in text for kw in ("rate limit", "quota", "throttle", "too many requests")):
                 return True
-        except AttributeError, UnicodeDecodeError:
+        except (AttributeError, UnicodeDecodeError):  # fmt: skip
             pass
         return False
 
@@ -811,6 +820,39 @@ class SharepointClient:
 
         self._retry_on_library_error(_do_delete)
 
+    def clear_folder_contents(
+        self,
+        folder_id: str,
+        document_library_id: str | None = None,
+    ) -> None:
+        """
+        Delete all contents of a folder while keeping the folder itself.
+
+        Args:
+            folder_id: The folder item ID (or 'root' for document library root)
+            document_library_id: Document library ID. If not provided, uses the default.
+        """
+        if document_library_id is None:
+            document_library_id = self._get_default_document_library_id()
+
+        headers = self._get_headers()
+
+        def _do_clear():
+            if folder_id == "root":
+                url = f"https://graph.microsoft.com/v1.0/drives/{document_library_id}/root/children"
+            else:
+                url = f"https://graph.microsoft.com/v1.0/drives/{document_library_id}/items/{folder_id}/children"
+
+            resp = self._session.get(url, headers=headers)
+            if resp.status_code != HTTP_OK:
+                raise RuntimeError(MSG_LIST_CHILDREN_FAILED % (resp.status_code, resp.text))
+
+            items = resp.json().get("value", [])
+            for item in items:
+                self._delete_library_item_recursive(item["id"], document_library_id)
+
+        self._retry_on_library_error(_do_clear)
+
     # ---------- Upload (Local Mirror → SharePoint) ----------
 
     def _upload_or_update_file_once(
@@ -941,7 +983,7 @@ class SharepointClient:
         def _do_create():
             resp = self._session.post(url, headers=headers, json=payload)
             if resp.status_code not in {HTTP_OK, HTTP_CREATED}:
-                raise RuntimeError(f"Failed to create upload session for {filename}: {resp.status_code} - {resp.text}")
+                raise RuntimeError(MSG_CREATE_UPLOAD_SESSION_FAILED % (filename, resp.status_code, resp.text))
             return resp.json()["uploadUrl"]
 
         return self._retry_on_library_error(_do_create)
@@ -984,7 +1026,7 @@ class SharepointClient:
                         return resp.json()
 
                     if resp.status_code not in {202, 308}:
-                        raise RuntimeError(f"Failed to upload chunk: {resp.status_code} - {resp.text}")
+                        raise RuntimeError(MSG_UPLOAD_CHUNK_FAILED % (resp.status_code, resp.text))
 
                     offset += len(chunk)
 
@@ -992,9 +1034,9 @@ class SharepointClient:
                 resp = self._session.get(upload_url, headers=headers)
                 if resp.status_code in {200, 201}:
                     return resp.json()
-                raise RuntimeError(f"Failed to complete upload: {resp.status_code} - {resp.text}")
+                raise RuntimeError(MSG_COMPLETE_UPLOAD_FAILED % (resp.status_code, resp.text))
 
-            raise RuntimeError("Upload incomplete")
+            raise RuntimeError(MSG_UPLOAD_INCOMPLETE)
 
         return self._retry_on_library_error(_do_upload)
 
@@ -1107,10 +1149,10 @@ class SharepointClient:
                     u, up = self._sync_local_file_to_remote(local_item, parent_id, remote_items, document_library_id)
                     uploaded += u
                     updated += up
-                except RequestException, OSError:
+                except (RequestException, OSError):  # fmt: skip
                     errors += 1
 
-        errors += self._delete_remote_only_items(remote_items, local_names, document_library_id)
+            errors += self._delete_remote_only_items(remote_items, local_names, document_library_id)
         return uploaded, updated, errors
 
     def sync_local_to_library(
@@ -1237,7 +1279,7 @@ class SharepointClient:
                         bucket_end = bucket_start + 99
                         bucket_name = f"{bucket_start:04d}-{bucket_end:04d}"
                         expected.add(bucket_name)
-                    except ValueError, IndexError:
+                    except (ValueError, IndexError):  # fmt: skip
                         pass
 
         return expected
@@ -1839,7 +1881,7 @@ def _main():
     client = _create_client_for_args(args)
     try:
         return _run_command(client, args)
-    except RequestException, OSError:
+    except (RequestException, OSError):  # fmt: skip
         return 1
 
 
