@@ -1,4 +1,5 @@
 import tempfile, os
+from pathlib import Path
 
 from API.auth.cert import CertRequester
 
@@ -12,8 +13,8 @@ def test_cert_requester_init():
         r = CertRequester(cert_path=cert, key_path=key)
         assert r.cert_path == cert
     finally:
-        os.remove(cert)
-        os.remove(key)
+        Path(cert).unlink()
+        Path(key).unlink()
 
 
 def test_cert_requester_modify_kwargs():

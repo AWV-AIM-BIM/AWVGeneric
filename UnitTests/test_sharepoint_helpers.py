@@ -1,5 +1,3 @@
-import pytest
-
 from API.clients.sharepoint import report_bucket_name, report_sharepoint_url
 
 
