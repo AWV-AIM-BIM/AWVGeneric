@@ -20,6 +20,7 @@ import datetime
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,7 +47,7 @@ from crap_scores import compute_crap, compute_hotspots, find_unparsable  # noqa:
 DEFAULT_THRESHOLDS = {
     "ruff_issues": 0,
     "ruff_format_files": 0,
-    "mypy_errors": 0,
+    "ty_errors": 0,
     "coverage_percent": 80.0,
     "coverage_branch_percent": 75.0,
     "max_crap": 6.0,
@@ -74,7 +75,7 @@ DEFAULT_EXCLUDES = ()
 GATES = {
     "ruff": ("ruff_issues", False),
     "format": ("ruff_format_files", False),
-    "mypy": ("mypy_errors", False),
+    "ty": ("ty_errors", False),
     "coverage": ("coverage_percent", True),
     "coverage-branch": ("coverage_branch_percent", True),
     "crap": ("max_crap", False),
@@ -92,7 +93,7 @@ GATES = {
 GATE_TOOLS = {
     "ruff": "ruff",
     "format": "ruff",
-    "mypy": "mypy",
+    "ty": "ty",
     "coverage": "pytest",
     "coverage-branch": "pytest",
     "crap": "radon",
@@ -185,34 +186,28 @@ def run_ruff_format(source: str, tests: str, scripts: str, tooling: str = "") ->
     return result
 
 
-def run_mypy(source: str, tests: str, scripts: str, tooling: str = "") -> dict[str, Any]:
-    """Count mypy errors."""
-    command = _tool("mypy")
+def run_ty(source: str, tests: str, scripts: str, tooling: str = "") -> dict[str, Any]:
+    """Count ty diagnostics."""
+    command = _tool("ty")
     if command is None:
         return {"available": False, "errors": 0}
-    # --no-incremental: the incremental cache can report a wrong number of
-    # errors after a partial change (only the files that changed are re-checked,
-    # the rest is read from the cache). A gate that reports 1 error instead of
-    # 680 because of a stale cache is a gate that cannot fail. The full check
-    # takes a couple of seconds.
-    mypy_command = [
-        *command,
-        "--no-incremental",
-        "--no-error-summary",
-        "--no-pretty",
-        source,
-        tests,
-        scripts,
-    ]
+    ty_command = [*command, "check", source]
+    if tests:
+        ty_command.append(tests)
+    if scripts:
+        ty_command.append(scripts)
     if tooling:
-        mypy_command.append(tooling)
-    code, output = _run(mypy_command)
-    errors = len([line for line in output.splitlines() if ": error:" in line])
+        ty_command.append(tooling)
+    code, output = _run(ty_command)
+    errors = 0
+    for line in output.splitlines():
+        m = re.search(r"Found (\d+) diagnostic", line)
+        if m:
+            errors = int(m.group(1))
+            break
     return {
         "available": True,
         "errors": errors,
-        "exit_code": code,
-        "output": output.strip().splitlines()[:50],
     }
 
 
@@ -453,7 +448,7 @@ def detect_god_classes(source: str, excludes: tuple[str, ...] = ()) -> dict[str,
             with py_file.open(encoding="utf-8") as f:
                 content_file = f.read()
             tree = ast.parse(content_file)
-        except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
+        except (OSError, SyntaxError, UnicodeDecodeError, ValueError):  # fmt: skip
             # A file that cannot be read is not a god class. It is reported by
             # the "files radon cannot parse" row of the report.
             continue
@@ -551,7 +546,7 @@ def render_thresholds(snapshot: dict[str, Any]) -> list[str]:
     rows = [
         ("ruff issues", "ruff_issues", False, f"{metrics['ruff_issues']}"),
         ("files needing `ruff format`", "ruff_format_files", False, format_current),
-        ("mypy errors", "mypy_errors", False, f"{metrics['mypy_errors']}"),
+        ("ty errors", "ty_errors", False, f"{metrics['ty_errors']}"),
         (
             "test coverage (lines, owned code)",
             "coverage_percent",
@@ -817,7 +812,7 @@ def render_history(history: list[dict[str, Any]]) -> list[str]:
         f"| {entry['date']} | {entry['metrics']['coverage_percent']} "
         f"| {entry['metrics'].get('coverage_branch_percent', '-')} "
         f"| {entry['metrics']['ruff_issues']} "
-        f"| {entry['metrics']['mypy_errors']} | {entry['metrics']['max_crap']} "
+        f"| {entry['metrics']['ty_errors']} | {entry['metrics']['max_crap']} "
         f"| {entry['metrics']['max_complexity']} | {entry.get('result', '')} |"
         for entry in history[-10:]
     )
@@ -905,7 +900,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
 
     ruff = run_ruff(args.source, args.tests, args.scripts)
     ruff_format = run_ruff_format(args.source, args.tests, args.scripts)
-    mypy = run_mypy(args.source, args.tests, args.scripts)
+    ty = run_ty(args.source, args.tests, args.scripts)
     pytest_result = run_pytest(args.source, args.coverage, args.skip_tests)
     bandit = run_bandit(args.source, excludes)
     vulture = run_vulture(args.source, excludes)
@@ -925,7 +920,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
     metrics = {
         "ruff_issues": ruff["total"],
         "ruff_format_files": ruff_format["files"],
-        "mypy_errors": mypy["errors"],
+        "ty_errors": ty["errors"],
         "coverage_percent": round(owned_line, 1),
         "coverage_branch_percent": round(owned_branch, 1),
         "max_crap": max((row["crap"] for row in crap_rows), default=0.0),
@@ -942,7 +937,7 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
 
     tools = {
         "ruff": ruff.get("available", False),
-        "mypy": mypy.get("available", False),
+        "ty": ty.get("available", False),
         "bandit": bandit.get("available", False),
         "vulture": vulture.get("available", False),
         "pip-audit": pip_audit.get("available", False),

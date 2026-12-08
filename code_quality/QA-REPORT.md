@@ -3,32 +3,26 @@
 > GENERATED FILE — produced by `code_quality/scripts/qa_report.py`.
 > Do not edit by hand; edit the thresholds in the script instead.
 
-Generated: 2026-12-04 · commit `a97daf0`
+Generated: 2026-12-08 · commit `792fb8a`
 
 ## Thresholds (gate)
 
 | Metric | Threshold | Current | Status |
 |---|---|---|---|
-| ruff issues | ≤ 0 | 13 | 🔴 |
-| files needing `ruff format` | ≤ 0 | 8 | 🔴 |
-| mypy errors | ≤ 0 | 421 | 🔴 |
+| ruff issues | ≤ 0 | 0 | 🟢 |
+| files needing `ruff format` | ≤ 0 | 1 | 🔴 |
+| ty errors | ≤ 0 | 4 | 🔴 |
 | test coverage (lines, owned code) | ≥ 80.0 | 33.2 % | 🔴 |
 | test coverage (branches, owned code) | ≥ 75.0 | 3.4 % | 🔴 |
-| max CRAP score | ≤ 6.0 | 123.9 | 🔴 |
-| max cyclomatic complexity | ≤ 6 | 11 | 🔴 |
+| max CRAP score | ≤ 6.0 | 183.9 | 🔴 |
+| max cyclomatic complexity | ≤ 6 | 14 | 🔴 |
 | bandit HIGH issues | ≤ 0 | 0 | 🟢 |
-| dead code items | ≤ 0 | 4 | 🔴 |
+| dead code items | ≤ 0 | 0 | 🟢 |
 | pip-audit vulnerabilities | ≤ 0 | 0 | 🟢 |
 | god classes | ≤ 0 | 5 | 🔴 |
 | files radon cannot parse | ≤ 0 | 0 | 🟢 |
 | manual conventions | ≤ 0 | 1 | 🔴 |
-| import cycles/architecture | ≤ — | not enabled | ⚪ |
-
-## Tools not available
-
-The metrics of these tools are **not measured**: a missing tool reports 0 findings, which looks like a clean run. Install them before trusting the numbers above.
-
-- `lint-imports`
+| import cycles/architecture | ≤ 0 | 1 | 🔴 |
 
 ## Coverage split — generated vs hand-written
 
@@ -41,7 +35,7 @@ The gate above measures the **hand-written** code: that is the code a refactor t
 
 ## Lead refactor target (highest CRAP)
 
-`API/clients/sharepoint.py:808` → `_upload_or_update_file_once` — CRAP **123.9** — complexity **11** — coverage **2.3 %**
+`API/clients/sharepoint.py:858` → `_upload_or_update_file_once` — CRAP **183.9** — complexity **14** — coverage **4.7 %**
 
 Verify with `code_quality/README.md` §7 before touching it: the behaviour must be pinned by a golden-file test first.
 
@@ -49,33 +43,23 @@ Verify with `code_quality/README.md` §7 before touching it: the behaviour must 
 
 | Score | Commits | Lines changed | Max complexity | File |
 |---:|---:|---:|---:|---|
-| 30250 | 22 | 2750 | 11 | `API/clients/sharepoint.py` |
-| 12582 | 5 | 1398 | 9 | `API/clients/eminfra/EMInfraDomain.py` |
-| 6309 | 5 | 701 | 9 | `API/clients/eminfra/AssetService.py` |
-| 5957 | 9 | 851 | 7 | `API/clients/eminfra/BestekService.py` |
-| 3276 | 8 | 468 | 7 | `API/clients/eminfra/EventService.py` |
-
-## ruff findings per rule
-
-| Rule | Count |
-|---|---:|
-| `PLR0913` | 5 |
-| `PLR0917` | 3 |
-| `RUF013` | 2 |
-| `TRY003` | 2 |
-| `F401` | 1 |
+| 41524 | 31 | 2966 | 14 | `API/clients/sharepoint.py` |
+| 12392 | 9 | 1549 | 8 | `API/clients/eminfra/EMInfraDomain.py` |
+| 8730 | 12 | 873 | 10 | `API/clients/eminfra/BestekService.py` |
+| 7520 | 8 | 752 | 10 | `API/clients/eminfra/AssetService.py` |
+| 4761 | 13 | 529 | 9 | `API/clients/eminfra/EventService.py` |
 
 ## History
 
-| Date | Coverage % | Branch % | Ruff | MyPy | Max CRAP | Max complexity | Result |
+| Date | Coverage % | Branch % | Ruff | Ty | Max CRAP | Max complexity | Result |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 2026-11-04 | 33.2 | 3.4 | 339 | 467 | 90.0 | 9 | red |
-| 2026-11-30 | 33.2 | 3.4 | 437 | 418 | 90.0 | 9 | red |
-| 2026-11-30 | 33.2 | 3.4 | 437 | 430 | 90.0 | 9 | red |
-| 2026-11-30 | 33.2 | 3.4 | 411 | 430 | 90.0 | 9 | red |
-| 2026-12-01 | 33.2 | 3.4 | 310 | 430 | 90.0 | 10 | red |
-| 2026-12-01 | 33.2 | 3.4 | 310 | 430 | 90.0 | 10 | red |
-| 2026-12-04 | 33.2 | 3.4 | 127 | 428 | 123.8 | 11 | red |
-| 2026-12-04 | 33.2 | 3.4 | 54 | 415 | 123.8 | 11 | red |
-| 2026-12-04 | 33.2 | 3.4 | 13 | 421 | 123.9 | 11 | red |
-| 2026-12-04 | 33.2 | 3.4 | 13 | 421 | 123.9 | 11 | red |
+| 2026-12-08 | 33.2 | 3.4 | 4 | 4 | 183.3 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 4 | 4 | 183.3 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 181.4 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 183.9 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 183.9 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 183.9 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 183.9 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 183.9 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 3 | 4 | 183.9 | 14 | red |
+| 2026-12-08 | 33.2 | 3.4 | 0 | 4 | 183.9 | 14 | red |

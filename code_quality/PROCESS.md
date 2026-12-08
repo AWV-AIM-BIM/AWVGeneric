@@ -58,7 +58,7 @@ the next one.
 |---|---|---|---|
 | Lint / anti-patterns | `ruff` | style, bugs, imports, banned constructs, dead branches | design problems |
 | Format | `ruff format` | formatting drift | — |
-| Static types | `mypy` (staged, see §6) | wrong types, broken contracts | runtime behaviour |
+| Static types | `ty` (staged, see §6) | wrong types, broken contracts | runtime behaviour |
 | Tests | `pytest` + `pytest-cov` | regressions | whether the assertions mean anything |
 | Test strength | `mutmut` | tests that assert nothing | — |
 | Complexity | `radon` | unreadable functions | whether the function is needed |
@@ -75,7 +75,7 @@ Install the quality tools **into the project virtualenv** so they see the projec
 dependencies:
 
 ```bash
-uv pip install ruff==0.17.0 "mypy<2" radon bandit vulture
+uv pip install ruff==0.17.0 ty radon bandit vulture
 uv pip install mutmut pip-audit jscpd        # optional, see sections 8 and 3
 ```
 
@@ -197,15 +197,15 @@ of its 57 657 statements belong to the generated model: the headline number is
 dominated by code that nobody refactors by hand, and it hides the gap in the code
 a refactor actually touches (73.5 %).
 
-### 4.4 mypy in a namespace package
+### 4.4 ty in a namespace package
 
 The package has **no `__init__.py`**: it is a PEP 420 namespace package. Without
-the two settings below mypy cannot resolve the relative imports of the package
+the two settings below ty cannot resolve the relative imports of the package
 and reports `Relative import climbs too many namespaces` for every one of them:
 
 ```toml
-[tool.mypy]
-mypy_path = "."
+[tool.ty]
+ty_path = "."
 explicit_package_bases = true
 namespace_packages = true
 ```
@@ -214,7 +214,7 @@ The vendored copy of the model (`UnitTests/TestModel`) and the generated trees
 are followed as `Any` instead of being type checked:
 
 ```toml
-[[tool.mypy.overrides]]
+[[tool.ty.overrides]]
 module = [
     "otlmow_model.OtlmowModel.Classes.*",
     "otlmow_model.OtlmowModel.Datatypes.*",
@@ -236,7 +236,7 @@ Every command below was executed against this repository; the exit codes are rea
 |---|---|---|
 | `ruff check <src> <tests> <tooling> <scripts>` | every selected rule | 1 |
 | `ruff format --check <src> <tests> <tooling> <scripts>` | formatting is applied | 1 |
-| `mypy <src> <tests> <tooling> <scripts>` | type errors | 1 |
+| `ty check <src> <tests> <tooling> <scripts>` | type errors | 1 |
 | `pytest --cov=otlmow_model` + the `coverage` row of the QA report | coverage floor | 1 |
 | `radon cc -j <src>` + the `max complexity` row of the QA report | complexity ceiling | 1 |
 | `bandit -q -r <src>` | security findings | 1 |
@@ -275,9 +275,9 @@ same gate: a gate that does not check itself is not a gate.
 > report lists the tools that were not available, and a gate whose tool is missing
 > fails.
 
-> **a stale cache is not a measurement.** mypy's incremental cache re-checks only
+> **a stale cache is not a measurement.** ty's incremental cache re-checks only
 > the files that changed; after a partial change it can report 1 error instead of
-> 680. `qa_report.py` runs mypy with `--no-incremental`: the full check takes a
+> 680. `qa_report.py` runs ty with `--no-incremental`: the full check takes a
 > couple of seconds and it is the only number that can be trusted.
 
 ---
@@ -296,9 +296,9 @@ is never adopted. Adopt it in three stages; each stage is a mergeable, green com
 Stage 1 (current state):
 
 ```toml
-[tool.mypy]
+[tool.ty]
 python_version = "3.9"
-mypy_path = "."
+ty_path = "."
 explicit_package_bases = true
 namespace_packages = true
 warn_unused_ignores = true
@@ -308,7 +308,7 @@ no_implicit_optional = true
 strict_equality = true
 warn_return_any = true
 
-[[tool.mypy.overrides]]
+[[tool.ty.overrides]]
 module = ["otlmow_model.*"]
 disallow_untyped_defs = false
 ```
@@ -316,7 +316,7 @@ disallow_untyped_defs = false
 Stage 2 — flip one module at a time, never the whole package at once:
 
 ```toml
-[[tool.mypy.overrides]]
+[[tool.ty.overrides]]
 module = ["otlmow_model.OtlmowModel.Helpers.RelationValidator"]
 disallow_untyped_defs = true
 ```
@@ -324,7 +324,7 @@ disallow_untyped_defs = true
 Stage 3 — the endgame. Once stage 2 is green, replace the whole block with:
 
 ```toml
-[tool.mypy]
+[tool.ty]
 python_version = "3.9"
 strict = true
 ```
@@ -339,10 +339,10 @@ the library itself. Start with the library — `RelationCreator.py` (65),
 separate, later target: a test file is not a public API and a type error in a
 test does not break a consumer.
 
-> **mypy must stay below version 2.** mypy 2.x refuses to target Python 3.9
+> **ty must stay below version 2.** ty 2.x refuses to target Python 3.9
 > (`Python 3.9 is not supported (must be 3.10 or higher)`) and exits with an error,
-> so a package that supports 3.9 has to pin `mypy<2`. On Python 3.9 uv resolves
-> `mypy<2` to 1.19.1 automatically.
+> so a package that supports 3.9 has to pin `ty`. On Python 3.9 uv resolves
+> `ty` automatically.
 
 ---
 
@@ -577,7 +577,7 @@ reviewable:
 - [ ] Characterisation/golden test exists for the target and passes.
 - [ ] The refactor is committed on its own, tests green.
 - [ ] The golden test still passes unchanged.
-- [ ] `ruff`, `mypy`, `pytest`, `bandit` are green (or the ratchet did not regress).
+- [ ] `ruff`, `ty`, `pytest`, `bandit` are green (or the ratchet did not regress).
 - [ ] `QA-REPORT.md` regenerated; the lead target moved to the next offender.
 - [ ] The report states what changed and what was deliberately left alone.
 
@@ -652,7 +652,7 @@ Diff-scoped checks (for a pull request, not for the whole repository):
 ```bash
 CHANGED=$(git diff --name-only origin/master...HEAD -- '*.py')
 ruff check $CHANGED
-mypy $CHANGED
+ty check $CHANGED
 ```
 
 ---
@@ -699,7 +699,7 @@ disabled on day two:
    ratchet (lint counts may not increase). The absolute zero-issue gate comes
    last, once the budget is actually zero.
 
-The individual `ruff`/`mypy`/`bandit`/`vulture` steps only make the findings
+The individual `ruff`/`ty`/`bandit`/`vulture` steps only make the findings
 visible in the log; the thresholds that decide whether a merge is blocked live in
 `DEFAULT_THRESHOLDS` of `qa_report.py`, so the workflow and the report can never
 disagree.
@@ -726,7 +726,7 @@ Which gates block is decided in one place, in the script:
 - `--no-history` — a run on the CI must not append a row to the ratchet history;
   the history is the audit trail of the real cycles.
 - `--exclude` — the generated trees. They are not ours to fix, so they are not
-  part of the security, dead-code, complexity and CRAP checks. The ruff and mypy
+  part of the security, dead-code, complexity and CRAP checks. The ruff and ty
   configuration excludes them as well (`pyproject.toml`).
 
 The ratchet is enforced by every run, with or without `--fail-on`.
@@ -734,14 +734,14 @@ The ratchet is enforced by every run, with or without `--fail-on`.
 Notes:
 
 - Use `uv pip install -r pyproject.toml --extra test` for the project dependencies,
-  then add the quality tools explicitly: `uv pip install ruff==0.17.0 "mypy<2"
+  then add the quality tools explicitly: `uv pip install ruff==0.17.0 ty`
   radon bandit vulture`.
 - `uv sync` **removes** tools that are not in the lock file (including a locally
   installed ruff), so do not use `uv sync` and then `uv run ruff`.
 - `uv run --python 3.9` **recreates** the project virtualenv with that interpreter.
   Use a separate virtualenv when you need a second interpreter.
 - Pin the ruff version (`ruff==0.17.0`) so a new release cannot break the gate, and
-  keep `mypy<2` while the package supports Python 3.9.
+  keep `ty` while the package supports Python 3.9.
 - Run the gate on the lowest supported Python version as well; type and lint
   results differ per version.
 

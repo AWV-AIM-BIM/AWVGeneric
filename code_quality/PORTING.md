@@ -15,9 +15,9 @@ The bundle is designed to be copied. This section is the checklist for doing tha
 | File | What to change |
 |---|---|
 | `code_quality/coverage.cfg` | `source = <package>` and the `omit` list (drop the vendored-model entry if there is none). |
-| `code_quality/ci/quality.yml` | the four path arguments (`otlmow_model`, `UnitTests`, `model_update`), the Python version, the tool pins (`ruff==…`, `mypy<2`), the `--exclude` list and the gates that block the merge in the `--fail-on` step. |
+| `code_quality/ci/quality.yml` | the four path arguments (`otlmow_model`, `UnitTests`, `model_update`), the Python version, the tool pins (`ruff==…`, `ty`), the `--exclude` list and the gates that block the merge in the `--fail-on` step. |
 | `code_quality/README.md` | §4.1/§4.4/§6 config blocks; delete §18 (the measured baseline) and §20 (the test analysis of this repository) and write your own. |
-| `pyproject.toml` | `[tool.ruff*]`, `[tool.mypy]`: the `src`, `extend-exclude` and `per-file-ignores` paths. |
+| `pyproject.toml` | `[tool.ruff*]`, `[tool.ty]`: the `src`, `extend-exclude` and `per-file-ignores` paths. |
 | `DEFAULT_EXCLUDES` in both scripts | the generated trees of the repository. A repository without generated code sets it to an empty list. |
 
 ### Do not copy

@@ -47,11 +47,11 @@ jobs:
 
       - name: Install quality tools
         # Pin ruff: a new release can introduce new findings and break the gate.
-        # mypy must stay < 2: mypy 2.x refuses to target Python 3.14, which is the
+        # ty must stay < 2: ty 2.x refuses to target Python 3.14, which is the
         # minimum version this package supports.
         # Note: `uv sync` removes tools that are not in the lock file, so install
         # the quality tools explicitly instead of using `uv sync`.
-        run: uv pip install ruff==0.17.0 "mypy<2" radon bandit vulture pip-audit
+        run: uv pip install ruff==0.17.0 ty radon bandit vulture pip-audit
 
       - name: Tests and coverage
         env:
@@ -75,7 +75,7 @@ jobs:
 
       - name: Type check
         continue-on-error: true
-        run: uv run mypy API UnitTests code_quality/scripts
+        run: uv run ty check API UnitTests code_quality/scripts
 
       - name: Security
         continue-on-error: true
