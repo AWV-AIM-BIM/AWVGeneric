@@ -36,7 +36,9 @@ class BeheerobjectService:
         actief: bool | None = None,
         operator: OperatorEnum = OperatorEnum.CONTAINS,
     ) -> Generator[BeheerobjectDTO]:
-        expressions: list[ExpressionDTO] = [ExpressionDTO(terms=[TermDTO(property="naam", operator=operator, value=naam)])]
+        expressions: list[ExpressionDTO] = [
+            ExpressionDTO(terms=[TermDTO(property="naam", operator=operator, value=naam)])
+        ]
         if beheerobjecttype:
             expressions.append(
                 ExpressionDTO(
