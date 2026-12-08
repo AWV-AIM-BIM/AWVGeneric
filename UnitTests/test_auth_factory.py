@@ -26,13 +26,39 @@ def test_authenticator_create_requester_cookie():
     assert hasattr(requester, "cookie")
 
 
-def test_authenticator_eminfra_creates_client_direct():
-    from API.clients.eminfra.EMInfraClient import EMInfraClient
-    from API.auth.authenticator import AWVAppAuthenticator
-    from API.auth.enums import AuthType, Environment
-
+def test_authenticator_get_requester_cached():
     auth = AWVAppAuthenticator(env=Environment.PRD, auth_type=AuthType.COOKIE, cookie="abc123")
-    client = EMInfraClient(authenticator=auth)
-    assert client is not None
-    assert hasattr(client, "requester")
-    assert hasattr(client, "asset_service")
+    r1 = auth.get_requester()
+    r2 = auth.get_requester()
+    assert r1 is r2
+
+
+def test_authenticator_create_requester_service_path():
+    auth = AWVAppAuthenticator(env=Environment.PRD, auth_type=AuthType.COOKIE, cookie="abc123")
+    requester = auth.create_requester(service_path="/extra")
+    assert "/extra" in requester.first_part_url
+
+
+def test_authenticator_methods_create_clients():
+    auth = AWVAppAuthenticator(env=Environment.PRD, auth_type=AuthType.COOKIE, cookie="abc123")
+    assert auth.eminfra() is not None
+    assert auth.sngateway() is not None
+    assert auth.emson() is not None
+    assert auth.locatieservices2() is not None
+    assert auth.fs() is not None
+
+
+def test_authenticator_init_stores_fields():
+    auth = AWVAppAuthenticator(env=Environment.TEI, auth_type=AuthType.COOKIE, cookie="c", settings_filename="s.json", foo=1)
+    assert auth.env == Environment.TEI
+    assert auth.auth_type == AuthType.COOKIE
+    assert auth.cookie == "c"
+    assert auth.settings_filename == "s.json"
+    assert auth._kwargs == {"foo": 1}
+    assert auth._requester is None
+
+
+def test_authenticator_onedrive_sharepoint_exist():
+    auth = AWVAppAuthenticator(env=Environment.PRD, auth_type=AuthType.COOKIE, cookie="abc123")
+    assert callable(auth.onedrive)
+    assert callable(auth.sharepoint)

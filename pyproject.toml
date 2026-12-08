@@ -79,3 +79,8 @@ warn_return_any = true
 testpaths = ["UnitTests"]
 python_files = ["*_tests.py", "test_*.py"]
 python_functions = ["test_*"]
+
+[tool.mutmut]
+source_paths = ["API/auth"]
+pytest_add_cli_args_test_selection = ["UnitTests"]
+also_copy = ["API", "UnitTests"]
