@@ -21,10 +21,6 @@ from .date_helpers import format_datetime
 class BestekkoppelingSpec:
     eDelta_besteknummer: str | None = None
     eDelta_dossiernummer: str | None = None
-    eDelta_besteknummer_new: str | None = None
-    eDelta_dossiernummer_new: str | None = None
-    eDelta_besteknummer_old: str | None = None
-    eDelta_dossiernummer_old: str | None = None
     start_datetime: datetime = datetime.now()
     end_datetime: datetime | None = None
     categorie: BestekCategorieEnum = BestekCategorieEnum.WERKBESTEK
