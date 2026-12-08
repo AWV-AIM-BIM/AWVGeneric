@@ -353,7 +353,7 @@ class BestekService:
             spec=spec,
         )
 
-    def replace_bestekkoppeling_by_uuid(self, asset_uuid: str, spec: BestekkoppelingSpec) -> dict | None:
+    def replace_bestekkoppeling_by_uuid(self, asset_uuid: str, spec_old: BestekkoppelingSpec, spec_new: BestekkoppelingSpec) -> dict | None:
         """
         Replaces an existing bestekkoppeling: ends the existing bestekkoppeling and add a new one.
 
@@ -363,42 +363,40 @@ class BestekService:
 
         :param asset_uuid: Asset uuid
         :type asset_uuid: str
-        :param spec: bestekkoppeling specification (old/new bestek numbers/dossier, dates, categorie)
-        :type spec: BestekkoppelingSpec
+        :param spec_old: bestekkoppeling specification (old bestek numbers/dossier, dates, categorie)
+        :type spec_old: BestekkoppelingSpec
+        :param spec_new: bestekkoppeling specification (new bestek numbers/dossier, dates, categorie)
+        :type spec_new: BestekkoppelingSpec
         :return: response of the API call, or None when nothing is updated.
         """
         # End bestekkoppeling
-        if (spec.eDelta_besteknummer_old is None) == (
-            spec.eDelta_dossiernummer_old is None
-        ):  # True if both are None or both are set
-            raise ValueError(MSG_BESTEK_EXACTLY_ONE_OLD)
-        elif spec.eDelta_besteknummer_old:
-            bestekref = self.get_bestekref(eDelta_besteknummer=spec.eDelta_besteknummer_old)
+        if (spec_old.eDelta_besteknummer is None) and (spec_old.eDelta_dossiernummer is None):  # True if both are None or both are set
+            raise ValueError(MSG_BESTEK_ONE_INPUT_REQUIRED)
+        elif spec_old.eDelta_besteknummer:
+            bestekref = self.get_bestekref(eDelta_besteknummer=spec_old.eDelta_besteknummer)
         else:
-            bestekref = self.get_bestekref(eDelta_dossiernummer=spec.eDelta_dossiernummer_old)
+            bestekref = self.get_bestekref(eDelta_dossiernummer=spec_old.eDelta_dossiernummer)
+
+        # Determine the end_datetime for the existing bestekkoppeling. If spec_old.end_datetime is provided, use that.
+        # If not, use spec_new.start_datetime if provided. If neither is provided, default to the current datetime.
+        if spec_old.end_datetime:
+            end_datetime = spec_old.end_datetime
+        elif spec_new.start_datetime:
+            end_datetime = spec_new.start_datetime
+        else:
+            end_datetime = datetime.now()
 
         self.end_bestekkoppeling_by_uuid(
             asset_uuid=asset_uuid,
-            bestek_ref_uuid=bestekref.uuid if bestekref is not None else "",
-            end_datetime=spec.start_datetime,
+            bestek_ref_uuid=bestekref.uuid,
+            end_datetime=end_datetime,
         )
 
         # Add bestekkoppeling
-        if (spec.eDelta_besteknummer_new is None) == (
-            spec.eDelta_dossiernummer_new is None
-        ):  # True if both are None or both are set
-            raise ValueError(MSG_BESTEK_EXACTLY_ONE_NEW)
+        if (spec_new.eDelta_besteknummer is None) and (spec_new.eDelta_dossiernummer is None):
+            raise ValueError(MSG_BESTEK_ONE_INPUT_REQUIRED)
         else:
-            self.add_bestekkoppeling_by_uuid(
-                asset_uuid=asset_uuid,
-                spec=BestekkoppelingSpec(
-                    eDelta_besteknummer=spec.eDelta_besteknummer_new,
-                    eDelta_dossiernummer=spec.eDelta_dossiernummer_new,
-                    start_datetime=spec.start_datetime,
-                    end_datetime=spec.end_datetime,
-                    categorie=spec.categorie,
-                ),
-            )
+            self.add_bestekkoppeling_by_uuid(asset_uuid=asset_uuid, spec=spec_new)
 
     def replace_bestekkoppeling(self, asset: AssetDTO, spec: BestekkoppelingSpec) -> dict | None:
         """
