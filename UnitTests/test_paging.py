@@ -1,4 +1,5 @@
 from API.clients.eminfra import paging
+from API.clients.eminfra.EMInfraDomain import BaseDataclass
 
 
 class DummyResp:
@@ -35,13 +36,13 @@ def test_offset_page_generator_get_raw():
 
 def test_offset_page_generator_get_with_dto():
     # Use AssetDTO-like minimal - but easier to just pass a simple dto
-    class SimpleDTO:
+    class SimpleDTO(BaseDataclass):
         def __init__(self, x):
             self.x = x
 
         @classmethod
-        def from_dict(cls, d):
-            return cls(d["x"])
+        def from_dict(cls, dict_: dict):
+            return cls(dict_["x"])
 
     req = DummyReq(
         [

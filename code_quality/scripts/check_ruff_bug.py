@@ -14,17 +14,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-code = 'try:\n pass\nexcept (OSError, ValueError):\n pass'
+code = "try:\n pass\nexcept (OSError, ValueError):\n pass"
 
-with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as f:
+with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as f:
     f.write(code)
     fname = f.name
 
-result = subprocess.run(['uv', 'run', 'ruff', 'format', fname], capture_output=True, text=True)
+result = subprocess.run(["uv", "run", "ruff", "format", fname], capture_output=True, text=True)
 
-if 'except OSError, ValueError:' in Path(fname).read_text():  # noqa: PTH123
-    print('Ruff bug STILL PRESENT: reformats except-tuple to Python 2 syntax')  # noqa: T201
+if "except OSError, ValueError:" in Path(fname).read_text():  # noqa: PTH123
+    print("Ruff bug STILL PRESENT: reformats except-tuple to Python 2 syntax")  # noqa: T201
     sys.exit(1)
 else:
-    print('Ruff bug FIXED upstream! Remove # fmt: skip from except clauses.')  # noqa: T201
+    print("Ruff bug FIXED upstream! Remove # fmt: skip from except clauses.")  # noqa: T201
     sys.exit(0)

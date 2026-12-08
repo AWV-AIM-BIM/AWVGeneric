@@ -4,6 +4,7 @@ from typing import Any
 class MockResponse:
     def __init__(self, status_code: int = 200, json_data: Any | None = None, content: bytes = b"", text: str = ""):
         self.status_code = status_code
+        self.headers: dict | None = None
         self._json_data = json_data
         if json_data is not None and isinstance(content, bytes) and content == b"":
             import json
