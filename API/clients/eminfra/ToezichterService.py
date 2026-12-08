@@ -100,7 +100,9 @@ class ToezichterService:
             raise ProcessLookupError(response.content.decode("utf-8"))
         return ToezichtgroepDTO.from_dict(response.json())
 
-    def search_toezichtgroep_lgc(self, naam: str, type: ToezichtgroepTypeEnum | None = None) -> Generator[ToezichtgroepDTO]:
+    def search_toezichtgroep_lgc(
+        self, naam: str, type: ToezichtgroepTypeEnum | None = None
+    ) -> Generator[ToezichtgroepDTO]:
         query_dto = QueryDTO(
             size=10,
             from_=0,
@@ -120,7 +122,9 @@ class ToezichterService:
         )
         if type:
             sel = query_dto.selection
-            exprs = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs = (
+                [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            )
             exprs.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="type", operator=OperatorEnum.EQ, value=type)], logicalOp=LogicalOpEnum.AND

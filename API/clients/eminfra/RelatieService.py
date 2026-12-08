@@ -103,7 +103,9 @@ class RelatieService:
                 logicalOp=LogicalOpEnum.AND,
             )
             sel = query_dto.selection
-            exprs = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs = (
+                [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            )
             exprs.append(expression)
             query_dto.selection = SelectionDTO(expressions=exprs)
         url = "core/api/assetrelaties/search"
@@ -172,7 +174,12 @@ class RelatieService:
         """
         relaties = self.search_assetrelatie_otl(bron_asset_uuid=bron_asset_uuid) or []
         relatie_gemigreerd = next(
-            (r for r in relaties if isinstance(r, dict) and r.get("@type") == "https://lgc.data.wegenenverkeer.be/ns/onderdeel#GemigreerdNaar"),
+            (
+                r
+                for r in relaties
+                if isinstance(r, dict)
+                and r.get("@type") == "https://lgc.data.wegenenverkeer.be/ns/onderdeel#GemigreerdNaar"
+            ),
             None,
         )
         if not isinstance(relatie_gemigreerd, dict):

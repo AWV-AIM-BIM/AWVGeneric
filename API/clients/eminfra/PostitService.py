@@ -32,7 +32,13 @@ class PostitService:
             add_expression(query_dto, "startDatum", OperatorEnum.GTE, start_datum)
         if eind_datum:
             add_expression(query_dto, "eindDatum", OperatorEnum.LTE, eind_datum)
-        if start_datum and eind_datum and query_dto.selection is not None and isinstance(query_dto.selection, SelectionDTO) and query_dto.selection.expressions:
+        if (
+            start_datum
+            and eind_datum
+            and query_dto.selection is not None
+            and isinstance(query_dto.selection, SelectionDTO)
+            and query_dto.selection.expressions
+        ):
             sel = query_dto.selection
             last = sel.expressions[-1]
             if isinstance(last, ExpressionDTO):

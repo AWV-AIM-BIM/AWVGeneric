@@ -87,7 +87,9 @@ class LocatieService:
         :rtype:
         """
         self.update_locatie_by_uuid(
-            bron_asset_uuid=bron_asset.uuid, doel_asset_uuid=doel_asset.uuid if doel_asset is not None else None, wkt_geometry=wkt_geometry
+            bron_asset_uuid=bron_asset.uuid,
+            doel_asset_uuid=doel_asset.uuid if doel_asset is not None else None,
+            wkt_geometry=wkt_geometry,
         )
 
     def _update_locatie_via_wkt(self, asset_uuid: str, wkt_geom: str) -> None:
