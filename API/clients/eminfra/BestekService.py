@@ -353,7 +353,9 @@ class BestekService:
             spec=spec,
         )
 
-    def replace_bestekkoppeling_by_uuid(self, asset_uuid: str, spec_old: BestekkoppelingSpec, spec_new: BestekkoppelingSpec) -> dict | None:
+    def replace_bestekkoppeling_by_uuid(
+        self, asset_uuid: str, spec_old: BestekkoppelingSpec, spec_new: BestekkoppelingSpec
+    ) -> dict | None:
         """
         Replaces an existing bestekkoppeling: ends the existing bestekkoppeling and add a new one.
 
@@ -370,7 +372,9 @@ class BestekService:
         :return: response of the API call, or None when nothing is updated.
         """
         # End bestekkoppeling
-        if (spec_old.eDelta_besteknummer is None) and (spec_old.eDelta_dossiernummer is None):  # True if both are None or both are set
+        if (spec_old.eDelta_besteknummer is None) and (
+            spec_old.eDelta_dossiernummer is None
+        ):  # True if both are None or both are set
             raise ValueError(MSG_BESTEK_ONE_INPUT_REQUIRED)
         elif spec_old.eDelta_besteknummer:
             bestekref = self.get_bestekref(eDelta_besteknummer=spec_old.eDelta_besteknummer)
@@ -398,7 +402,9 @@ class BestekService:
         else:
             self.add_bestekkoppeling_by_uuid(asset_uuid=asset_uuid, spec=spec_new)
 
-    def replace_bestekkoppeling(self, asset: AssetDTO, spec_old: BestekkoppelingSpec, spec_new: BestekkoppelingSpec) -> dict | None:
+    def replace_bestekkoppeling(
+        self, asset: AssetDTO, spec_old: BestekkoppelingSpec, spec_new: BestekkoppelingSpec
+    ) -> dict | None:
         """
         Replaces an existing bestekkoppeling: ends the existing bestekkoppeling and add a new one.
 
