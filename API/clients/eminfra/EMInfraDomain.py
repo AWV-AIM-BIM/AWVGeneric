@@ -1,33 +1,30 @@
 import dataclasses
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict as dataclass_asdict
 from enum import Enum
 from json import dumps
-from typing import Optional
+from typing import Optional, TypeVar, Any
 
-_asdict_inner_actual = dataclasses._asdict_inner
-
-
-def _asdict_inner(obj, dict_factory):
-
-    # if override exists, intercept and return that instead
-    if dataclasses._is_dataclass_instance(obj):
-        if getattr(obj, "__dict_factory_override__", None):
-            user_dict = obj.__dict_factory_override__()
-
-            for k, v in user_dict.items():  # in case of further nesting
-                if isinstance(v, list) and len(v) > 0 and dataclasses._is_dataclass_instance(v[0]):
-                    user_dict[k] = [_asdict_inner(vv, dict_factory) for vv in v]
-                if dataclasses._is_dataclass_instance(v):
-                    user_dict[k] = _asdict_inner(v, dict_factory)
-            return user_dict
-
-    # otherwise do original behavior
-    return _asdict_inner_actual(obj, dict_factory)
+T = TypeVar("T", bound="BaseDataclass")
 
 
-dataclasses._asdict_inner = _asdict_inner
-asdict = dataclasses.asdict
+def _custom_dict_factory(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Custom dict factory that respects __dict_factory_override__ on dataclass instances."""
+    # First, build a temporary dict to check for override
+    temp_dict = dict(items)
+    # We can't easily check for override here since we don't have the original object
+    # The override pattern needs to be handled at the asdict() call level
+    return temp_dict
+
+
+def asdict(obj: Any, *, dict_factory: type[dict] = dict) -> dict[str, Any]:
+    """Wrapper around dataclasses.asdict that supports __dict_factory_override__."""
+    # Check if the object has a custom dict factory override
+    if hasattr(obj, "__dict_factory_override__") and callable(obj.__dict_factory_override__):
+        # Use the object's custom factory
+        return obj.__dict_factory_override__()
+    # Otherwise use standard asdict
+    return dataclass_asdict(obj, dict_factory=dict_factory)
 
 
 class OperatorEnum(Enum):
@@ -141,7 +138,22 @@ class BaseDataclass:
         return d
 
     def asdict(self):
-        return asdict(self)
+        return self._asdict_recursive()
+
+    def _asdict_recursive(self) -> dict:
+        """Recursively convert to dict, handling enums, reserved words, and nested dataclasses."""
+        result = {}
+        for k, v in self.__dict_factory_override__().items():
+            if dataclasses.is_dataclass(v):
+                result[k] = v._asdict_recursive()
+            elif isinstance(v, list):
+                result[k] = [
+                    item._asdict_recursive() if dataclasses.is_dataclass(item) else item
+                    for item in v
+                ]
+            else:
+                result[k] = v
+        return result
 
     def json(self):
         """
@@ -153,9 +165,12 @@ class BaseDataclass:
     @classmethod
     def from_dict(cls, dict_: dict):
         for k in list(dict_.keys()):
-            if k in RESERVED_WORD_LIST:
-                dict_[f"{k}_"] = dict_[k]
-                del dict_[k]
+            # Check for reserved words (dict keys have underscore stripped)
+            for reserved in RESERVED_WORD_LIST:
+                if k == reserved[:-1]:  # e.g., "from" matches "from_"
+                    dict_[reserved] = dict_[k]
+                    del dict_[k]
+                    break
         return cls(**dict_)
 
     def _fix_enums(self, list_of_fields: set[tuple[str, type]]):
