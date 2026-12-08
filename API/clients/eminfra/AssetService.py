@@ -186,7 +186,9 @@ class AssetService:
         """
         if actief is not None:
             sel = query_dto.selection
-            exprs: list[ExpressionDTO] = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs: list[ExpressionDTO] = (
+                [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            )
             exprs.append(
                 ExpressionDTO(
                     terms=[TermDTO(property="actief", operator=OperatorEnum.EQ, value=actief)],
@@ -317,7 +319,9 @@ class AssetService:
 
         # Recursive case
         parents: list[AssetDTO | BeheerobjectDTO] = [parent_asset]
-        if isinstance(parent_asset, AssetDTO) and (next_parent := self.search_parent_asset(parent_asset, recursive=True, return_all_parents=True)):
+        if isinstance(parent_asset, AssetDTO) and (
+            next_parent := self.search_parent_asset(parent_asset, recursive=True, return_all_parents=True)
+        ):
             if isinstance(next_parent, list):
                 parents.extend(next_parent)
             else:
@@ -456,7 +460,11 @@ class AssetService:
         yield from self.get_objects_from_oslo_search_endpoint_gen(url_part="assets", filter_dict=filter, size=size)
 
     def get_objects_from_oslo_search_endpoint_gen(
-        self, url_part: str, filter_dict: dict | None = None, size: int = 100, expansions_fields: list[str] | None = None
+        self,
+        url_part: str,
+        filter_dict: dict | None = None,
+        size: int = 100,
+        expansions_fields: list[str] | None = None,
     ) -> Generator:
         """Returns Generator objects for each OSLO endpoint
 
