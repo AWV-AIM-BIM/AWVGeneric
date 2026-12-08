@@ -31,9 +31,9 @@ class DocumentService:
         directory.mkdir(parents=True, exist_ok=True)
 
         file_name = document.naam
-        if not document.document["links"]:
+        if not document.document or not document.document[0].links:
             raise ValueError(MSG_LINKS_EMPTY)
-        doc_link = document.document["links"][0]["href"].split("/eminfra/")[1]
+        doc_link = document.document[0].links[0].href.split("/eminfra/")[1]
         json_str = self.requester.get(doc_link).content.decode("utf-8")
         json_response = json.loads(json_str)
         doc_download_link = next(l for l in json_response["links"] if l["rel"] == "download")["href"].split(
