@@ -1458,7 +1458,7 @@ class SharepointClient:
 
         return result["access_token"]
 
-    def first_login(self, token_file: Path | None = None) -> SharepointClient:
+    def first_login(self, token_file: Path | None = None) -> "SharepointClient":
         """
         Perform interactive login via browser and persist token for future sessions.
 
