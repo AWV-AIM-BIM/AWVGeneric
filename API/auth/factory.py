@@ -43,7 +43,7 @@ class RequesterFactory:
                 .get((getattr(authenticator, "env", None) or None and authenticator.env.name.lower()) or "", {})
                 .get("cookie")
             )
-        except OSError, ValueError:
+        except (OSError, ValueError):
             return None
 
     @classmethod

@@ -26,3 +26,4 @@ class AuthSettings(TypedDict, total=False):
 
 class AWVSettings(TypedDict, total=False):
     authentication: AuthSettings
+    sharepoint: dict
