@@ -164,13 +164,13 @@ class BaseDataclass:
             if attr is not None:
                 setattr(self, field_tuple[0], field_tuple[1](attr))
 
-    def _fix_nested_classes(self, list_of_fields: set[tuple[str, type]]):
+    def _fix_nested_classes(self, list_of_fields: set[tuple[str, type[T]]]):
         for field_tuple in list_of_fields:
             attr = getattr(self, field_tuple[0])
             if attr is not None and isinstance(attr, dict):
                 setattr(self, field_tuple[0], field_tuple[1].from_dict(attr))
 
-    def _fix_nested_list_classes(self, list_of_fields: set[tuple[str, type]]):
+    def _fix_nested_list_classes(self, list_of_fields: set[tuple[str, type[T]]]):
         for field_tuple in list_of_fields:
             attr = getattr(self, field_tuple[0])
             if attr is not None and isinstance(attr, list) and len(attr) > 0 and isinstance(attr[0], dict):
@@ -520,7 +520,7 @@ class IdentiteitKenmerk(BaseDataclass):
     contactFiche: dict
     voId: str | None = None
     bron: str | None = None
-    gebruikersrechtOrganisaties: list[str] = None
+    gebruikersrechtOrganisaties: list[str] | None = None
     ldapId: str | None = None
     functie: str | None = None
     links: list[Link] | None = None
@@ -804,7 +804,7 @@ class AgentDTO(BaseDataclass):
     naam: str
     actief: bool
     links: list[Link]
-    contactInfo: list[dict] = None
+    contactInfo: list[dict] | None = None
     voId: str | None = None
     ovoCode: str | None = None
 
