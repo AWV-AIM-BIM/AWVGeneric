@@ -53,6 +53,15 @@ jobs:
         # the quality tools explicitly instead of using `uv sync`.
         run: uv pip install ruff==0.17.0 "ty" radon bandit vulture pip-audit
 
+      - name: Check ruff except-tuple bug (weekly upstream check)
+        # ruff 0.17.x incorrectly reformats `except (A, B):` to `except A, B:`
+        # (Python 2 syntax, invalid in Python 3). Workaround: `# fmt: skip` on
+        # affected lines. See: https://github.com/astral-sh/ruff/issues/...
+        # This step fails when the bug is FIXED upstream (exit 0 = still broken).
+        # When fixed, remove `# fmt: skip` and pin ruff to the fixed version.
+        continue-on-error: true
+        run: uv run python code_quality/scripts/check_ruff_bug.py
+
       - name: Tests and coverage
         env:
           COVERAGE_RCFILE: code_quality/coverage.cfg
