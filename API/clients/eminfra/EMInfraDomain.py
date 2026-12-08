@@ -147,10 +147,7 @@ class BaseDataclass:
             if dataclasses.is_dataclass(v):
                 result[k] = v._asdict_recursive()
             elif isinstance(v, list):
-                result[k] = [
-                    item._asdict_recursive() if dataclasses.is_dataclass(item) else item
-                    for item in v
-                ]
+                result[k] = [item._asdict_recursive() if dataclasses.is_dataclass(item) else item for item in v]
             else:
                 result[k] = v
         return result

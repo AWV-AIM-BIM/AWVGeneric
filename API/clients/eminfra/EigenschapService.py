@@ -69,7 +69,9 @@ class EigenschapService:
                 terms=[TermDTO(property="uri", operator=OperatorEnum.CONTAINS, value=uri)], logicalOp=LogicalOpEnum.AND
             )
             sel = query_dto.selection
-            exprs: list[ExpressionDTO] = [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            exprs: list[ExpressionDTO] = (
+                [e for e in sel.expressions if isinstance(e, ExpressionDTO)] if isinstance(sel, SelectionDTO) else []
+            )
             exprs.append(expression_uri)
             query_dto.selection = SelectionDTO(expressions=exprs)
 

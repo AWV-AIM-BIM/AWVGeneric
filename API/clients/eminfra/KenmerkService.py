@@ -130,7 +130,9 @@ class KenmerkService:
             all_kenmerken = [item for item in all_kenmerken if item.type.get("naam").startswith(naam.value)]
         return all_kenmerken
 
-    def get_kenmerken(self, asset: AssetDTO, naam: KenmerkTypeEnum | None = None) -> list[KenmerkType] | KenmerkType | None:
+    def get_kenmerken(
+        self, asset: AssetDTO, naam: KenmerkTypeEnum | None = None
+    ) -> list[KenmerkType] | KenmerkType | None:
         """
         Oplijsten van een specifiek of alle kenmerken van een asset
 

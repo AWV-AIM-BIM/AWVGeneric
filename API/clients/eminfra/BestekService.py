@@ -192,7 +192,12 @@ class BestekService:
         validate_dates(start_datetime=start_datetime, end_datetime=end_datetime)
         bestekkoppelingen = self.get_bestekkoppeling_by_uuid(asset_uuid=asset_uuid)
         if matching_koppeling := next(
-            (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == bestek_ref_uuid),
+            (
+                k
+                for k in bestekkoppelingen
+                if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid"))
+                == bestek_ref_uuid
+            ),
             None,
         ):
             if start_datetime:
@@ -242,7 +247,12 @@ class BestekService:
         end_datetime_formatted = format_datetime(end_datetime)
         bestekkoppelingen = self.get_bestekkoppeling_by_uuid(asset_uuid=asset_uuid)
         if matching_koppeling := next(
-            (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == bestek_ref_uuid),
+            (
+                k
+                for k in bestekkoppelingen
+                if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid"))
+                == bestek_ref_uuid
+            ),
             None,
         ):
             matching_koppeling.eindDatum = end_datetime_formatted
@@ -305,7 +315,12 @@ class BestekService:
             raise ValueError("new_bestekRef is required")  # noqa: TRY003
         if not (
             matching_koppeling := next(
-                (k for k in bestekkoppelingen if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid")) == (new_bestekRef.uuid if new_bestekRef is not None else None)),
+                (
+                    k
+                    for k in bestekkoppelingen
+                    if (k.bestekRef.uuid if isinstance(k.bestekRef, BestekRef) else k.bestekRef.get("uuid"))
+                    == (new_bestekRef.uuid if new_bestekRef is not None else None)
+                ),
                 None,
             )
         ):
@@ -363,7 +378,9 @@ class BestekService:
             bestekref = self.get_bestekref(eDelta_dossiernummer=spec.eDelta_dossiernummer_old)
 
         self.end_bestekkoppeling_by_uuid(
-            asset_uuid=asset_uuid, bestek_ref_uuid=bestekref.uuid if bestekref is not None else "", end_datetime=spec.start_datetime
+            asset_uuid=asset_uuid,
+            bestek_ref_uuid=bestekref.uuid if bestekref is not None else "",
+            end_datetime=spec.start_datetime,
         )
 
         # Add bestekkoppeling
