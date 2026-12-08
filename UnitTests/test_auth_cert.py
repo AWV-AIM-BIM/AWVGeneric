@@ -1,9 +1,19 @@
+import tempfile, os
+
 from API.auth.cert import CertRequester
 
 
 def test_cert_requester_init():
-    r = CertRequester(cert_path="/tmp/cert_test.pem", key_path="/tmp/key_test.pem")
-    assert r.cert_path == "/tmp/cert_test.pem"
+    fd, cert = tempfile.mkstemp(suffix=".pem")
+    os.close(fd)
+    fd2, key = tempfile.mkstemp(suffix=".pem")
+    os.close(fd2)
+    try:
+        r = CertRequester(cert_path=cert, key_path=key)
+        assert r.cert_path == cert
+    finally:
+        os.remove(cert)
+        os.remove(key)
 
 
 def test_cert_requester_modify_kwargs():

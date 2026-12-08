@@ -10,7 +10,7 @@ def test_abstract_requester_init_bad_retries():
     import pytest
 
     with pytest.raises(ValueError):
-        Dummy.__init__(Dummy())
+        AbstractRequester.__init__(Dummy(), first_part_url="https://example.com/", retries=0)
 
 
 def test_abstract_requester_error_details_json():
