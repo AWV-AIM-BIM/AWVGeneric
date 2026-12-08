@@ -388,7 +388,7 @@ class BestekService:
 
         self.end_bestekkoppeling_by_uuid(
             asset_uuid=asset_uuid,
-            bestek_ref_uuid=bestekref.uuid,
+            bestek_ref_uuid=bestekref.uuid if bestekref is not None else "",
             end_datetime=end_datetime,
         )
 
@@ -398,7 +398,7 @@ class BestekService:
         else:
             self.add_bestekkoppeling_by_uuid(asset_uuid=asset_uuid, spec=spec_new)
 
-    def replace_bestekkoppeling(self, asset: AssetDTO, spec: BestekkoppelingSpec) -> dict | None:
+    def replace_bestekkoppeling(self, asset: AssetDTO, spec_old: BestekkoppelingSpec, spec_new: BestekkoppelingSpec) -> dict | None:
         """
         Replaces an existing bestekkoppeling: ends the existing bestekkoppeling and add a new one.
 
@@ -408,11 +408,14 @@ class BestekService:
 
         :param asset: Asset
         :type asset: AssetDTO
-        :param spec: bestekkoppeling specification (old/new bestek numbers/dossier, dates, categorie)
-        :type spec: BestekkoppelingSpec
+        :param spec_old: bestekkoppeling specification (old bestek numbers/dossier, dates, categorie)
+        :type spec_old: BestekkoppelingSpec
+        :param spec_new: bestekkoppeling specification (new bestek numbers/dossier, dates, categorie)
+        :type spec_new: BestekkoppelingSpec
         :return: response of the API call, or None when nothing is updated.
         """
         return self.replace_bestekkoppeling_by_uuid(
             asset_uuid=asset.uuid,
-            spec=spec,
+            spec_old=spec_old,
+            spec_new=spec_new,
         )
