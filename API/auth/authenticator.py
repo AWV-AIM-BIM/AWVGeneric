@@ -118,3 +118,10 @@ class AWVAppAuthenticator:
 
         merged_kwargs = {**self._kwargs, **kwargs}
         return SharepointClient(**merged_kwargs)
+
+    def davie(self, **kwargs: Any):
+        """Create DAVIE client."""
+        from API.clients.davie import DavieClient
+
+        merged_kwargs = {**self._kwargs, **kwargs}
+        return DavieClient(authenticator=self, **merged_kwargs)
