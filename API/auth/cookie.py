@@ -45,5 +45,7 @@ class CookieRequester(AbstractRequester):
         headers = kwargs.setdefault("headers", {})
         accept = headers.get("accept", "")
         headers["accept"] = f"{accept}, application/json" if accept else "application/json"
-        headers["Content-Type"] = "application/vnd.awv.eminfra.v1+json"
+        # Only set Content-Type if not already specified (allows DAVIE to use its own)
+        if "Content-Type" not in headers:
+            headers["Content-Type"] = "application/vnd.awv.eminfra.v1+json"
         return kwargs
