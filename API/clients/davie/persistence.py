@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional, Any
 
 from API.clients.davie.enums import AanleveringStatus, AanleveringSubstatus
+from API.clients.davie.exceptions import UnknownPersistenceBackendError
 
 
 logger = logging.getLogger(__name__)
@@ -323,4 +324,4 @@ def create_persistence_backend(
             db_path = Path.cwd() / "shelve"
         return ShelveBackend(db_path, prune_after_days)
     else:
-        raise ValueError("Unknown persistence backend: %s", backend_type)
+        raise UnknownPersistenceBackendError(backend_type)

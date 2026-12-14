@@ -25,6 +25,15 @@ from API.clients.davie.enums import (
     ExportType,
     LevelOfGeometry,
 )
+from API.clients.davie.exceptions import (
+    InvalidFinalizationStatusError,
+    NoResumableAanleveringError,
+    PersistenceEntryNotFoundError,
+    ProcessingFailedError,
+    TerminalAanleveringError,
+    UnexpectedFinalStateError,
+    UploadFileNotFoundError,
+)
 from API.clients.davie.persistence import (
     AanleveringEntry,
     PersistenceBackend,
@@ -395,12 +404,7 @@ class DavieClient:
 
             is_failed = aanlevering.substatus in _FAILURE_SUBSTATUS
             if self._is_terminal_entry(aanlevering.status, aanlevering.substatus) and not is_failed:
-                raise RuntimeError(
-                    "Aanlevering %s is succesvol afgerond (%s / %s) en kan niet worden hervat.",
-                    identifier,
-                    aanlevering.status,
-                    aanlevering.substatus,
-                )
+                raise TerminalAanleveringError(identifier, aanlevering.status, aanlevering.substatus)
 
             if is_failed:
                 substatus_str = aanlevering.substatus.value if aanlevering.substatus else "UNKNOWN"
@@ -419,7 +423,7 @@ class DavieClient:
             + (" [gefaald]" if item.get("restartable") else "")
             for item in self.list_resumable_aanleveringen()
         ) or "geen"
-        raise ValueError("Geen resumable aanlevering gevonden voor %r. Beschikbaar: %s.", identifier, available)
+        raise NoResumableAanleveringError(identifier, available)
 
     def resume_latest_aanlevering(
         self,
@@ -434,7 +438,7 @@ class DavieClient:
         """
         resumable = self.list_resumable_aanleveringen()
         if len(resumable) == 0:
-            raise RuntimeError("Geen resumable aanlevering gevonden in persistence.")
+            raise NoResumableAanleveringError()
 
         entry = resumable[0]
         aanlevering_id = entry["id"]
@@ -455,12 +459,7 @@ class DavieClient:
         substatus = entry.get("substatus")
 
         if self._is_terminal_entry(status=status, substatus=substatus):
-            raise RuntimeError(
-                "Aanlevering %s is al klaar met status %s / %s. Niets te hervatten.",
-                aanlevering_id,
-                status,
-                substatus,
-            )
+            raise TerminalAanleveringError(aanlevering_id, status, substatus, successful=False)
 
         if status == AanleveringStatus.DATA_AANGEVRAAGD:
             result = self.wait_and_download_as_is_result(
@@ -555,7 +554,7 @@ class DavieClient:
 
     def upload_file(self, id: str, file_path: Path):
         if not file_path.is_file():
-            raise FileNotFoundError("File does not exist: %s", file_path)
+            raise UploadFileNotFoundError(file_path)
         self.rest_client.upload_file(id=id, file_path=file_path)
 
     def wait_and_download_as_is_result(
@@ -612,7 +611,7 @@ class DavieClient:
         self.track_aanlevering_by_id(id)
         entry = self.persistence.get(id)
         if not entry:
-            raise ValueError("No persistence entry for aanlevering %s", id)
+            raise PersistenceEntryNotFoundError(id)
         status = entry.status
         substatus = entry.substatus
 
@@ -629,7 +628,7 @@ class DavieClient:
                 id,
                 status_str,
             )
-            raise RuntimeError("Invalid status for finalization: %s", status_str)
+            raise InvalidFinalizationStatusError(status_str)
 
         # Explicitly trigger (re)finalization for resumable jobs.
         should_call_finalize = (
@@ -681,7 +680,7 @@ class DavieClient:
                 id,
                 substatus_str,
             )
-            raise RuntimeError("Processing failed with substatus: %s", substatus_str)
+            raise ProcessingFailedError(substatus_str)
 
         if substatus not in _SUCCESS_SUBSTATUS:
             status_str = status.value if status else "UNKNOWN"
@@ -693,7 +692,7 @@ class DavieClient:
                 status_str,
                 substatus_str,
             )
-            raise RuntimeError("Unexpected final state: %s / %s", status_str, substatus_str)
+            raise UnexpectedFinalStateError(status_str, substatus_str)
 
         logger.info(
             "Aanlevering %s afgerond – status: %s  substatus: %s",

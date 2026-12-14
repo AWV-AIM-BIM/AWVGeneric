@@ -15,6 +15,14 @@ from API.clients.davie.davie_domain import (
     LosseValidatieBestandResultaat,
     PagedLosseValidatieBestandResultaat,
 )
+from API.clients.davie.exceptions import (
+    AanleveringNotFoundError,
+    AsIsAanvraagCreateError,
+    BestandNotFoundError,
+    DavieApiError,
+    LosseValidatieNotFoundError,
+    UnexpectedPayloadError,
+)
 from API.auth.abstract_requester import AbstractRequester
 from API.constants.http import HTTP_OK, HTTP_ACCEPTED, HTTP_NOT_FOUND
 
@@ -50,10 +58,7 @@ class DavieRestClient:
             return paged_model.from_dict(payload).data  # type: ignore[no-any-return]
         if isinstance(payload, list):
             return [item_model.from_dict(item) for item in payload]
-        raise ValueError(
-            "Unexpected payload for %s: expected a list or an object with a data list.",
-            endpoint,
-        )
+        raise UnexpectedPayloadError(endpoint)
 
     @staticmethod
     def _perform_get_json(requester: AbstractRequester, url: str, not_found_message: str, **kwargs):
@@ -74,7 +79,7 @@ class DavieRestClient:
             raise ValueError(not_found_message)
         if response.status_code != HTTP_OK:
             logger.debug(response)
-            raise RuntimeError("%s\n%s", failure_message, response.content.decode("utf-8"))
+            raise DavieApiError(failure_message, response.content.decode("utf-8"))
         return response.content
 
     @staticmethod
@@ -95,7 +100,7 @@ class DavieRestClient:
         response = self.requester.get(url=f"aanleveringen/{id}")
         if response.status_code == HTTP_NOT_FOUND:
             logger.debug(response)
-            raise ValueError("Could not find aanlevering %s.", id)
+            raise AanleveringNotFoundError(id)
         elif response.status_code != HTTP_OK:
             logger.debug(response)
             raise RuntimeError(response.content.decode("utf-8"))
@@ -121,7 +126,7 @@ class DavieRestClient:
         )
         if response.status_code != HTTP_OK:
             logger.debug(response)
-            raise ValueError("Could not create as_is_aanvraag in aanlevering %s.", aanlevering_id)
+            raise AsIsAanvraagCreateError(aanlevering_id)
 
         resultaat: AsIsAanvraagResultaat = AsIsAanvraagResultaat.from_dict(response.json())
         logger.debug("As-is aanvraag succesvol aangemaakt, id is %s", resultaat.asisAanvraag.id)
@@ -131,7 +136,7 @@ class DavieRestClient:
         response = self.requester.get(url=f"lossevalidaties/{id}")
         if response.status_code == HTTP_NOT_FOUND:
             logger.debug(response)
-            raise ValueError("Could not find lossevalidatie %s.", id)
+            raise LosseValidatieNotFoundError(id)
         if response.status_code != HTTP_OK:
             logger.debug(response)
             raise RuntimeError(response.content.decode("utf-8"))
@@ -160,7 +165,7 @@ class DavieRestClient:
             )
             if response.status_code == HTTP_NOT_FOUND:
                 logger.debug(response)
-                raise ValueError("Could not find aanlevering %s.", id)
+                raise AanleveringNotFoundError(id)
             elif response.status_code == HTTP_ACCEPTED:
                 logger.debug("File chunk accepted for aanlevering %s, waiting for remaining chunks.", id)
                 return None
@@ -177,7 +182,7 @@ class DavieRestClient:
         )
         if response.status_code == HTTP_NOT_FOUND:
             logger.debug(response)
-            raise ValueError("Could not find aanlevering %s.", id)
+            raise AanleveringNotFoundError(id)
         elif response.status_code != HTTP_ACCEPTED:
             logger.debug(response)
             raise RuntimeError(response.content.decode("utf-8"))
@@ -189,7 +194,7 @@ class DavieRestClient:
         )
         if response.status_code == HTTP_NOT_FOUND:
             logger.debug(response)
-            raise ValueError("Could not find aanlevering %s or bestand %s.", aanlevering_id, bestand_id)
+            raise BestandNotFoundError(aanlevering_id, bestand_id)
         if response.status_code != HTTP_ACCEPTED:
             logger.debug(response)
             raise RuntimeError(response.content.decode("utf-8"))
