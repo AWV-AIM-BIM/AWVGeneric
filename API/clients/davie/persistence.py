@@ -1,12 +1,16 @@
+import logging
 import sqlite3
 import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Any
 
 from API.clients.davie.enums import AanleveringStatus, AanleveringSubstatus
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -17,7 +21,7 @@ class AanleveringEntry:
     nummer: Optional[str] = None
     status: Optional[AanleveringStatus] = None
     substatus: Optional[AanleveringSubstatus] = None
-    as_is_aanvraag: Optional[ExportType] = None
+    as_is_aanvraag: Optional = None
 
 
 class PersistenceBackend(ABC):
@@ -95,7 +99,8 @@ class SQLiteBackend(PersistenceBackend):
         """)
         conn.commit()
 
-    def _row_to_entry(self, row: tuple) -> AanleveringEntry:
+    def _row_to_entry(self, row: tuple[Any, ...]) -> AanleveringEntry:
+        from API.clients.davie.enums import ExportType
         id_, created, updated, nummer, status, substatus, as_is_aanvraag = row
         return AanleveringEntry(
             id=id_,
@@ -318,8 +323,4 @@ def create_persistence_backend(
             db_path = Path.cwd() / "shelve"
         return ShelveBackend(db_path, prune_after_days)
     else:
-        raise ValueError(f"Unknown persistence backend: {backend_type}")
-
-
-# Import at bottom to avoid circular import
-from API.clients.davie.enums import ExportType
+        raise ValueError("Unknown persistence backend: %s", backend_type)
