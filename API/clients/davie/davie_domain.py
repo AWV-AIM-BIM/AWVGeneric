@@ -1,7 +1,9 @@
 import dataclasses
 import json
 from dataclasses import dataclass, asdict as dataclass_asdict
-from typing import Optional, TypeVar, Any
+from enum import Enum
+from typing import Optional, Any, TypeVar
+from collections.abc import Callable
 
 from API.clients.davie.enums import (
     AanleveringStatus,
@@ -18,11 +20,11 @@ RESERVED_WORD_LIST = ("from_", "_next")
 
 def _custom_dict_factory(items: list[tuple[str, Any]]) -> dict[str, Any]:
     """Custom dict factory that respects __dict_factory_override__ on dataclass instances."""
-    temp_dict = dict(items)
+    temp_dict: dict[str, Any] = dict(items)
     return temp_dict
 
 
-def asdict(obj: Any, *, dict_factory: type[dict] = dict) -> dict[str, Any]:
+def asdict(obj: Any, *, dict_factory: Callable[[list[tuple[str, Any]]], dict[str, Any]] = dict) -> dict[str, Any]:
     """Wrapper around dataclasses.asdict that supports __dict_factory_override__."""
     if hasattr(obj, "__dict_factory_override__") and callable(obj.__dict_factory_override__):
         return obj.__dict_factory_override__()
@@ -43,14 +45,17 @@ class BaseDataclass:
     def asdict(self):
         return self._asdict_recursive()
 
-    def _asdict_recursive(self) -> dict:
+    def _asdict_recursive(self) -> dict[str, Any]:
         """Recursively convert to dict, handling enums, reserved words, and nested dataclasses."""
-        result = {}
+        result: dict[str, Any] = {}
         for k, v in self.__dict_factory_override__().items():
-            if dataclasses.is_dataclass(v):
+            if dataclasses.is_dataclass(v) and not isinstance(v, type):
                 result[k] = v._asdict_recursive()
             elif isinstance(v, list):
-                result[k] = [item._asdict_recursive() if dataclasses.is_dataclass(item) else item for item in v]
+                result[k] = [
+                    item._asdict_recursive() if dataclasses.is_dataclass(item) and not isinstance(item, type) else item  # type: ignore[attr-defined]
+                    for item in v
+                ]
             else:
                 result[k] = v
         return result
@@ -60,7 +65,10 @@ class BaseDataclass:
         return json.dumps(self.asdict())
 
     @classmethod
-    def from_dict(cls, dict_: dict):
+    def from_dict(cls: type[T], dict_: dict[str, Any]) -> T:
+        # Handle alias: aanleveringnummer -> nummer
+        if "aanleveringnummer" in dict_ and "nummer" not in dict_:
+            dict_["nummer"] = dict_.pop("aanleveringnummer")
         for k in list(dict_.keys()):
             for reserved in RESERVED_WORD_LIST:
                 if k == reserved[:-1]:
@@ -99,6 +107,7 @@ class HateoasLink(BaseDataclass):
 
 @dataclass
 class AanleveringHateoasLinks(BaseDataclass):
+    asisaanvragen: Optional[HateoasLink] = None
     bijlageopladen: Optional[HateoasLink] = None
     hoofdbestandopladen: Optional[HateoasLink] = None
     doorstromingfouten: Optional[HateoasLink] = None
@@ -111,6 +120,9 @@ class AanleveringHateoasLinks(BaseDataclass):
     self: Optional[HateoasLink] = None
     validatiefouten: Optional[HateoasLink] = None
     verificatierapport: Optional[HateoasLink] = None
+    wijzigen: Optional[HateoasLink] = None
+    wijzigenbestanden: Optional[HateoasLink] = None
+    annuleren: Optional[HateoasLink] = None
 
 
 @dataclass
@@ -190,12 +202,12 @@ class AanleveringCreatie(BaseDataclass):
 @dataclass
 class AanleveringCreatieMedewerker(AanleveringCreatie):
     verificatorId: str
+    referentie: str = dataclasses.field(metadata={"max_length": 80})
     besteknummer: Optional[str] = None
     bestekomschrijving: Optional[str] = None
     dienstbevelnummer: Optional[str] = None
     dienstbevelomschrijving: Optional[str] = None
     dossiernummer: Optional[str] = None
-    referentie: str = dataclasses.field(metadata={"max_length": 80})
     nota: Optional[str] = dataclasses.field(default=None, metadata={"max_length": 250})
     type: str = "aanmakenAanleveringMedewerker"
     niveau: Optional[str] = None
@@ -205,20 +217,20 @@ class AanleveringCreatieMedewerker(AanleveringCreatie):
 class AanleveringCreatieOpdrachtnemer(AanleveringCreatie):
     ondernemingsnummer: str
     besteknummer: str
-    dienstbevelnummer: Optional[str] = None
     dossiernummer: str
     referentie: str = dataclasses.field(metadata={"max_length": 80})
+    dienstbevelnummer: Optional[str] = None
     nota: Optional[str] = dataclasses.field(default=None, metadata={"max_length": 250})
     type: str = "aanmakenAanleveringOpdrachtnemer"
 
 
 @dataclass
 class AanleveringCreatieControlefiche(AanleveringCreatie):
+    referentie: Optional[str] = dataclasses.field(default=None, metadata={"max_length": 80})
     ondernemingsnummer: Optional[str] = None
     besteknummer: Optional[str] = None
     dienstbevelnummer: Optional[str] = None
     dossiernummer: Optional[str] = None
-    referentie: Optional[str] = dataclasses.field(default=None, metadata={"max_length": 80})
     type: str = "aanmakenAanleveringControleFiche"
 
 
