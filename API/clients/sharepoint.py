@@ -729,9 +729,9 @@ class SharepointClient:
                     local_path = futures[future]
                     try:
                         future.result()
-                    except (RequestException, OSError) as exc:
+                    except (RequestException, OSError, RuntimeError) as exc:
                         logger.error("Failed to download %s: %s", local_path, exc)
-                        raise
+                        raise exc
             elapsed = time.time() - start_time
             logger.info(
                 "Completed parallel download of %s files in %.2fs",
@@ -784,13 +784,14 @@ class SharepointClient:
 
     # ---------- Deletion ----------
 
-    def _delete_library_item_recursive(self, item_id: str, document_library_id: str | None = None) -> None:
+    def _delete_library_item_recursive(self, item_id: str, document_library_id: str | None = None, item_name: str | None = None) -> None:
         """
         Delete an item and, if it is a folder, delete all its contents first.
 
         Args:
             item_id: Graph item ID to delete
             document_library_id: Document library ID. If not provided, uses the default.
+            item_name: Optional name of the item for logging purposes.
         """
         if document_library_id is None:
             document_library_id = self._get_default_document_library_id()
@@ -801,6 +802,11 @@ class SharepointClient:
         def _do_delete():
             # First get the item to check if it's a folder
             resp = self._session.get(url, headers=headers)
+            if resp.status_code == 404:
+                # Item already deleted - treat as success
+                log_name = item_name or item_id
+                logger.info("Item already deleted (404): %s", log_name)
+                return
             if resp.status_code != HTTP_OK:
                 raise RuntimeError(MSG_GET_ITEM_FAILED % (item_id, resp.status_code, resp.text))
             item = resp.json()
@@ -811,12 +817,15 @@ class SharepointClient:
                 children_resp = self._session.get(children_url, headers=headers)
                 if children_resp.status_code == HTTP_OK:
                     for child in children_resp.json().get("value", []):
-                        self._delete_library_item_recursive(child["id"], document_library_id)
+                        child_name = child.get("name", child["id"])
+                        self._delete_library_item_recursive(child["id"], document_library_id, child_name)
 
             # Delete the item itself
             del_resp = self._session.delete(url, headers=headers)
             if del_resp.status_code not in {HTTP_OK, HTTP_NO_CONTENT}:
                 raise RuntimeError(MSG_DELETE_ITEM_FAILED % (item_id, del_resp.status_code, del_resp.text))
+            log_name = item_name or item.get("name", item_id)
+            logger.info("Deleted: %s", log_name)
 
         self._retry_on_library_error(_do_delete)
 
@@ -849,7 +858,8 @@ class SharepointClient:
 
             items = resp.json().get("value", [])
             for item in items:
-                self._delete_library_item_recursive(item["id"], document_library_id)
+                item_name = item.get("name", item["id"])
+                self._delete_library_item_recursive(item["id"], document_library_id, item_name)
 
         self._retry_on_library_error(_do_clear)
 
@@ -895,7 +905,7 @@ class SharepointClient:
         # If there's a folder with the same name, delete it first
         if existing and "folder" in existing:
             logger.info("Removing conflicting folder: %s", filename)
-            self._delete_library_item_recursive(existing["id"], document_library_id)
+            self._delete_library_item_recursive(existing["id"], document_library_id, filename)
             existing = None
 
         file_size = local_path.stat().st_size
@@ -1094,16 +1104,32 @@ class SharepointClient:
         document_library_id: str | None,
     ) -> int:
         """Delete remote items not present locally. Returns error count."""
+        import time
+
         errors = 0
         for name, remote_item in remote_items.items():
             if name in local_names or self._should_skip(name):
                 continue
-            try:
-                logger.info("Deleting remote-only item: %s", name)
-                self._delete_library_item_recursive(remote_item["id"], document_library_id)
-            except (RequestException, OSError) as exc:
-                errors += 1
-                logger.error("Failed to delete remote item %s: %s", name, exc)
+            attempts = 0
+            while True:
+                try:
+                    logger.info("Deleting remote-only item: %s", name)
+                    self._delete_library_item_recursive(remote_item["id"], document_library_id, name)
+                    break
+                except (RequestException, OSError, RuntimeError) as exc:
+                    msg = str(exc)
+                    if "423" in msg or "locked" in msg.lower() or "resourceLocked" in msg:
+                        attempts += 1
+                        if attempts <= 3:
+                            logger.warning("Remote item %s locked (423); retrying in 5s (attempt %s/3)...", name, attempts)
+                            time.sleep(5)
+                            continue
+                        logger.warning("Remote item %s still locked after retries; skipping.", name)
+                        errors += 1
+                        break
+                    errors += 1
+                    logger.error("Failed to delete remote item %s: %s", name, exc)
+                    break
         return errors
 
     def _sync_local_dir_to_library(
@@ -1111,11 +1137,12 @@ class SharepointClient:
         local_folder: Path,
         parent_id: str,
         document_library_id: str | None = None,
+        delete_remote_only: bool = True,
     ) -> tuple[int, int, int]:
         """
         Recursively sync a local directory tree to a remote folder:
         create missing folders, upload new files, update changed files,
-        and delete remote-only files/folders that no longer exist locally.
+        and optionally delete remote-only files/folders that no longer exist locally.
         """
         if document_library_id is None:
             document_library_id = self._get_default_document_library_id()
@@ -1140,7 +1167,7 @@ class SharepointClient:
 
             if local_item.is_dir():
                 remote_folder = self._get_or_create_folder(parent_id, name, document_library_id)
-                u, up, e = self._sync_local_dir_to_library(local_item, remote_folder["id"], document_library_id)
+                u, up, e = self._sync_local_dir_to_library(local_item, remote_folder["id"], document_library_id, delete_remote_only)
                 uploaded += u
                 updated += up
                 errors += e
@@ -1152,6 +1179,7 @@ class SharepointClient:
                 except (RequestException, OSError):  # fmt: skip
                     errors += 1
 
+        if delete_remote_only:
             errors += self._delete_remote_only_items(remote_items, local_names, document_library_id)
         return uploaded, updated, errors
 
@@ -1160,6 +1188,7 @@ class SharepointClient:
         local_folder: str | Path,
         remote_folder_path: str,
         document_library_id: str | None = None,
+        delete_remote_only: bool = True,
     ) -> bool:
         """
         Public upload mirror: authenticate, ensure remote folder path,
@@ -1169,6 +1198,8 @@ class SharepointClient:
             local_folder: Local directory to sync
             remote_folder_path: Remote folder path like 'RSA/RSA_OneDrive'
             document_library_id: Document library ID. If not provided, uses the default.
+            delete_remote_only: If True, delete remote items not present locally.
+                               If False, only upload/update files without deleting.
 
         Returns:
             True on success, False on failure.
@@ -1188,8 +1219,8 @@ class SharepointClient:
                 parent_id = "root"
 
             # Sync
-            uploaded, updated, errors = self._sync_local_dir_to_library(local_path, parent_id, document_library_id)
-        except (RequestException, OSError) as exc:
+            uploaded, updated, errors = self._sync_local_dir_to_library(local_path, parent_id, document_library_id, delete_remote_only)
+        except (RequestException, OSError, RuntimeError) as exc:
             logger.error("sync_local_to_library failed: %s", exc)
             return False
         else:
@@ -1781,9 +1812,10 @@ def upload_after_run(
 
     set_phase("sharepoint_upload", "in_progress")
     try:
-        success = client.sync_local_to_library(local_folder, remote_folder_path, document_library_id)
+        # delete_remote_only=False: only upload/update files, don't delete remote-only items
+        success = client.sync_local_to_library(local_folder, remote_folder_path, document_library_id, delete_remote_only=False)
         set_phase("sharepoint_upload", "completed" if success else "failed")
-    except (RequestException, OSError) as exc:
+    except (RequestException, OSError, RuntimeError) as exc:
         logger.error("upload_after_run failed: %s", exc)
         set_phase("sharepoint_upload", "failed")
         return False
@@ -1819,6 +1851,7 @@ def _build_arg_parser() -> "argparse.ArgumentParser":
     sync_up_parser = subparsers.add_parser("sync-up", parents=[common], help="Mirror local folder to SharePoint folder")
     sync_up_parser.add_argument("--local-folder", required=True, help="Local folder to sync")
     sync_up_parser.add_argument("--remote-path", required=True, help="Remote folder path")
+    sync_up_parser.add_argument("--delete-remote-only", action="store_true", default=False, help="Delete remote items not present locally (default: False)")
 
     upload_parser = subparsers.add_parser("upload", parents=[common], help="Legacy top-level file upload")
     upload_parser.add_argument("--local-folder", required=True, help="Local folder containing files")
@@ -1861,6 +1894,7 @@ def _run_command(client, args) -> int:
             args.local_folder,
             args.remote_path,
             args.document_library_id,
+            delete_remote_only=args.delete_remote_only,
         )
         return 0 if success else 1
     if args.command == "upload":
