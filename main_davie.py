@@ -40,12 +40,14 @@ from API.clients.davie.enums import (
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    stream=sys.stdout,
 )
 logger = logging.getLogger(__name__)
 
 
 class DryRunError(RuntimeError):
     """Raised when demo runs in dry-run mode without credentials."""
+
     def __init__(self):
         super().__init__(
             "Dry-run mode: No API calls will be made. "
@@ -75,38 +77,36 @@ def setup_client(dry_run: bool = False) -> DavieClient:
 
 def demo_create_and_finalize(davie: DavieClient):
     """Demo: Create contractor aanlevering, upload file, finalize and wait."""
-    print("\n" + "=" * 60)
-    print("DEMO: Create Contractor Aanlevering + Finalize")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: Create Contractor Aanlevering + Finalize\n%s", "=" * 60, "=" * 60)
 
     # 1. Create aanlevering (opdrachtnemer = contractor)
     aanlevering = davie.create_aanlevering(
-        ondernemingsnummer="0687738908",   # your company number
-        besteknummer="1M2D8F/19/42",       # contract number
-        dossiernummer="X21/0/480",         # dossier number
-        referentie="Mijn levering",        # your reference
-        dienstbevelnummer="DB-2024-001",   # optional
-        nota="Optionele nota",             # optional
+        ondernemingsnummer="0687738908",  # your company number
+        besteknummer="1M2D8F/19/42",  # contract number
+        dossiernummer="X21/0/480",  # dossier number
+        referentie="Mijn levering",  # your reference
+        dienstbevelnummer="DB-2024-001",  # optional
+        nota="Optionele nota",  # optional
     )
 
-    print(f"Aanlevering aangemaakt: {aanlevering.nummer} ({aanlevering.id})")
-    print(f"  Status: {aanlevering.status} / {aanlevering.substatus}")
+    logger.info("Aanlevering aangemaakt: %s (%s)", aanlevering.nummer, aanlevering.id)
+    logger.info("  Status: %s / %s", aanlevering.status, aanlevering.substatus)
 
     # 2. Upload file (supports chunked upload for large files)
     # Create a dummy file for demo
     test_file = Path("data.geojson")
     if not test_file.exists():
         test_file.write_text('{"type": "FeatureCollection", "features": []}')
-        print(f"Created dummy file: {test_file}")
+        logger.info("Created dummy file: %s", test_file)
 
     davie.upload_file(aanlevering.id, test_file)
-    print(f"Bestand geüpload: {test_file.name}")
+    logger.info("Bestand geüpload: %s", test_file.name)
 
     # 3. Finalize and poll until done (blocking with progress callback)
     def on_progress(status: AanleveringStatus | None, substatus: AanleveringSubstatus | None, elapsed: int):
         status_str = status.value if status else "UNKNOWN"
         substatus_str = substatus.value if substatus else "UNKNOWN"
-        print(f"  [{elapsed}s] {status_str} / {substatus_str}")
+        logger.info("  [%ss] %s / %s", elapsed, status_str, substatus_str)
 
     try:
         success = davie.finalize_and_wait(
@@ -115,18 +115,16 @@ def demo_create_and_finalize(davie: DavieClient):
             on_progress=on_progress,
         )
         if success:
-            print("✓ Aanlevering succesvol aangeboden!")
-        return aanlevering
-    except RuntimeError as e:
-        print(f"✗ Finalisatie mislukt: {e}")
+            logger.info("✓ Aanlevering succesvol aangeboden!")
+    except RuntimeError:
+        logger.exception("✗ Finalisatie mislukt")
+    else:
         return aanlevering
 
 
 def demo_employee_aanlevering(davie: DavieClient):
     """Demo: Create employee (medewerker) aanlevering."""
-    print("\n" + "=" * 60)
-    print("DEMO: Create Employee Aanlevering")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: Create Employee Aanlevering\n%s", "=" * 60, "=" * 60)
 
     aanlevering = davie.create_aanlevering_employee(
         verificator_id="6c2b7c0a-11a9-443a-a96b-a1bec249c629",  # UUID of verificator
@@ -137,33 +135,29 @@ def demo_employee_aanlevering(davie: DavieClient):
         # nota="Interne nota",                   # optional
     )
 
-    print(f"Medewerker aanlevering: {aanlevering.nummer} ({aanlevering.id})")
+    logger.info("Medewerker aanlevering: %s (%s)", aanlevering.nummer, aanlevering.id)
     return aanlevering
 
 
 def demo_controlefiche_aanlevering(davie: DavieClient):
     """Demo: Create controlefiche aanlevering."""
-    print("\n" + "=" * 60)
-    print("DEMO: Create Controlefiche Aanlevering")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: Create Controlefiche Aanlevering\n%s", "=" * 60, "=" * 60)
 
     aanlevering = davie.create_aanlevering_controlefiche(
         referentie="Controlefiche 123",
-        ondernemingsnummer="0687738908",       # optional
-        besteknummer="1M2D8F/19/42",           # optional
-        dienstbevelnummer="DB-2024-001",       # optional
-        dossiernummer="X21/0/480",             # optional
+        ondernemingsnummer="0687738908",  # optional
+        besteknummer="1M2D8F/19/42",  # optional
+        dienstbevelnummer="DB-2024-001",  # optional
+        dossiernummer="X21/0/480",  # optional
     )
 
-    print(f"Controlefiche aanlevering: {aanlevering.nummer} ({aanlevering.id})")
+    logger.info("Controlefiche aanlevering: %s (%s)", aanlevering.nummer, aanlevering.id)
     return aanlevering
 
 
 def demo_as_is_export(davie: DavieClient, aanlevering_id: str):
     """Demo: Request as-is export, poll and auto-download."""
-    print("\n" + "=" * 60)
-    print("DEMO: As-Is Export → Poll → Download")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: As-Is Export → Poll → Download\n%s", "=" * 60, "=" * 60)
 
     # Request as-is export
     as_is_aanvraag = davie.create_aanvraag_as_is(
@@ -172,19 +166,19 @@ def demo_as_is_export(davie: DavieClient, aanlevering_id: str):
             "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#WVLichtmast",
             "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Laagspanningsbord",
         ],
-        export_type=ExportType.JSON,           # or CSV, XLSX, SDF, GEOJSON
+        export_type=ExportType.JSON,  # or CSV, XLSX, SDF, GEOJSON
         l_o_g=LevelOfGeometry.ALLES,
         geometrie="POLYGON((110000 185000, 111000 185000, 111000 190000, 110000 190000, 110000 185000))",
-        email="mijn@email.be",                  # optional notification
+        email="mijn@email.be",  # optional notification
     )
 
-    print(f"As-is aanvraag aangemaakt: {as_is_aanvraag.id}")
+    logger.info("As-is aanvraag aangemaakt: %s", as_is_aanvraag.id)
 
     # Poll and auto-download when ready
     def on_progress(status: AanleveringStatus | None, substatus: AanleveringSubstatus | None, elapsed: int):
         status_str = status.value if status else "UNKNOWN"
         substatus_str = substatus.value if substatus else "UNKNOWN"
-        print(f"  [{elapsed}s] {status_str} / {substatus_str}")
+        logger.info("  [%ss] %s / %s", elapsed, status_str, substatus_str)
 
     file_path = davie.wait_and_download_as_is_result(
         aanlevering_id=aanlevering_id,
@@ -194,21 +188,19 @@ def demo_as_is_export(davie: DavieClient, aanlevering_id: str):
     )
 
     if file_path:
-        print(f"✓ Export gedownload: {file_path}")
+        logger.info("✓ Export gedownload: %s", file_path)
     else:
-        print("✗ Export download mislukt")
+        logger.error("✗ Export download mislukt")
 
 
 def demo_resume(davie: DavieClient):
     """Demo: Resume interrupted run."""
-    print("\n" + "=" * 60)
-    print("DEMO: Resume Latest Aanlevering")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: Resume Latest Aanlevering\n%s", "=" * 60, "=" * 60)
 
     def on_progress(status: AanleveringStatus | None, substatus: AanleveringSubstatus | None, elapsed: int):
         status_str = status.value if status else "UNKNOWN"
         substatus_str = substatus.value if substatus else "UNKNOWN"
-        print(f"  [{elapsed}s] {status_str} / {substatus_str}")
+        logger.info("  [%ss] %s / %s", elapsed, status_str, substatus_str)
 
     try:
         success = davie.resume_latest_aanlevering(
@@ -217,62 +209,56 @@ def demo_resume(davie: DavieClient):
             on_progress=on_progress,
         )
         if success:
-            print("✓ Aanlevering succesvol hervat en voltooid!")
+            logger.info("✓ Aanlevering succesvol hervat en voltooid!")
         else:
-            print("✗ Hervatten mislukt")
+            logger.error("✗ Hervatten mislukt")
     except RuntimeError as e:
-        print(f"Geen resumable aanlevering: {e}")
+        logger.warning("Geen resumable aanlevering: %s", e)
 
 
 def demo_list_resumable(davie: DavieClient):
     """Demo: List all resumable aanleveringen."""
-    print("\n" + "=" * 60)
-    print("DEMO: List Resumable Aanleveringen")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: List Resumable Aanleveringen\n%s", "=" * 60, "=" * 60)
 
     resumable = davie.list_resumable_aanleveringen()
 
     if not resumable:
-        print("Geen resumable aanleveringen gevonden.")
+        logger.info("Geen resumable aanleveringen gevonden.")
         return
 
     for entry in resumable:
-        status_str = entry['status'].value if entry['status'] else "UNKNOWN"
-        substatus_str = entry['substatus'].value if entry['substatus'] else "UNKNOWN"
-        print(f"  {entry['nummer'] or entry['id']} - {status_str} / {substatus_str}")
-        if entry.get('restartable'):
-            print("    ⚠ Restartable (gefaald, kan opnieuw uploaden)")
-        if entry.get('as_is_aanvraag'):
-            print(f"    📦 As-is export: {entry['as_is_aanvraag'].value}")
+        status_str = entry["status"].value if entry["status"] else "UNKNOWN"
+        substatus_str = entry["substatus"].value if entry["substatus"] else "UNKNOWN"
+        logger.info("  %s - %s / %s", entry["nummer"] or entry["id"], status_str, substatus_str)
+        if entry.get("restartable"):
+            logger.warning("    ⚠ Restartable (gefaald, kan opnieuw uploaden)")
+        if entry.get("as_is_aanvraag"):
+            logger.info("    📦 As-is export: %s", entry["as_is_aanvraag"].value)
 
 
 def demo_get_resumable_aanlevering(davie: DavieClient, identifier: str):
     """Demo: Get specific resumable aanlevering by UUID or DA-nummer."""
-    print("\n" + "=" * 60)
-    print(f"DEMO: Get Resumable Aanlevering ({identifier})")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: Get Resumable Aanlevering (%s)\n%s", "=" * 60, identifier, "=" * 60)
 
     try:
         resumable = davie.get_resumable_aanlevering(identifier)
-        print(f"Gevonden: {resumable.nummer} ({resumable.id})")
-        print(f"  Status: {resumable.status} / {resumable.substatus}")
-        print(f"  Restartable: {resumable.is_restartable}")
+        logger.info("Gevonden: %s (%s)", resumable.nummer, resumable.id)
+        logger.info("  Status: %s / %s", resumable.status, resumable.substatus)
+        logger.info("  Restartable: %s", resumable.is_restartable)
 
         if resumable.is_restartable:
             # Re-upload corrected file and finalize
-            print("  → Aanlevering is gefaald. Corrigeer bestand en upload opnieuw.")
+            logger.info("  → Aanlevering is gefaald. Corrigeer bestand en upload opnieuw.")
             # resumable.upload_file(Path("corrected.geojson"))
             # resumable.finalize_and_wait(interval=10)
 
     except ValueError as e:
-        print(f"Niet gevonden: {e}")
+        logger.warning("Niet gevonden: %s", e)
 
 
 def demo_download_errors(davie: DavieClient, aanlevering_id: str):
     """Demo: Download error files and reports."""
-    print("\n" + "=" * 60)
-    print("DEMO: Download Error Files & Reports")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: Download Error Files & Reports\n%s", "=" * 60, "=" * 60)
 
     errors_dir = Path("./errors")
     errors_dir.mkdir(exist_ok=True)
@@ -289,7 +275,7 @@ def demo_download_errors(davie: DavieClient, aanlevering_id: str):
         file_name="validatiefouten.json",
         dir_path=errors_dir,
     )
-    print(f"Validatiefouten gedownload: {errors_dir / 'validatiefouten.json'}")
+    logger.info("Validatiefouten gedownload: %s", errors_dir / "validatiefouten.json")
 
     # Download doorstroming errors
     davie.download_doorstromingfouten(
@@ -297,7 +283,7 @@ def demo_download_errors(davie: DavieClient, aanlevering_id: str):
         file_name="doorstromingfouten.json",
         dir_path=errors_dir,
     )
-    print(f"Doorstromingfouten gedownload: {errors_dir / 'doorstromingfouten.json'}")
+    logger.info("Doorstromingfouten gedownload: %s", errors_dir / "doorstromingfouten.json")
 
     # Download doorstroming ID mapping
     davie.download_doorstroming_id_mapping(
@@ -305,7 +291,7 @@ def demo_download_errors(davie: DavieClient, aanlevering_id: str):
         file_name="id_mapping.csv",
         dir_path=mapping_dir,
     )
-    print(f"ID mapping gedownload: {mapping_dir / 'id_mapping.csv'}")
+    logger.info("ID mapping gedownload: %s", mapping_dir / "id_mapping.csv")
 
     # Download verification report
     davie.download_verificatierapport(
@@ -313,49 +299,52 @@ def demo_download_errors(davie: DavieClient, aanlevering_id: str):
         file_name="verificatierapport.pdf",
         dir_path=reports_dir,
     )
-    print(f"Verificatierapport gedownload: {reports_dir / 'verificatierapport.pdf'}")
+    logger.info("Verificatierapport gedownload: %s", reports_dir / "verificatierapport.pdf")
 
 
 def demo_file_operations(davie: DavieClient, aanlevering_id: str):
     """Demo: List and delete files from aanlevering."""
-    print("\n" + "=" * 60)
-    print("DEMO: File Operations")
-    print("=" * 60)
+    logger.info("\n%s\nDEMO: File Operations\n%s", "=" * 60, "=" * 60)
 
     # List files (losse validatie)
     try:
         losse_validatie = davie.get_losse_validatie(aanlevering_id)
         bestanden = davie.list_losse_validatie_bestanden(aanlevering_id)
-        print(f"Losse validatie bestanden ({len(bestanden)}):")
+        logger.info("Losse validatie bestanden (%s):", len(bestanden))
         for b in bestanden:
             bestand = b.bestand
-            print(f"  {bestand.bestandsnaam} ({bestand.id}) - {bestand.bestandMetadata.get('contentType', 'unknown')}")
-    except Exception as e:
-        print(f"Geen losse validatie beschikbaar: {e}")
+            logger.info(
+                "  %s (%s) - %s",
+                bestand.bestandsnaam,
+                bestand.id,
+                bestand.bestandMetadata.get("contentType", "unknown"),
+            )
+    except Exception as e:  # noqa: BLE001 - demo script: report and continue
+        logger.warning("Geen losse validatie beschikbaar: %s", e)
 
 
 def main():
     """Main demo runner."""
-    print("DAVIE Client Demo")
-    print("=" * 60)
+    logger.info("DAVIE Client Demo")
+    logger.info("=" * 60)
 
     # Initialize client - use dry_run=True for demo without credentials
     dry_run = False  # Set to False to run against real API
     try:
         davie = setup_client(dry_run=dry_run)
-        print("✓ Client geïnitialiseerd")
+        logger.info("✓ Client geïnitialiseerd")
     except DryRunError as e:
-        print(f"ℹ {e}")
-        print("\nTo run against real API:")
-        print("  1. Set dry_run = False in main()")
-        print("  2. Create config/settings_AWV_applications.json with:")
-        print("     - authType: COOKIE | JWT | CERT")
-        print("     - env: PRD | DEV | TEI | AIM")
-        print("     - cookie / jwtKeyPath / certPath / certPassword")
-        print("  3. Ensure you have network access to DAVIE API")
+        logger.info("ℹ %s", e)
+        logger.info("\nTo run against real API:")
+        logger.info("  1. Set dry_run = False in main()")
+        logger.info("  2. Create config/settings_AWV_applications.json with:")
+        logger.info("     - authType: COOKIE | JWT | CERT")
+        logger.info("     - env: PRD | DEV | TEI | AIM")
+        logger.info("     - cookie / jwtKeyPath / certPath / certPassword")
+        logger.info("  3. Ensure you have network access to DAVIE API")
         return
-    except Exception as e:
-        print(f"✗ Client initialisatie mislukt: {e}")
+    except Exception:  # noqa: BLE001 - demo script: report and abort
+        logger.exception("✗ Client initialisatie mislukt")
         sys.exit(1)
 
     aanlevering = None
@@ -384,29 +373,29 @@ def main():
     except RuntimeError as e:
         error_msg = str(e)
         if "404" in error_msg or "401" in error_msg or "403" in error_msg:
-            print(f"\n⚠ API Error: {e}")
-            print("   This usually means:")
-            print("   - Wrong environment (try DEV/TEI instead of PRD)")
-            print("   - Invalid/missing authentication")
-            print("   - API endpoint changed")
+            logger.warning("\n⚠ API Error: %s", e)
+            logger.info("   This usually means:")
+            logger.info("   - Wrong environment (try DEV/TEI instead of PRD)")
+            logger.info("   - Invalid/missing authentication")
+            logger.info("   - API endpoint changed")
         elif "onvoldoende rechten" in error_msg:
-            print(f"\n⚠ Permission Error: {e}")
-            print("   Your cookie/account doesn't have sufficient rights to create")
-            print("   this type of aanlevering. Try a different account or")
-            print("   use an environment where you have the right permissions.")
+            logger.warning("\n⚠ Permission Error: %s", e)
+            logger.info("   Your cookie/account doesn't have sufficient rights to create")
+            logger.info("   this type of aanlevering. Try a different account or")
+            logger.info("   use an environment where you have the right permissions.")
         elif "type van aanmaken" in error_msg:
-            print(f"\n⚠ Type Error: {e}")
-            print("   The API couldn't process the aanlevering type.")
-            print("   This may be a permission issue or the type may not be")
-            print("   supported for your account.")
+            logger.warning("\n⚠ Type Error: %s", e)
+            logger.info("   The API couldn't process the aanlevering type.")
+            logger.info("   This may be a permission issue or the type may not be")
+            logger.info("   supported for your account.")
         else:
-            print(f"\n✗ Runtime error: {e}")
-    except Exception as e:
-        print(f"\n✗ Unexpected error: {type(e).__name__}: {e}")
+            logger.exception("\n✗ Runtime error")
+    except Exception:  # noqa: BLE001 - demo script: report any failure
+        logger.exception("\n✗ Unexpected error")
 
     finally:
         davie.close()
-        print("\n✓ Client gesloten")
+        logger.info("\n✓ Client gesloten")
 
 
 if __name__ == "__main__":
