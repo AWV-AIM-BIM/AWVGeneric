@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Any
 
@@ -27,6 +28,17 @@ from API.auth.abstract_requester import AbstractRequester
 from API.constants.http import HTTP_OK, HTTP_ACCEPTED, HTTP_NOT_FOUND
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(slots=True, frozen=True)
+class DownloadSpec:
+    """Bundles the parameters for a binary download to a local file."""
+
+    url: str
+    not_found_message: str
+    failure_message: str
+    file_name: str
+    dir_path: Path
 
 
 class DavieRestClient:
@@ -83,17 +95,15 @@ class DavieRestClient:
         return response.content
 
     @staticmethod
-    def _download_to_file(
-        requester: AbstractRequester, url: str, not_found_message: str, failure_message: str, file_name: str, dir_path: Path
-    ) -> None:
+    def _download_to_file(requester: AbstractRequester, spec: DownloadSpec) -> None:
         content = DavieRestClient._perform_get_binary(
             requester=requester,
-            url=url,
-            not_found_message=not_found_message,
-            failure_message=failure_message,
+            url=spec.url,
+            not_found_message=spec.not_found_message,
+            failure_message=spec.failure_message,
         )
-        dir_path.mkdir(parents=True, exist_ok=True)
-        with (dir_path / file_name).open("wb") as f:
+        spec.dir_path.mkdir(parents=True, exist_ok=True)
+        with (spec.dir_path / spec.file_name).open("wb") as f:
             f.write(content)
 
     def get_aanlevering(self, id: str) -> Aanlevering:
@@ -203,79 +213,95 @@ class DavieRestClient:
     def download_as_is_result(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/asisaanvragen/export",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download as-is aanvraag in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/asisaanvragen/export",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download as-is aanvraag in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_as_is_errors(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/asisaanvragen/fouten",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download as-is errors in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/asisaanvragen/fouten",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download as-is errors in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_doorstromingfouten(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/doorstromingfouten",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download doorstromingfouten in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/doorstromingfouten",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download doorstromingfouten in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_doorstroming_id_mapping(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/doorstromingidmapping",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download doorstroming id mapping in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/doorstromingidmapping",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download doorstroming id mapping in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_doorstroming_statistieken(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/doorstromingsstatistieken",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download doorstromingsstatistieken in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/doorstromingsstatistieken",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download doorstromingsstatistieken in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_genegeerde_data(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/genegeerdedata",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download genegeerdedata in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/genegeerdedata",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download genegeerdedata in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_validatiefouten(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/validatiefouten",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download validatiefouten in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/validatiefouten",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download validatiefouten in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
 
     def download_verificatierapport(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self._download_to_file(
             requester=self.requester,
-            url=f"aanleveringen/{aanlevering_id}/verificatierapport",
-            not_found_message="Could not find aanlevering %s.",
-            failure_message="Could not download verificatierapport in %s.",
-            file_name=file_name,
-            dir_path=dir_path,
+            spec=DownloadSpec(
+                url=f"aanleveringen/{aanlevering_id}/verificatierapport",
+                not_found_message="Could not find aanlevering %s.",
+                failure_message="Could not download verificatierapport in %s.",
+                file_name=file_name,
+                dir_path=dir_path,
+            ),
         )
