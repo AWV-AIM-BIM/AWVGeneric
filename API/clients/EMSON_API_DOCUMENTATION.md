@@ -276,7 +276,7 @@ See assetrelaties section below.
 # AI AGENT WRITES: Simple filter using top-level typeUri
 filter = {
     "typeUri": "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Boom",
-    "actief": "true"  # Optional: only active assets
+    "actief": "true",  # Optional: only active assets
 }
 
 assets = list(emson_client.get_assets_by_filter(filter, size=100))
@@ -288,7 +288,7 @@ assets = list(emson_client.get_assets_by_filter(filter, size=100))
 # Even faster - uses type UUID instead of URI
 filter = {
     "typeUuid": "dc7f1b4e-7300-434f-a014-4353d274a67f",  # Example: WVLichtmast type UUID
-    "actief": "true"
+    "actief": "true",
 }
 
 assets = list(emson_client.get_assets_by_filter(filter, size=100))
@@ -301,9 +301,9 @@ filter = {
     "typeUri": [
         "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Boom",
         "https://grp.data.wegenenverkeer.be/ns/installatie#IMKLManhole",
-        "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Kast"
+        "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Kast",
     ],
-    "actief": "true"
+    "actief": "true",
 }
 
 assets = list(emson_client.get_assets_by_filter(filter, size=100))
@@ -334,7 +334,7 @@ filter = {
         {
             "uri": "AIMObject.typeURI",
             "operator": "EQ",
-            "waarde": "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Boom"
+            "waarde": "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Boom",
         }
     ]
 }
@@ -380,9 +380,7 @@ Implemented via `get_assetrelaties_by_filter()` and `get_resource_by_cursor("ass
 
 **Example**:
 ```python
-filter = {
-    "typeUri": "https://bz.data.wegenenverkeer.be/ns/onderdeel#HeeftBeheeractie"
-}
+filter = {"typeUri": "https://bz.data.wegenenverkeer.be/ns/onderdeel#HeeftBeheeractie"}
 relaties = list(emson_client.get_assetrelaties_by_filter(filter, size=100))
 ```
 
@@ -416,11 +414,10 @@ def get_assets_by_type(emson_client, type_uri: str, page_size: int = 100, only_a
         filter["actief"] = "true"
     return list(emson_client.get_assets_by_filter(filter, size=page_size))
 
+
 # Usage
-boom_assets = get_assets_by_type(
-    emson_client,
-    "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Boom"
-)
+boom_assets = get_assets_by_type(emson_client, "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Boom")
+
 
 # Or with typeUuid (even faster if you know the UUID)
 def get_assets_by_type_uuid(emson_client, type_uuid: str, page_size: int = 100, only_active: bool = True):
@@ -451,7 +448,7 @@ filter = {
         {
             "uri": "https://loc.data.wegenenverkeer.be/ns/implementatieelement#Locatie.puntlocatie>adres>gemeente",
             "operator": "EQ",
-            "waarde": "Antwerpen"
+            "waarde": "Antwerpen",
         }
     ]
 }
@@ -460,12 +457,7 @@ assets = list(emson_client.get_assets_by_filter(filter, size=100))
 
 ### Search Assets with Betrokkene (Toezichter)
 ```python
-filter = {
-    "heeftBetrokkene": {
-        "rol": "toezichter",
-        "aimId": ["3e62e590-89aa-4377-9497-d1ed0d7d351d"]
-    }
-}
+filter = {"heeftBetrokkene": {"rol": "toezichter", "aimId": ["3e62e590-89aa-4377-9497-d1ed0d7d351d"]}}
 assets = list(emson_client.get_assets_by_filter(filter, size=100))
 ```
 
@@ -476,9 +468,7 @@ asset = emson_client.get_asset_by_uuid("00001d2a-550f-4194-b8c7-bd11ae3116b1-b25
 
 ### Get Assetrelaties by Type
 ```python
-filter = {
-    "typeUri": "https://bz.data.wegenenverkeer.be/ns/onderdeel#HeeftBeheeractie"
-}
+filter = {"typeUri": "https://bz.data.wegenenverkeer.be/ns/onderdeel#HeeftBeheeractie"}
 relaties = list(emson_client.get_assetrelaties_by_filter(filter, size=100))
 ```
 
@@ -490,7 +480,7 @@ for cursor, items in emson_client.get_resource_by_cursor(
     page_size=50,
     filters={"attributen": [{"uri": "AIMObject.typeURI", "operator": "EQ", "waarde": "..."}]},
     order_by_property="AIMNaamObject.naam",
-    order_by_direction="ASC"
+    order_by_direction="ASC",
 ):
     for item in items:
         process(item)

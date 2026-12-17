@@ -102,6 +102,7 @@ class SQLiteBackend(PersistenceBackend):
 
     def _row_to_entry(self, row: tuple[Any, ...]) -> AanleveringEntry:
         from API.clients.davie.enums import ExportType
+
         id_, created, updated, nummer, status, substatus, as_is_aanvraag = row
         return AanleveringEntry(
             id=id_,
@@ -116,7 +117,8 @@ class SQLiteBackend(PersistenceBackend):
     def save(self, entry: AanleveringEntry) -> None:
         conn = self._get_connection()
         now = datetime.now().isoformat()
-        conn.execute("""
+        conn.execute(
+            """
             INSERT INTO aanleveringen (id, created, updated, nummer, status, substatus, as_is_aanvraag)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
@@ -125,15 +127,17 @@ class SQLiteBackend(PersistenceBackend):
                 status=COALESCE(excluded.status, aanleveringen.status),
                 substatus=COALESCE(excluded.substatus, aanleveringen.substatus),
                 as_is_aanvraag=COALESCE(excluded.as_is_aanvraag, aanleveringen.as_is_aanvraag)
-        """, (
-            entry.id,
-            entry.created.isoformat() if entry.created else now,
-            now,
-            entry.nummer,
-            entry.status.value if entry.status else None,
-            entry.substatus.value if entry.substatus else None,
-            entry.as_is_aanvraag.value if entry.as_is_aanvraag else None,
-        ))
+        """,
+            (
+                entry.id,
+                entry.created.isoformat() if entry.created else now,
+                now,
+                entry.nummer,
+                entry.status.value if entry.status else None,
+                entry.substatus.value if entry.substatus else None,
+                entry.as_is_aanvraag.value if entry.as_is_aanvraag else None,
+            ),
+        )
         conn.commit()
 
     def get(self, aanlevering_id: str) -> Optional[AanleveringEntry]:
@@ -149,28 +153,42 @@ class SQLiteBackend(PersistenceBackend):
         conn = self._get_connection()
         placeholders = ",".join("?" for _ in resumable_statuses)
         status_values = [s.value for s in resumable_statuses]
-        cursor = conn.execute(f"""
+        cursor = conn.execute(
+            f"""
             SELECT id, created, updated, nummer, status, substatus, as_is_aanvraag
             FROM aanleveringen
             WHERE status IN ({placeholders})
             ORDER BY updated DESC
-        """, status_values)
+        """,
+            status_values,
+        )
         return [self._row_to_entry(row) for row in cursor.fetchall()]
 
     def prune(self, max_age_days: int = 7) -> int:
         conn = self._get_connection()
         cutoff = (datetime.now() - timedelta(days=max_age_days)).isoformat()
-        terminal_statuses = tuple(s.value for s in AanleveringStatus if s in {AanleveringStatus.GEANNULEERD, AanleveringStatus.VERVALLEN})
-        terminal_substatuses = tuple(s.value for s in AanleveringSubstatus if s in {
-            AanleveringSubstatus.AANGEBODEN, AanleveringSubstatus.GOEDGEKEURD,
-            AanleveringSubstatus.GEFAALD, AanleveringSubstatus.AFGEKEURD, AanleveringSubstatus.OPGESCHORT
-        })
-        cursor = conn.execute("""
+        terminal_statuses = tuple(
+            s.value for s in AanleveringStatus if s in {AanleveringStatus.GEANNULEERD, AanleveringStatus.VERVALLEN}
+        )
+        terminal_substatuses = tuple(
+            s.value
+            for s in AanleveringSubstatus
+            if s
+            in {
+                AanleveringSubstatus.AANGEBODEN,
+                AanleveringSubstatus.GOEDGEKEURD,
+                AanleveringSubstatus.GEFAALD,
+                AanleveringSubstatus.AFGEKEURD,
+                AanleveringSubstatus.OPGESCHORT,
+            }
+        )
+        cursor = conn.execute(
+            """
             DELETE FROM aanleveringen
             WHERE created < ?
             AND (status IN ({}) OR substatus IN ({}))
         """.format(",".join("?" for _ in terminal_statuses), ",".join("?" for _ in terminal_substatuses)),
-            (cutoff, *terminal_statuses, *terminal_substatuses)
+            (cutoff, *terminal_statuses, *terminal_substatuses),
         )
         conn.commit()
         return cursor.rowcount
@@ -198,10 +216,7 @@ class DictBackend(PersistenceBackend):
 
     def list_resumable(self, resumable_statuses: set[AanleveringStatus]) -> list[AanleveringEntry]:
         with self._lock:
-            result = [
-                entry for entry in self._data.values()
-                if entry.status in resumable_statuses
-            ]
+            result = [entry for entry in self._data.values() if entry.status in resumable_statuses]
             result.sort(key=lambda e: e.updated or e.created, reverse=True)
             return result
 
@@ -210,12 +225,17 @@ class DictBackend(PersistenceBackend):
             cutoff = datetime.now() - timedelta(days=max_age_days)
             terminal_statuses = {AanleveringStatus.GEANNULEERD, AanleveringStatus.VERVALLEN}
             terminal_substatuses = {
-                AanleveringSubstatus.AANGEBODEN, AanleveringSubstatus.GOEDGEKEURD,
-                AanleveringSubstatus.GEFAALD, AanleveringSubstatus.AFGEKEURD, AanleveringSubstatus.OPGESCHORT
+                AanleveringSubstatus.AANGEBODEN,
+                AanleveringSubstatus.GOEDGEKEURD,
+                AanleveringSubstatus.GEFAALD,
+                AanleveringSubstatus.AFGEKEURD,
+                AanleveringSubstatus.OPGESCHORT,
             }
             to_delete = [
-                id_ for id_, entry in self._data.items()
-                if entry.created and entry.created < cutoff
+                id_
+                for id_, entry in self._data.items()
+                if entry.created
+                and entry.created < cutoff
                 and (entry.status in terminal_statuses or entry.substatus in terminal_substatuses)
             ]
             for id_ in to_delete:
@@ -231,6 +251,7 @@ class ShelveBackend(PersistenceBackend):
 
     def __init__(self, db_path: Path, prune_after_days: int = 7):
         import shelve
+
         self.db_path = db_path
         self.prune_after_days = prune_after_days
         self._shelve = shelve.open(str(db_path), writeback=True)
@@ -273,15 +294,17 @@ class ShelveBackend(PersistenceBackend):
             for id_, data in self._shelve.items():
                 status = data.get("status")
                 if status in resumable_statuses:
-                    result.append(AanleveringEntry(
-                        id=id_,
-                        created=data.get("created"),
-                        updated=data.get("updated"),
-                        nummer=data.get("nummer"),
-                        status=status,
-                        substatus=data.get("substatus"),
-                        as_is_aanvraag=data.get("as_is_aanvraag"),
-                    ))
+                    result.append(
+                        AanleveringEntry(
+                            id=id_,
+                            created=data.get("created"),
+                            updated=data.get("updated"),
+                            nummer=data.get("nummer"),
+                            status=status,
+                            substatus=data.get("substatus"),
+                            as_is_aanvraag=data.get("as_is_aanvraag"),
+                        )
+                    )
             result.sort(key=lambda e: e.updated or e.created or datetime.min, reverse=True)
             return result
 
@@ -290,12 +313,17 @@ class ShelveBackend(PersistenceBackend):
             cutoff = datetime.now() - timedelta(days=max_age_days)
             terminal_statuses = {AanleveringStatus.GEANNULEERD, AanleveringStatus.VERVALLEN}
             terminal_substatuses = {
-                AanleveringSubstatus.AANGEBODEN, AanleveringSubstatus.GOEDGEKEURD,
-                AanleveringSubstatus.GEFAALD, AanleveringSubstatus.AFGEKEURD, AanleveringSubstatus.OPGESCHORT
+                AanleveringSubstatus.AANGEBODEN,
+                AanleveringSubstatus.GOEDGEKEURD,
+                AanleveringSubstatus.GEFAALD,
+                AanleveringSubstatus.AFGEKEURD,
+                AanleveringSubstatus.OPGESCHORT,
             }
             to_delete = [
-                id_ for id_, data in self._shelve.items()
-                if data.get("created") and data["created"] < cutoff
+                id_
+                for id_, data in self._shelve.items()
+                if data.get("created")
+                and data["created"] < cutoff
                 and (data.get("status") in terminal_statuses or data.get("substatus") in terminal_substatuses)
             ]
             for id_ in to_delete:

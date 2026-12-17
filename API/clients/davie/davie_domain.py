@@ -179,10 +179,12 @@ class Aanlevering(BaseDataclass):
     version: Optional[str] = None
 
     def __post_init__(self):
-        self._fix_enums({
-            ("status", AanleveringStatus),
-            ("substatus", AanleveringSubstatus),
-        })
+        self._fix_enums(
+            {
+                ("status", AanleveringStatus),
+                ("substatus", AanleveringSubstatus),
+            }
+        )
 
 
 @dataclass
@@ -295,10 +297,12 @@ class AsIsAanvraagCreatie(BaseDataclass):
     xlsxExportOptions: Optional[XlsxExportOptions] = None
 
     def __post_init__(self):
-        self._fix_enums({
-            ("exportType", ExportType),
-            ("levelOfGeometry", LevelOfGeometryEnum),
-        })
+        self._fix_enums(
+            {
+                ("exportType", ExportType),
+                ("levelOfGeometry", LevelOfGeometryEnum),
+            }
+        )
 
 
 @dataclass
@@ -407,10 +411,12 @@ class OpgelijsteAanlevering(BaseDataclass):
     type: Optional[str] = None
 
     def __post_init__(self):
-        self._fix_enums({
-            ("status", AanleveringStatus),
-            ("substatus", AanleveringSubstatus),
-        })
+        self._fix_enums(
+            {
+                ("status", AanleveringStatus),
+                ("substatus", AanleveringSubstatus),
+            }
+        )
 
 
 @dataclass

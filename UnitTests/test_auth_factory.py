@@ -49,7 +49,9 @@ def test_authenticator_methods_create_clients():
 
 
 def test_authenticator_init_stores_fields():
-    auth = AWVAppAuthenticator(env=Environment.TEI, auth_type=AuthType.COOKIE, cookie="c", settings_filename="s.json", foo=1)
+    auth = AWVAppAuthenticator(
+        env=Environment.TEI, auth_type=AuthType.COOKIE, cookie="c", settings_filename="s.json", foo=1
+    )
     assert auth.env == Environment.TEI
     assert auth.auth_type == AuthType.COOKIE
     assert auth.cookie == "c"

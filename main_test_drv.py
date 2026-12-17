@@ -1,23 +1,38 @@
 # ruff: noqa: T201
 from API.clients.eminfra.EMInfraClient import EMInfraClient
-from API.clients.eminfra.EMInfraDomain import  QueryDTO, PagingModeEnum, SelectionDTO, ExpressionDTO, TermDTO, OperatorEnum
+from API.clients.eminfra.EMInfraDomain import (
+    QueryDTO,
+    PagingModeEnum,
+    SelectionDTO,
+    ExpressionDTO,
+    TermDTO,
+    OperatorEnum,
+)
 from API.auth.enums import AuthType, Environment
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     from pathlib import Path
 
-    settings_path = Path('C:/resources/settings_SyncOTLDataToLegacy.json')
+    settings_path = Path("C:/resources/settings_SyncOTLDataToLegacy.json")
     eminfra_client = EMInfraClient(env=Environment.PRD, auth_type=AuthType.JWT, settings_path=settings_path)
 
     # asset_types = eminfra_client.get_all_legacy_assettypes()
     # print(list(asset_types))
 
-    query_dto = QueryDTO(size=5, from_=0, pagingMode=PagingModeEnum.OFFSET,
-                         selection=SelectionDTO(
-                             expressions=[ExpressionDTO(
-                                 terms=[TermDTO(property='type',
-                                                operator=OperatorEnum.EQ,
-                                                value='a7eadedf-b5cf-491b-8b89-ccced9a37004')])]))
+    query_dto = QueryDTO(
+        size=5,
+        from_=0,
+        pagingMode=PagingModeEnum.OFFSET,
+        selection=SelectionDTO(
+            expressions=[
+                ExpressionDTO(
+                    terms=[
+                        TermDTO(property="type", operator=OperatorEnum.EQ, value="a7eadedf-b5cf-491b-8b89-ccced9a37004")
+                    ]
+                )
+            ]
+        ),
+    )
     # asset = list(AssetService.search_assets_generator(query_dto, ))
     # print(asset)
 
