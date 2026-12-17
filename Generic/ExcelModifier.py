@@ -15,20 +15,24 @@ class ExcelModifier:
     def __init__(self, file_path: Path):
         self.file_path = file_path
         self.first_part_url_dict_eminfra = {
-            Environment.PRD: 'https://apps.mow.vlaanderen.be/eminfra/assets/',
-            Environment.TEI: 'https://apps-tei.mow.vlaanderen.be/eminfra/assets/',
-            Environment.DEV: 'https://apps-dev.mow.vlaanderen.be/eminfra/assets/',
-            Environment.AIM: 'https://apps-dev.mow.vlaanderen.be/eminfra/assets/'
+            Environment.PRD: "https://apps.mow.vlaanderen.be/eminfra/assets/",
+            Environment.TEI: "https://apps-tei.mow.vlaanderen.be/eminfra/assets/",
+            Environment.DEV: "https://apps-dev.mow.vlaanderen.be/eminfra/assets/",
+            Environment.AIM: "https://apps-dev.mow.vlaanderen.be/eminfra/assets/",
         }
         self.first_part_url_dict_elisainfra = {
-            Environment.PRD: 'https://services.apps.mow.vlaanderen.be/awvinfra/ui/?asset=',
-            Environment.TEI: 'https://services.apps-tei.mow.vlaanderen.be/awvinfra/ui/?asset=',
-            Environment.DEV: 'https://services.apps-dev.mow.vlaanderen.be/awvinfra/ui/?asset=',
-            Environment.AIM: 'https://services-aim.apps-dev.mow.vlaanderen.be/awvinfra/ui/?asset='
+            Environment.PRD: "https://services.apps.mow.vlaanderen.be/awvinfra/ui/?asset=",
+            Environment.TEI: "https://services.apps-tei.mow.vlaanderen.be/awvinfra/ui/?asset=",
+            Environment.DEV: "https://services.apps-dev.mow.vlaanderen.be/awvinfra/ui/?asset=",
+            Environment.AIM: "https://services-aim.apps-dev.mow.vlaanderen.be/awvinfra/ui/?asset=",
         }
 
-    def add_hyperlink(self, sheet: str | None = None, link_type: ApplicationEnum = ApplicationEnum.EM_INFRA,
-                                env: Environment = Environment.PRD) -> None:
+    def add_hyperlink(
+        self,
+        sheet: str | None = None,
+        link_type: ApplicationEnum = ApplicationEnum.EM_INFRA,
+        env: Environment = Environment.PRD,
+    ) -> None:
         """Adds a hyperlink to the Excel file
 
         Adds a hyperlink to the column named "uuid", linking to the applications eminfra or elisainfra.
@@ -65,7 +69,5 @@ class ExcelModifier:
             # install a link
             ws[f"{column_letter}{row}"] = f'=HYPERLINK("{url_prefix}{asset_uuid}","{asset_uuid}")'
             # apply formatting
-            ws[f"{column_letter}{row}"].font = Font(
-                underline='single',
-                color="0070C0")
+            ws[f"{column_letter}{row}"].font = Font(underline="single", color="0070C0")
         wb.save(self.file_path)
