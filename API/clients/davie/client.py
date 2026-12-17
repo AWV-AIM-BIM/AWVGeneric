@@ -256,7 +256,9 @@ class DavieClient:
         if as_is_aanvraag is not None:
             entry.as_is_aanvraag = as_is_aanvraag
         self.persistence.save(entry)
-        self.persistence.prune(self.persistence.prune_after_days if hasattr(self.persistence, "prune_after_days") else 7)
+        self.persistence.prune(
+            self.persistence.prune_after_days if hasattr(self.persistence, "prune_after_days") else 7
+        )
 
     def list_resumable_aanleveringen(self) -> list[dict[str, Any]]:
         """Return resumable entries from persistence, newest first.
@@ -273,16 +275,18 @@ class DavieClient:
             if not is_failed and self._is_terminal_entry(entry.status, entry.substatus):
                 continue
 
-            resumable.append({
-                "id": entry.id,
-                "created": entry.created,
-                "updated": entry.updated,
-                "nummer": entry.nummer,
-                "status": entry.status,
-                "substatus": entry.substatus,
-                "as_is_aanvraag": entry.as_is_aanvraag,
-                "restartable": is_failed,
-            })
+            resumable.append(
+                {
+                    "id": entry.id,
+                    "created": entry.created,
+                    "updated": entry.updated,
+                    "nummer": entry.nummer,
+                    "status": entry.status,
+                    "substatus": entry.substatus,
+                    "as_is_aanvraag": entry.as_is_aanvraag,
+                    "restartable": is_failed,
+                }
+            )
 
         return resumable
 
@@ -318,11 +322,13 @@ class DavieClient:
 
             return ResumableAanlevering(client=self, aanlevering=aanlevering)
 
-        available = ", ".join(
-            f"{item.get('nummer') or item['id']} ({item['id']})"
-            + (" [gefaald]" if item.get("restartable") else "")
-            for item in self.list_resumable_aanleveringen()
-        ) or "geen"
+        available = (
+            ", ".join(
+                f"{item.get('nummer') or item['id']} ({item['id']})" + (" [gefaald]" if item.get("restartable") else "")
+                for item in self.list_resumable_aanleveringen()
+            )
+            or "geen"
+        )
         raise NoResumableAanleveringError(identifier, available)
 
     def resume_latest_aanlevering(
@@ -520,7 +526,11 @@ class DavieClient:
             logger.info("Aanlevering %s is reeds aangeboden.", id)
             return True
 
-        if status not in {AanleveringStatus.DATA_AANGELEVERD, AanleveringStatus.IN_OPMAAK, AanleveringStatus.DATA_AANGEVRAAGD}:
+        if status not in {
+            AanleveringStatus.DATA_AANGELEVERD,
+            AanleveringStatus.IN_OPMAAK,
+            AanleveringStatus.DATA_AANGEVRAAGD,
+        }:
             status_str = status.value if status else "UNKNOWN"
             logger.error(
                 "Finaliseren niet mogelijk: aanlevering %s heeft status %s in plaats van "
@@ -531,10 +541,11 @@ class DavieClient:
             raise InvalidFinalizationStatusError(status_str)
 
         # Explicitly trigger (re)finalization for resumable jobs.
-        should_call_finalize = (
-            status in {AanleveringStatus.IN_OPMAAK, AanleveringStatus.DATA_AANGELEVERD, AanleveringStatus.DATA_AANGEVRAAGD}
-            and substatus in (_PENDING_SUBSTATUS | _FAILURE_SUBSTATUS | _RECOVERABLE_SUCCESS_SUBSTATUS)
-        )
+        should_call_finalize = status in {
+            AanleveringStatus.IN_OPMAAK,
+            AanleveringStatus.DATA_AANGELEVERD,
+            AanleveringStatus.DATA_AANGEVRAAGD,
+        } and substatus in (_PENDING_SUBSTATUS | _FAILURE_SUBSTATUS | _RECOVERABLE_SUCCESS_SUBSTATUS)
 
         if should_call_finalize:
             try:
@@ -609,7 +620,9 @@ class DavieClient:
         self.rest_client.download_as_is_errors(aanlevering_id=aanlevering_id, file_name=file_name, dir_path=dir_path)
 
     def download_doorstromingfouten(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
-        self.rest_client.download_doorstromingfouten(aanlevering_id=aanlevering_id, file_name=file_name, dir_path=dir_path)
+        self.rest_client.download_doorstromingfouten(
+            aanlevering_id=aanlevering_id, file_name=file_name, dir_path=dir_path
+        )
 
     def download_doorstroming_id_mapping(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
         self.rest_client.download_doorstroming_id_mapping(
@@ -632,12 +645,16 @@ class DavieClient:
         self.rest_client.download_validatiefouten(aanlevering_id=aanlevering_id, file_name=file_name, dir_path=dir_path)
 
     def download_verificatierapport(self, aanlevering_id: str, file_name: str, dir_path: Path) -> None:
-        self.rest_client.download_verificatierapport(aanlevering_id=aanlevering_id, file_name=file_name, dir_path=dir_path)
+        self.rest_client.download_verificatierapport(
+            aanlevering_id=aanlevering_id, file_name=file_name, dir_path=dir_path
+        )
 
     def get_losse_validatie(self, id: str) -> LosseValidatie:
         return self.rest_client.get_losse_validatie(id=id)
 
-    def list_losse_validatie_bestanden(self, id: str, from_: int = 0, size: int = 100) -> list[LosseValidatieBestandResultaat]:
+    def list_losse_validatie_bestanden(
+        self, id: str, from_: int = 0, size: int = 100
+    ) -> list[LosseValidatieBestandResultaat]:
         return self.rest_client.list_losse_validatie_bestanden(id=id, from_=from_, size=size)
 
     def close(self) -> None:

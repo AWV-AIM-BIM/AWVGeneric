@@ -152,7 +152,9 @@ class DavieRestClient:
             raise RuntimeError(response.content.decode("utf-8"))
         return LosseValidatieResultaat.from_dict(response.json()).losseValidatie
 
-    def list_losse_validatie_bestanden(self, id: str, from_: int = 0, size: int = 100) -> list[LosseValidatieBestandResultaat]:
+    def list_losse_validatie_bestanden(
+        self, id: str, from_: int = 0, size: int = 100
+    ) -> list[LosseValidatieBestandResultaat]:
         payload = self._perform_get_json(
             self.requester,
             url=f"lossevalidaties/{id}/bestanden",
