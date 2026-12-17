@@ -29,6 +29,11 @@ from pathlib import Path
 from API import AWVAppAuthenticator
 from API.auth.enums import AuthType, Environment
 from API.clients.davie import DavieClient
+from API.clients.davie.davie_domain import (
+    AanleveringCreatieMedewerker,
+    AanleveringCreatieOpdrachtnemer,
+    AsIsAanvraagCreatie,
+)
 from API.clients.davie.enums import (
     AanleveringStatus,
     AanleveringSubstatus,
@@ -81,12 +86,14 @@ def demo_create_and_finalize(davie: DavieClient):
 
     # 1. Create aanlevering (opdrachtnemer = contractor)
     aanlevering = davie.create_aanlevering(
-        ondernemingsnummer="0687738908",  # your company number
-        besteknummer="1M2D8F/19/42",  # contract number
-        dossiernummer="X21/0/480",  # dossier number
-        referentie="Mijn levering",  # your reference
-        dienstbevelnummer="DB-2024-001",  # optional
-        nota="Optionele nota",  # optional
+        AanleveringCreatieOpdrachtnemer(
+            ondernemingsnummer="0687738908",  # your company number
+            besteknummer="1M2D8F/19/42",  # contract number
+            dossiernummer="X21/0/480",  # dossier number
+            referentie="Mijn levering",  # your reference
+            dienstbevelnummer="DB-2024-001",  # optional
+            nota="Optionele nota",  # optional
+        )
     )
 
     logger.info("Aanlevering aangemaakt: %s (%s)", aanlevering.nummer, aanlevering.id)
@@ -127,12 +134,14 @@ def demo_employee_aanlevering(davie: DavieClient):
     logger.info("\n%s\nDEMO: Create Employee Aanlevering\n%s", "=" * 60, "=" * 60)
 
     aanlevering = davie.create_aanlevering_employee(
-        verificator_id="6c2b7c0a-11a9-443a-a96b-a1bec249c629",  # UUID of verificator
-        niveau="LOG-1",
-        referentie="Interne levering",
-        # besteknummer="1M2D8F/19/42",           # optional
-        # dossiernummer="X21/0/480",             # optional
-        # nota="Interne nota",                   # optional
+        AanleveringCreatieMedewerker(
+            verificatorId="6c2b7c0a-11a9-443a-a96b-a1bec249c629",  # UUID of verificator
+            niveau="LOG-1",
+            referentie="Interne levering",
+            # besteknummer="1M2D8F/19/42",           # optional
+            # dossiernummer="X21/0/480",             # optional
+            # nota="Interne nota",                   # optional
+        )
     )
 
     logger.info("Medewerker aanlevering: %s (%s)", aanlevering.nummer, aanlevering.id)
@@ -162,14 +171,16 @@ def demo_as_is_export(davie: DavieClient, aanlevering_id: str):
     # Request as-is export
     as_is_aanvraag = davie.create_aanvraag_as_is(
         aanlevering_id=aanlevering_id,
-        asset_types=[
-            "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#WVLichtmast",
-            "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Laagspanningsbord",
-        ],
-        export_type=ExportType.JSON,  # or CSV, XLSX, SDF, GEOJSON
-        l_o_g=LevelOfGeometry.ALLES,
-        geometrie="POLYGON((110000 185000, 111000 185000, 111000 190000, 110000 190000, 110000 185000))",
-        email="mijn@email.be",  # optional notification
+        creatie=AsIsAanvraagCreatie(
+            assetTypes=[
+                "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#WVLichtmast",
+                "https://wegenenverkeer.data.vlaanderen.be/ns/onderdeel#Laagspanningsbord",
+            ],
+            exportType=ExportType.JSON,  # or CSV, XLSX, SDF, GEOJSON
+            levelOfGeometry=LevelOfGeometry.ALLES,
+            geometrie="POLYGON((110000 185000, 111000 185000, 111000 190000, 110000 190000, 110000 185000))",
+            emailAdres="mijn@email.be",  # optional notification
+        ),
     )
 
     logger.info("As-is aanvraag aangemaakt: %s", as_is_aanvraag.id)

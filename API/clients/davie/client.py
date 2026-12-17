@@ -7,7 +7,6 @@ from typing import Any, Optional
 from collections.abc import Callable
 
 from API.auth.authenticator import AWVAppAuthenticator
-from API.auth.enums import AuthType, Environment
 from API.clients.davie.davie_domain import (
     Aanlevering,
     AanleveringCreatie,
@@ -23,7 +22,6 @@ from API.clients.davie.enums import (
     AanleveringStatus,
     AanleveringSubstatus,
     ExportType,
-    LevelOfGeometry,
 )
 from API.clients.davie.exceptions import (
     InvalidFinalizationStatusError,
@@ -121,34 +119,6 @@ class ResumableAanlevering:
         )
 
 
-class _DavieClientConfig:
-    """Configuration holder for DavieClient to reduce __init__ arguments."""
-
-    def __init__(
-        self,
-        authenticator: Optional[AWVAppAuthenticator] = None,
-        auth_type: Optional[AuthType] = None,
-        env: Optional[Environment] = None,
-        settings_filename: Optional[str] = None,
-        cookie: Optional[str] = None,
-        persistence_backend: Optional[PersistenceBackend] = None,
-        persistence_type: str = "sqlite",
-        persistence_path: Optional[Path] = None,
-        prune_after_days: int = 7,
-        api_prefix: str = "",
-    ):
-        self.authenticator = authenticator
-        self.auth_type = auth_type
-        self.env = env
-        self.settings_filename = settings_filename
-        self.cookie = cookie
-        self.persistence_backend = persistence_backend
-        self.persistence_type = persistence_type
-        self.persistence_path = persistence_path
-        self.prune_after_days = prune_after_days
-        self.api_prefix = api_prefix
-
-
 class DavieClient:
     """Main client for DAVIE (Data Aanlevering Vlaamse Infrastructuur Elementen) API.
 
@@ -163,71 +133,44 @@ class DavieClient:
     def __init__(
         self,
         authenticator: Optional[AWVAppAuthenticator] = None,
-        auth_type: Optional[AuthType] = None,
-        env: Optional[Environment] = None,
-        settings_filename: Optional[str] = None,
-        cookie: Optional[str] = None,
         persistence_backend: Optional[PersistenceBackend] = None,
         persistence_type: str = "sqlite",
         persistence_path: Optional[Path] = None,
         prune_after_days: int = 7,
-        api_prefix: str = "",
-        **kwargs,
+        **kwargs: Any,
     ):
         """
         Initialize DavieClient.
 
         Args:
-            authenticator: AWVAppAuthenticator instance (preferred)
-            auth_type: AuthType (JWT, CERT, COOKIE) - used if no authenticator
-            env: Environment (PRD, DEV, TEI, AIM) - used if no authenticator
-            settings_filename: Settings file name (default: settings_AWV_applications.json)
-            cookie: Cookie value for COOKIE auth
-            persistence_backend: Pre-configured PersistenceBackend instance
-            persistence_type: Type of persistence backend ("sqlite", "dict", "shelve")
-            persistence_path: Path for persistence database
-            prune_after_days: Days after which to prune terminal entries
-            api_prefix: Optional API prefix (e.g., "davie-aanlevering/api/")
+            authenticator: AWVAppAuthenticator instance (preferred). Carries env,
+                auth_type, cookie and settings_filename, so those need not be
+                passed here.
+            persistence_backend: Pre-configured PersistenceBackend instance.
+            persistence_type: Type of persistence backend ("sqlite", "dict", "shelve").
+            persistence_path: Path for persistence database.
+            prune_after_days: Days after which to prune terminal entries.
+            **kwargs: Forwarded to ``RequesterFactory`` when no authenticator is given.
         """
-        config = _DavieClientConfig(
-            authenticator=authenticator,
-            auth_type=auth_type,
-            env=env,
-            settings_filename=settings_filename,
-            cookie=cookie,
-            persistence_backend=persistence_backend,
-            persistence_type=persistence_type,
-            persistence_path=persistence_path,
-            prune_after_days=prune_after_days,
-            api_prefix=api_prefix,
-        )
-        self._init_from_config(config, **kwargs)
-
-    def _init_from_config(self, config: _DavieClientConfig, **kwargs):
         # Create requester
-        if config.authenticator is not None:
-            requester = config.authenticator.create_requester()
+        if authenticator is not None:
+            requester = authenticator.create_requester()
         else:
             from API.auth.factory import RequesterFactory
-            requester = RequesterFactory.create_requester(
-                auth_type=config.auth_type,
-                env=config.env,
-                settings_filename=config.settings_filename,
-                cookie=config.cookie,
-                **kwargs,
-            )
+
+            requester = RequesterFactory.create_requester(**kwargs)
 
         # Initialize REST client
-        self.rest_client = DavieRestClient(requester=requester, api_prefix=config.api_prefix)
+        self.rest_client = DavieRestClient(requester=requester)
 
         # Initialize persistence
-        if config.persistence_backend is not None:
-            self.persistence = config.persistence_backend
+        if persistence_backend is not None:
+            self.persistence = persistence_backend
         else:
             self.persistence = create_persistence_backend(
-                backend_type=config.persistence_type,
-                db_path=config.persistence_path,
-                prune_after_days=config.prune_after_days,
+                backend_type=persistence_type,
+                db_path=persistence_path,
+                prune_after_days=prune_after_days,
             )
 
     def _is_terminal_entry(
@@ -243,28 +186,9 @@ class DavieClient:
 
     def create_aanlevering_employee(
         self,
-        verificator_id: str,
-        niveau: str,
-        referentie: str,
-        besteknummer: Optional[str] = None,
-        bestekomschrijving: Optional[str] = None,
-        dienstbevelnummer: Optional[str] = None,
-        dienstbevelomschrijving: Optional[str] = None,
-        dossiernummer: Optional[str] = None,
-        nota: Optional[str] = None,
+        creatie: AanleveringCreatieMedewerker,
     ) -> Aanlevering:
-        nieuwe_aanlevering = AanleveringCreatieMedewerker(
-            verificatorId=verificator_id,
-            niveau=niveau,
-            referentie=referentie,
-            besteknummer=besteknummer,
-            bestekomschrijving=bestekomschrijving,
-            dienstbevelnummer=dienstbevelnummer,
-            dienstbevelomschrijving=dienstbevelomschrijving,
-            dossiernummer=dossiernummer,
-            nota=nota,
-        )
-        return self._create_aanlevering(nieuwe_aanlevering)
+        return self._create_aanlevering(creatie)
 
     def create_aanlevering_controlefiche(
         self,
@@ -285,22 +209,9 @@ class DavieClient:
 
     def create_aanlevering(
         self,
-        ondernemingsnummer: str,
-        besteknummer: str,
-        dossiernummer: str,
-        referentie: str,
-        dienstbevelnummer: Optional[str] = None,
-        nota: Optional[str] = None,
+        creatie: AanleveringCreatieOpdrachtnemer,
     ) -> Aanlevering:
-        nieuwe_aanlevering = AanleveringCreatieOpdrachtnemer(
-            ondernemingsnummer=ondernemingsnummer,
-            besteknummer=besteknummer,
-            dossiernummer=dossiernummer,
-            referentie=referentie,
-            dienstbevelnummer=dienstbevelnummer,
-            nota=nota,
-        )
-        return self._create_aanlevering(nieuwe_aanlevering)
+        return self._create_aanlevering(creatie)
 
     def _create_aanlevering(self, nieuwe_aanlevering: AanleveringCreatie) -> Aanlevering:
         aanlevering = self.rest_client.create_aanlevering(nieuwe_aanlevering)
@@ -310,21 +221,10 @@ class DavieClient:
     def create_aanvraag_as_is(
         self,
         aanlevering_id: str,
-        asset_types: list[str],
-        l_o_g: LevelOfGeometry = LevelOfGeometry.ALLES,
-        email: Optional[str] = None,
-        geometrie: Optional[str] = None,
-        export_type: ExportType = ExportType.JSON,
+        creatie: AsIsAanvraagCreatie,
     ) -> AsIsAanvraag:
-        as_is_aanvraag_create = AsIsAanvraagCreatie(
-            assetTypes=asset_types,
-            levelOfGeometry=l_o_g,
-            emailAdres=email,
-            geometrie=geometrie,
-            exportType=export_type,
-        )
-        as_is_aanvraag = self.rest_client.create_aanvraag_as_is(aanlevering_id, as_is_aanvraag_create)
-        self._track_as_is_aanvraag(aanlevering_id, export_type)
+        as_is_aanvraag = self.rest_client.create_aanvraag_as_is(aanlevering_id, creatie)
+        self._track_as_is_aanvraag(aanlevering_id, creatie.exportType)
         return as_is_aanvraag
 
     def track_aanlevering_by_id(self, id: str):
