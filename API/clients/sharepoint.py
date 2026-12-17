@@ -28,6 +28,7 @@ from API.constants.http import (
     HTTP_OK,
     HTTP_CREATED,
     HTTP_NO_CONTENT,
+    HTTP_NOT_FOUND,
     HTTP_REQUEST_TIMEOUT,
     HTTP_TOO_MANY_REQUESTS,
     HTTP_SERVER_ERROR_MIN,
@@ -41,6 +42,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 
 MAX_SIMPLE_UPLOAD_SIZE = 250 * 1024 * 1024
 UPLOAD_SESSION_CHUNK_SIZE = 10 * 1024 * 1024
+MAX_DELETE_RETRIES = 3
 
 
 MSG_CLIENT_SECRET_REQUIRED = "client_secret is required for client credentials flow"
@@ -802,7 +804,7 @@ class SharepointClient:
         def _do_delete():
             # First get the item to check if it's a folder
             resp = self._session.get(url, headers=headers)
-            if resp.status_code == 404:
+            if resp.status_code == HTTP_NOT_FOUND:
                 # Item already deleted - treat as success
                 log_name = item_name or item_id
                 logger.info("Item already deleted (404): %s", log_name)
@@ -1120,7 +1122,7 @@ class SharepointClient:
                     msg = str(exc)
                     if "423" in msg or "locked" in msg.lower() or "resourceLocked" in msg:
                         attempts += 1
-                        if attempts <= 3:
+                        if attempts <= MAX_DELETE_RETRIES:
                             logger.warning("Remote item %s locked (423); retrying in 5s (attempt %s/3)...", name, attempts)
                             time.sleep(5)
                             continue
