@@ -3,7 +3,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, TypedDict
 from collections.abc import Callable
 
 from API.auth.authenticator import AWVAppAuthenticator
@@ -117,6 +117,17 @@ class ResumableAanlevering:
             dir_path=dir_path,
             on_progress=on_progress,
         )
+
+
+class ResumableEntry(TypedDict):
+    id: str
+    created: datetime
+    updated: datetime
+    nummer: Optional[str]
+    status: Optional[AanleveringStatus]
+    substatus: Optional[AanleveringSubstatus]
+    as_is_aanvraag: Optional[ExportType]
+    restartable: bool
 
 
 class DavieClient:
@@ -256,11 +267,9 @@ class DavieClient:
         if as_is_aanvraag is not None:
             entry.as_is_aanvraag = as_is_aanvraag
         self.persistence.save(entry)
-        self.persistence.prune(
-            self.persistence.prune_after_days if hasattr(self.persistence, "prune_after_days") else 7
-        )
+        self.persistence.prune(self.persistence.prune_after_days)
 
-    def list_resumable_aanleveringen(self) -> list[dict[str, Any]]:
+    def list_resumable_aanleveringen(self) -> list[ResumableEntry]:
         """Return resumable entries from persistence, newest first.
 
         An entry is resumable when it is in an active DAVIE status and has no terminal substatus yet.
@@ -268,7 +277,7 @@ class DavieClient:
         'restartable': the user can delete the faulty file(s) and re-upload.
         """
         entries = self.persistence.list_resumable(_RESUMABLE_STATUS)
-        resumable: list[dict[str, Any]] = []
+        resumable: list[ResumableEntry] = []
 
         for entry in entries:
             is_failed = entry.substatus in _FAILURE_SUBSTATUS
@@ -352,17 +361,18 @@ class DavieClient:
         self.track_aanlevering_by_id(id=aanlevering_id)
         refreshed_entry = self.persistence.get(aanlevering_id)
         if refreshed_entry:
-            entry = {
-                "id": refreshed_entry.id,
-                "created": refreshed_entry.created,
-                "updated": refreshed_entry.updated,
-                "nummer": refreshed_entry.nummer,
-                "status": refreshed_entry.status,
-                "substatus": refreshed_entry.substatus,
-                "as_is_aanvraag": refreshed_entry.as_is_aanvraag,
-            }
-        status = entry.get("status")
-        substatus = entry.get("substatus")
+            entry = ResumableEntry(
+                id=refreshed_entry.id,
+                created=refreshed_entry.created,
+                updated=refreshed_entry.updated,
+                nummer=refreshed_entry.nummer,
+                status=refreshed_entry.status,
+                substatus=refreshed_entry.substatus,
+                as_is_aanvraag=refreshed_entry.as_is_aanvraag,
+                restartable=False,
+            )
+        status = entry["status"]
+        substatus = entry["substatus"]
 
         if self._is_terminal_entry(status=status, substatus=substatus):
             raise TerminalAanleveringError(aanlevering_id, status, substatus, successful=False)

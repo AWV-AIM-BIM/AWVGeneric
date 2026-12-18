@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional, Any
 
-from API.clients.davie.enums import AanleveringStatus, AanleveringSubstatus
+from API.clients.davie.enums import AanleveringStatus, AanleveringSubstatus, ExportType
 from API.clients.davie.exceptions import UnknownPersistenceBackendError
 
 
@@ -22,11 +22,13 @@ class AanleveringEntry:
     nummer: Optional[str] = None
     status: Optional[AanleveringStatus] = None
     substatus: Optional[AanleveringSubstatus] = None
-    as_is_aanvraag: Optional = None
+    as_is_aanvraag: Optional[ExportType] = None
 
 
 class PersistenceBackend(ABC):
     """Abstract base class for persistence backends."""
+
+    prune_after_days: int = 7
 
     @abstractmethod
     def save(self, entry: AanleveringEntry) -> None:
@@ -101,8 +103,6 @@ class SQLiteBackend(PersistenceBackend):
         conn.commit()
 
     def _row_to_entry(self, row: tuple[Any, ...]) -> AanleveringEntry:
-        from API.clients.davie.enums import ExportType
-
         id_, created, updated, nummer, status, substatus, as_is_aanvraag = row
         return AanleveringEntry(
             id=id_,
