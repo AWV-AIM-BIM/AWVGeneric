@@ -38,6 +38,30 @@ from API.constants.ascii import ASCII_CONTROL_MAX, ASCII_DEL
 
 logger = logging.getLogger(__name__)
 
+
+def _all_credentials_provided(
+    client_id: str | None,
+    tenant_id: str | None,
+    site_url: str | None,
+    client_secret: str | None,
+) -> bool:
+    return all(v is not None for v in (client_id, tenant_id, site_url)) and client_secret is not None
+
+
+def _load_settings_from_file(
+    client_id: str | None,
+    tenant_id: str | None,
+    site_url: str | None,
+    client_secret: str | None,
+) -> tuple[str | None, str | None, str | None, str | None]:
+    settings = load_settings("settings_sharepoint.json")
+    client_id = client_id or settings.get("client_id")
+    tenant_id = tenant_id or settings.get("tenant_id")
+    site_url = site_url or settings.get("site_url")
+    client_secret = client_secret or settings.get("secret") or settings.get("client_secret")
+    return client_id, tenant_id, site_url, client_secret
+
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 
 MAX_SIMPLE_UPLOAD_SIZE = 250 * 1024 * 1024
@@ -121,17 +145,10 @@ class SharepointClient:
         site_url: str | None,
         client_secret: str | None,
     ) -> tuple[str | None, str | None, str | None, str | None]:
-        # If all required values provided, no need for settings file
-        if all(v is not None for v in (client_id, tenant_id, site_url)) and client_secret is not None:
+        if _all_credentials_provided(client_id, tenant_id, site_url, client_secret):
             return client_id, tenant_id, site_url, client_secret
 
-        settings = load_settings("settings_sharepoint.json")
-        client_id = client_id or settings.get("client_id")
-        tenant_id = tenant_id or settings.get("tenant_id")
-        site_url = site_url or settings.get("site_url")
-        client_secret = client_secret or settings.get("secret") or settings.get("client_secret")
-
-        return client_id, tenant_id, site_url, client_secret
+        return _load_settings_from_file(client_id, tenant_id, site_url, client_secret)
 
     def _init_msal_app(self, client_id: str, authority: str, client_secret: str | None, use_client_credentials: bool):
         if use_client_credentials:
@@ -666,21 +683,13 @@ class SharepointClient:
         self._retry_on_library_error(_do_download)
 
     def _should_skip_remote_item(self, name: str, is_root: bool, apply_root_filter: bool) -> bool:
-        if not name:
-            return True
-        if self._is_temporary_workbook(name):
-            logger.debug("Skipping temporary workbook: %s", name)
-            return True
-        if not self._is_safe_name(name):
-            logger.debug("Skipping unsafe name: %s", name)
-            return True
-        if is_root and apply_root_filter and not self._is_expected_root_folder_name(name):
-            logger.debug("Skipping unexpected root folder: %s", name)
-            return True
-        if self._should_skip(name):
-            logger.debug("Skipping control folder: %s", name)
-            return True
-        return False
+        return (
+            not name
+            or self._is_temporary_workbook(name)
+            or not self._is_safe_name(name)
+            or (is_root and apply_root_filter and not self._is_expected_root_folder_name(name))
+            or self._should_skip(name)
+        )
 
     def _download_tree(
         self,
