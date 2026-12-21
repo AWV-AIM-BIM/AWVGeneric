@@ -4,43 +4,43 @@ from enum import Enum
 from API.clients.eminfra.EMInfraDomain import BaseDataclass
 
 
-class TestEnum(Enum):
+class SampleEnum(Enum):
     VALUE1 = "value1"
     VALUE2 = "value2"
 
 
 @dataclass
-class TestClass(BaseDataclass):
+class SampleClass(BaseDataclass):
     prop_str: str | None = None
     prop_list_str: list[str] | None = None
     prop_int: int | None = None
     prop_bool: bool | None = None
     prop_object: object | None = None
-    test_enum: TestEnum | None = None
+    test_enum: SampleEnum | None = None
     from_: str | None = None
 
     def __post_init__(self):
-        self._fix_enums({("test_enum", TestEnum)})
+        self._fix_enums({("test_enum", SampleEnum)})
 
 
 @dataclass
-class NestingTestClass(BaseDataclass):
-    nested: TestClass | None = None
-    nested_list: list[TestClass] | None = None
+class NestingSampleClass(BaseDataclass):
+    nested: SampleClass | None = None
+    nested_list: list[SampleClass] | None = None
 
     def __post_init__(self):
-        self._fix_nested_classes({("nested", TestClass)})
-        self._fix_nested_list_classes({("nested_list", TestClass)})
+        self._fix_nested_classes({("nested", SampleClass)})
+        self._fix_nested_list_classes({("nested_list", SampleClass)})
 
 
 def test_non_nested_class():
-    t = TestClass(
+    t = SampleClass(
         prop_str="test",
         prop_list_str=["test1", "test2"],
         prop_int=1,
         prop_bool=True,
         prop_object=1.0,
-        test_enum=TestEnum.VALUE1,
+        test_enum=SampleEnum.VALUE1,
     )
     d = t.asdict()
     assert d == {
@@ -57,12 +57,12 @@ def test_non_nested_class():
         '"prop_object": 1.0, "test_enum": "value1", "from": null}'
     )
 
-    t_created = TestClass.from_dict(d)
+    t_created = SampleClass.from_dict(d)
     assert t_created == t
 
 
 def test_reserved_prop():
-    t = TestClass(from_="test")
+    t = SampleClass(from_="test")
     d = t.asdict()
     assert d == {
         "from": "test",
@@ -76,7 +76,7 @@ def test_reserved_prop():
 
 
 def test_nested_class():
-    n = NestingTestClass(nested=TestClass(prop_str="test", prop_list_str=["test1", "test2"], prop_bool=True))
+    n = NestingSampleClass(nested=SampleClass(prop_str="test", prop_list_str=["test1", "test2"], prop_bool=True))
     d = n.asdict()
     assert d == {
         "nested": {
@@ -95,14 +95,14 @@ def test_nested_class():
         '"prop_bool": true, "prop_object": null, "test_enum": null, "from": null}, "nested_list": null}'
     )
 
-    n_created = NestingTestClass.from_dict(d)
+    n_created = NestingSampleClass.from_dict(d)
     assert n_created == n
 
 
 def test_nested_class_list():
-    t1 = TestClass(prop_str="test1")
-    t2 = TestClass(prop_str="test2")
-    n = NestingTestClass(nested_list=[t1, t2])
+    t1 = SampleClass(prop_str="test1")
+    t2 = SampleClass(prop_str="test2")
+    n = NestingSampleClass(nested_list=[t1, t2])
     d = n.asdict()
     assert d == {
         "nested": None,
@@ -134,5 +134,5 @@ def test_nested_class_list():
         '"prop_object": null, "test_enum": null, "from": null}]}'
     )
 
-    n_created = NestingTestClass.from_dict(d)
+    n_created = NestingSampleClass.from_dict(d)
     assert n_created == n
