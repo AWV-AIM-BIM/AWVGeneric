@@ -35,7 +35,7 @@ def sanitize_value(value: Any, mapping: dict[str, str], path: str = "") -> Any:
     if "@" in value and "." in value:
         h = hashlib.sha256(value.encode()).hexdigest()
         result = f"user{h[:8]}@example.com"
-    elif any(k in path.lower() for k in ["naam", "name", "commentaar", "omschrijving"]):
+    elif any(k in path.lower() for k in ("naam", "name", "commentaar", "omschrijving")):
         if len(value) > 3 and not value.startswith("http"):
             h = hashlib.sha256(value.encode()).hexdigest()
             result = f"Sanitized_{h[:12]}"
