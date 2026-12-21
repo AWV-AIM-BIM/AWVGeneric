@@ -24,6 +24,22 @@ def _custom_dict_factory(items: list[tuple[str, Any]]) -> dict[str, Any]:
     return temp_dict
 
 
+def _apply_aanleveringnummer_alias(dict_: dict[str, Any]) -> None:
+    """Handle the alias aanleveringnummer -> nummer by mutating the input dict."""
+    if "aanleveringnummer" in dict_ and "nummer" not in dict_:
+        dict_["nummer"] = dict_.pop("aanleveringnummer")
+
+
+def _apply_reserved_word_aliases(dict_: dict[str, Any]) -> None:
+    """Rename reserved-word keys back to their underscored form."""
+    for k in list(dict_.keys()):
+        for reserved in RESERVED_WORD_LIST:
+            if k == reserved[:-1]:
+                dict_[reserved] = dict_[k]
+                del dict_[k]
+                break
+
+
 def asdict(obj: Any, *, dict_factory: Callable[[list[tuple[str, Any]]], dict[str, Any]] = dict) -> dict[str, Any]:
     """Wrapper around dataclasses.asdict that supports __dict_factory_override__."""
     if hasattr(obj, "__dict_factory_override__") and callable(obj.__dict_factory_override__):
@@ -49,16 +65,22 @@ class BaseDataclass:
         """Recursively convert to dict, handling enums, reserved words, and nested dataclasses."""
         result: dict[str, Any] = {}
         for k, v in self.__dict_factory_override__().items():
-            if dataclasses.is_dataclass(v) and not isinstance(v, type):
-                result[k] = v._asdict_recursive()
-            elif isinstance(v, list):
-                result[k] = [
-                    item._asdict_recursive() if dataclasses.is_dataclass(item) and not isinstance(item, type) else item  # type: ignore[attr-defined]
-                    for item in v
-                ]
-            else:
-                result[k] = v
+            result[k] = self._convert_value(v)
         return result
+
+    def _convert_value(self, v: Any) -> Any:
+        """Convert a single value to its serializable form."""
+        if dataclasses.is_dataclass(v) and not isinstance(v, type):
+            return v._asdict_recursive()
+        if isinstance(v, list):
+            return [self._convert_list_item(item) for item in v]
+        return v
+
+    def _convert_list_item(self, item: Any) -> Any:
+        """Convert a single list item to its serializable form."""
+        if dataclasses.is_dataclass(item) and not isinstance(item, type):
+            return item._asdict_recursive()
+        return item
 
     def json(self):
         d = self.asdict()
@@ -66,15 +88,8 @@ class BaseDataclass:
 
     @classmethod
     def from_dict(cls: type[T], dict_: dict[str, Any]) -> T:
-        # Handle alias: aanleveringnummer -> nummer
-        if "aanleveringnummer" in dict_ and "nummer" not in dict_:
-            dict_["nummer"] = dict_.pop("aanleveringnummer")
-        for k in list(dict_.keys()):
-            for reserved in RESERVED_WORD_LIST:
-                if k == reserved[:-1]:
-                    dict_[reserved] = dict_[k]
-                    del dict_[k]
-                    break
+        _apply_aanleveringnummer_alias(dict_)
+        _apply_reserved_word_aliases(dict_)
         return cls(**dict_)
 
     def _fix_enums(self, list_of_fields: set[tuple[str, type]]):
@@ -92,8 +107,11 @@ class BaseDataclass:
     def _fix_nested_list_classes(self, list_of_fields: set[tuple[str, type[T]]]):
         for field_tuple in list_of_fields:
             attr = getattr(self, field_tuple[0])
-            if attr is not None and isinstance(attr, list) and len(attr) > 0 and isinstance(attr[0], dict):
+            if self._is_nonempty_list_of_dicts(attr):
                 setattr(self, field_tuple[0], [field_tuple[1].from_dict(a) for a in attr])
+
+    def _is_nonempty_list_of_dicts(self, attr: Any) -> bool:
+        return attr is not None and isinstance(attr, list) and len(attr) > 0 and isinstance(attr[0], dict)
 
     def __str__(self):
         return json.dumps(self.asdict(), indent=4, sort_keys=True)
