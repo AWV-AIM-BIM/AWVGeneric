@@ -461,6 +461,7 @@ class GeometryLog(BaseDataclass):
     nauwkeurigheid: GeometryNauwkeurigheid | None = None
     overervingen: list[dict] | None = None
     gaVersie: str | None = None
+    afmeting: dict | None = None
 
     def __post_init__(self):
         self._fix_nested_list_classes({("links", Link)})
