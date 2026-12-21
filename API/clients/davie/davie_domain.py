@@ -271,6 +271,9 @@ class AanleveringBestand(BaseDataclass):
 @dataclass
 class AanleveringBestandHateoasLinks(BaseDataclass):
     self: Optional[HateoasLink] = None
+    downloaden: Optional[HateoasLink] = None
+    verwijderen: Optional[HateoasLink] = None
+    wijzigen: Optional[HateoasLink] = None
 
 
 @dataclass

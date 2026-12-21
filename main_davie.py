@@ -203,6 +203,24 @@ def demo_as_is_export(davie: DavieClient, aanlevering_id: str):
     else:
         logger.error("✗ Export download mislukt")
 
+    return file_path
+
+
+def demo_upload_downloaded_file(davie: DavieClient, aanlevering_id: str, file_path: Path | None):
+    """Demo: Upload the previously downloaded file back to the same aanlevering.
+
+    Uploading the same file should result in 0 changes (idempotent).
+    """
+    logger.info("\n%s\nDEMO: Upload Downloaded File (should be idempotent)\n%s", "=" * 60, "=" * 60)
+
+    if not file_path or not file_path.exists():
+        logger.warning("⚠ No file to upload (as-is export failed or skipped)")
+        return
+
+    logger.info("Uploading %s back to aanlevering %s...", file_path.name, aanlevering_id)
+    davie.upload_file(aanlevering_id, file_path)
+    logger.info("✓ Bestand opnieuw geüpload: %s", file_path.name)
+
 
 def demo_resume(davie: DavieClient):
     """Demo: Resume interrupted run."""
@@ -370,12 +388,11 @@ def main():
         demo_list_resumable(davie)
 
         if aanlevering:
-            demo_as_is_export(davie, aanlevering.id)
+            downloaded_file = demo_as_is_export(davie, aanlevering.id)
+            demo_upload_downloaded_file(davie, aanlevering.id, downloaded_file)
             # demo_download_errors(davie, aanlevering.id)
             # demo_file_operations(davie, aanlevering.id)
-            pass
 
-        if aanlevering:
             demo_get_resumable_aanlevering(davie, aanlevering.id)
             demo_get_resumable_aanlevering(davie, aanlevering.nummer or aanlevering.id)
 
