@@ -56,3 +56,43 @@ def test_ensure_headers_case_sensitive():
     assert "headers" in res
     assert res["headers"] == {}
     assert "HEADERS" in res
+
+
+def test_apply_bearer_headers_empty_headers():
+    r = object.__new__(JWTRequester)
+    headers = r._apply_bearer_headers({}, "tok-123")
+    assert headers["accept"] == "application/json"
+    assert headers["authorization"] == "Bearer tok-123"
+    assert headers["Content-Type"] == "application/vnd.awv.eminfra.v1+json"
+
+
+def test_apply_bearer_headers_accept_appended_when_non_empty():
+    r = object.__new__(JWTRequester)
+    headers = r._apply_bearer_headers({"accept": "text/csv"}, "tok-123")
+    assert headers["accept"] == "text/csv, application/json"
+    assert headers["authorization"] == "Bearer tok-123"
+
+
+def test_apply_bearer_headers_accept_empty_string_replaced():
+    r = object.__new__(JWTRequester)
+    headers = r._apply_bearer_headers({"accept": ""}, "tok-123")
+    assert headers["accept"] == "application/json"
+
+
+def test_apply_bearer_headers_accept_none_left_untouched():
+    r = object.__new__(JWTRequester)
+    headers = r._apply_bearer_headers({"accept": None}, "tok-123")
+    assert headers["accept"] is None
+    assert headers["authorization"] == "Bearer tok-123"
+
+
+def test_apply_bearer_headers_existing_content_type_preserved():
+    r = object.__new__(JWTRequester)
+    headers = r._apply_bearer_headers({"Content-Type": "custom/type"}, "tok-123")
+    assert headers["Content-Type"] == "custom/type"
+
+
+def test_apply_bearer_headers_content_type_none_replaced():
+    r = object.__new__(JWTRequester)
+    headers = r._apply_bearer_headers({"Content-Type": None}, "tok-123")
+    assert headers["Content-Type"] == "application/vnd.awv.eminfra.v1+json"
