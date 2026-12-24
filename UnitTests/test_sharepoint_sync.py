@@ -411,3 +411,129 @@ def test_delete_remote_only_items_runtime_error_counts():
     remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
     errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
     assert errors == 1
+
+
+# ---------- upload_folder_to_library ----------
+
+
+def _make_upload_client():
+    client = _make_client()
+    client._is_temporary_workbook = MagicMock(return_value=False)
+    client._upload_or_update_file = MagicMock()
+    return client
+
+
+def test_upload_folder_not_found_returns_false(tmp_path):
+    client = _make_upload_client()
+    missing = tmp_path / "does-not-exist"
+    assert client.upload_folder_to_library(missing) is False
+
+
+def test_upload_folder_uses_default_document_library_id(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    (folder / "a.xlsx").write_bytes(b"x")
+    client.upload_folder_to_library(folder)
+    client._get_default_document_library_id.assert_called_once()
+
+
+def test_upload_folder_explicit_document_library_id(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    (folder / "a.xlsx").write_bytes(b"x")
+    client.upload_folder_to_library(folder, document_library_id="explicit-lib")
+    client._get_default_document_library_id.assert_not_called()
+
+
+def test_upload_folder_empty_returns_true(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    assert client.upload_folder_to_library(folder) is True
+    client._upload_or_update_file.assert_not_called()
+
+
+def test_upload_folder_matching_extension_uploaded(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    f = folder / "a.xlsx"
+    f.write_bytes(b"x")
+    assert client.upload_folder_to_library(folder) is True
+    client._upload_or_update_file.assert_called_once_with(f, "root", "lib-123")
+
+
+def test_upload_folder_non_matching_extension_skipped(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    (folder / "a.txt").write_bytes(b"x")
+    assert client.upload_folder_to_library(folder) is True
+    client._upload_or_update_file.assert_not_called()
+
+
+def test_upload_folder_temp_workbook_skipped(tmp_path):
+    client = _make_upload_client()
+    client._is_temporary_workbook = MagicMock(return_value=True)
+    folder = tmp_path / "f"
+    folder.mkdir()
+    (folder / "a.xlsx").write_bytes(b"x")
+    assert client.upload_folder_to_library(folder) is True
+    client._upload_or_update_file.assert_not_called()
+
+
+def test_upload_folder_subdir_skipped(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    (folder / "sub").mkdir()
+    assert client.upload_folder_to_library(folder) is True
+    client._upload_or_update_file.assert_not_called()
+
+
+def test_upload_folder_upload_failure_counts_error_returns_false(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    f = folder / "a.xlsx"
+    f.write_bytes(b"x")
+    client._upload_or_update_file = MagicMock(side_effect=RequestException("net"))
+    assert client.upload_folder_to_library(folder) is False
+
+
+def test_upload_folder_upload_os_error_counts_error_returns_false(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    f = folder / "a.xlsx"
+    f.write_bytes(b"x")
+    client._upload_or_update_file = MagicMock(side_effect=OSError("disk"))
+    assert client.upload_folder_to_library(folder) is False
+
+
+def test_upload_folder_mixed_success_and_failure_returns_false(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    (folder / "good.xlsx").write_bytes(b"x")
+    (folder / "bad.xlsx").write_bytes(b"x")
+    client._upload_or_update_file = MagicMock(side_effect=[None, RequestException("net")])
+    assert client.upload_folder_to_library(folder) is False
+
+
+def test_upload_folder_outer_os_error_returns_false(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    client._get_default_document_library_id = MagicMock(side_effect=OSError("boom"))
+    assert client.upload_folder_to_library(folder) is False
+
+
+def test_upload_folder_outer_request_exception_returns_false(tmp_path):
+    client = _make_upload_client()
+    folder = tmp_path / "f"
+    folder.mkdir()
+    client._get_default_document_library_id = MagicMock(side_effect=RequestException("boom"))
+    assert client.upload_folder_to_library(folder) is False
