@@ -211,3 +211,90 @@ def test_should_skip_local_item_safe_name():
     client = _make_client()
     assert client._should_skip_local_item("report.xlsx") is False
     assert client._should_skip_local_item("sub-folder") is False
+
+
+# ---------- _delete_remote_only_items ----------
+
+
+def _fake_delete_client():
+    client = _make_client()
+    del client._delete_remote_only_items  # use the real method, not the mock
+    client._should_skip = MagicMock(return_value=False)
+    client._delete_library_item_recursive = MagicMock()
+    return client
+
+
+def test_delete_remote_only_items_skips_names_in_local_names():
+    client = _fake_delete_client()
+    remote_items = {"keep.txt": {"name": "keep.txt", "id": "keep.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, {"keep.txt"}, "lib-123")
+    assert errors == 0
+    client._delete_library_item_recursive.assert_not_called()
+
+
+def test_delete_remote_only_items_skips_should_skip_names():
+    client = _fake_delete_client()
+    client._should_skip = MagicMock(return_value=True)
+    remote_items = {"junk.txt": {"name": "junk.txt", "id": "junk.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 0
+    client._delete_library_item_recursive.assert_not_called()
+
+
+def test_delete_remote_only_items_deletes_successfully():
+    client = _fake_delete_client()
+    remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 0
+    client._delete_library_item_recursive.assert_called_once_with("stale.txt-id", "lib-123", "stale.txt")
+
+
+def test_delete_remote_only_items_non_locked_error_counts():
+    client = _fake_delete_client()
+    client._delete_library_item_recursive = MagicMock(side_effect=RequestException("404 not found"))
+    remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 1
+    client._delete_library_item_recursive.assert_called_once()
+
+
+def test_delete_remote_only_items_locked_retries_then_gives_up():
+    client = _fake_delete_client()
+    with patch("time.sleep"):
+        client._delete_library_item_recursive = MagicMock(side_effect=RequestException("423 locked resourceLocked"))
+        remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+        errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 1
+    assert client._delete_library_item_recursive.call_count == 4
+
+
+def test_delete_remote_only_items_locked_retries_then_succeeds():
+    client = _fake_delete_client()
+    with patch("time.sleep"):
+        client._delete_library_item_recursive = MagicMock(
+            side_effect=[
+                RequestException("423 locked"),
+                RequestException("locked"),
+                None,
+            ]
+        )
+        remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+        errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 0
+    assert client._delete_library_item_recursive.call_count == 3
+
+
+def test_delete_remote_only_items_oserror_counts():
+    client = _fake_delete_client()
+    client._delete_library_item_recursive = MagicMock(side_effect=OSError("disk"))
+    remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 1
+
+
+def test_delete_remote_only_items_runtime_error_counts():
+    client = _fake_delete_client()
+    client._delete_library_item_recursive = MagicMock(side_effect=RuntimeError("boom"))
+    remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    assert errors == 1
