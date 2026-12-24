@@ -182,3 +182,151 @@ def test_add_bestekkoppeling_by_uuid_end_datetime_formatted():
         service.add_bestekkoppeling_by_uuid("asset-uuid", spec)
         # format_datetime called for start and end
         assert mock_fmt.call_count == 2
+
+
+# ---------- replace_bestekkoppeling_by_uuid ----------
+
+
+def _make_specs(old_overrides=None, new_overrides=None):
+    old = _make_spec(**(old_overrides or {}))
+    new = _make_spec(**(new_overrides or {}))
+    return old, new
+
+
+def test_replace_bestekkoppeling_by_uuid_old_both_none_raises():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": None, "eDelta_dossiernummer": None},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None},
+    )
+    try:
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+    except ValueError as exc:
+        assert "At least one" in str(exc)
+        return
+    raise AssertionError("Expected ValueError")
+
+
+def test_replace_bestekkoppeling_by_uuid_new_both_none_raises():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": "old-bestek", "eDelta_dossiernummer": None},
+        {"eDelta_besteknummer": None, "eDelta_dossiernummer": None},
+    )
+    with (
+        patch.object(service, "get_bestekref", return_value=MagicMock(uuid="ref-uuid")),
+        patch.object(service, "end_bestekkoppeling_by_uuid"),
+    ):
+        try:
+            service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        except ValueError as exc:
+            assert "At least one" in str(exc)
+            return
+    raise AssertionError("Expected ValueError")
+
+
+def test_replace_bestekkoppeling_by_uuid_old_besteknummer_path():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": "old-bestek", "eDelta_dossiernummer": None},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None},
+    )
+    bestek_ref = MagicMock(uuid="ref-uuid")
+    with (
+        patch.object(service, "get_bestekref", return_value=bestek_ref) as mock_gbr,
+        patch.object(service, "end_bestekkoppeling_by_uuid") as mock_end,
+        patch.object(service, "add_bestekkoppeling_by_uuid") as mock_add,
+    ):
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        mock_gbr.assert_called_once_with(eDelta_besteknummer="old-bestek")
+        mock_end.assert_called_once()
+        assert mock_end.call_args.kwargs["bestek_ref_uuid"] == "ref-uuid"
+        mock_add.assert_called_once_with(asset_uuid="asset-uuid", spec=spec_new)
+
+
+def test_replace_bestekkoppeling_by_uuid_old_dossiernummer_path():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": None, "eDelta_dossiernummer": "old-dossier"},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None},
+    )
+    bestek_ref = MagicMock(uuid="ref-uuid")
+    with (
+        patch.object(service, "get_bestekref", return_value=bestek_ref) as mock_gbr,
+        patch.object(service, "end_bestekkoppeling_by_uuid"),
+        patch.object(service, "add_bestekkoppeling_by_uuid"),
+    ):
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        mock_gbr.assert_called_once_with(eDelta_dossiernummer="old-dossier")
+
+
+def test_replace_bestekkoppeling_by_uuid_old_end_datetime_used():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": "old-bestek", "eDelta_dossiernummer": None, "end_datetime": "2024-06-01"},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None},
+    )
+    bestek_ref = MagicMock(uuid="ref-uuid")
+    with (
+        patch.object(service, "get_bestekref", return_value=bestek_ref),
+        patch.object(service, "end_bestekkoppeling_by_uuid") as mock_end,
+        patch.object(service, "add_bestekkoppeling_by_uuid"),
+    ):
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        mock_end.assert_called_once_with(
+            asset_uuid="asset-uuid",
+            bestek_ref_uuid="ref-uuid",
+            end_datetime="2024-06-01",
+        )
+
+
+def test_replace_bestekkoppeling_by_uuid_new_start_datetime_used_as_end():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": "old-bestek", "eDelta_dossiernummer": None},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None, "start_datetime": "2024-07-01"},
+    )
+    bestek_ref = MagicMock(uuid="ref-uuid")
+    with (
+        patch.object(service, "get_bestekref", return_value=bestek_ref),
+        patch.object(service, "end_bestekkoppeling_by_uuid") as mock_end,
+        patch.object(service, "add_bestekkoppeling_by_uuid"),
+    ):
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        mock_end.assert_called_once_with(
+            asset_uuid="asset-uuid",
+            bestek_ref_uuid="ref-uuid",
+            end_datetime="2024-07-01",
+        )
+
+
+def test_replace_bestekkoppeling_by_uuid_bestekref_none_uses_empty_string():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": "old-bestek", "eDelta_dossiernummer": None},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None},
+    )
+    with (
+        patch.object(service, "get_bestekref", return_value=None),
+        patch.object(service, "end_bestekkoppeling_by_uuid") as mock_end,
+        patch.object(service, "add_bestekkoppeling_by_uuid"),
+    ):
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        mock_end.assert_called_once()
+        assert mock_end.call_args.kwargs["bestek_ref_uuid"] == ""
+
+
+def test_replace_bestekkoppeling_by_uuid_calls_add_with_spec_new():
+    service = _make_service()
+    spec_old, spec_new = _make_specs(
+        {"eDelta_besteknummer": "old-bestek", "eDelta_dossiernummer": None},
+        {"eDelta_besteknummer": "new-bestek", "eDelta_dossiernummer": None},
+    )
+    bestek_ref = MagicMock(uuid="ref-uuid")
+    with (
+        patch.object(service, "get_bestekref", return_value=bestek_ref),
+        patch.object(service, "end_bestekkoppeling_by_uuid"),
+        patch.object(service, "add_bestekkoppeling_by_uuid") as mock_add,
+    ):
+        service.replace_bestekkoppeling_by_uuid("asset-uuid", spec_old, spec_new)
+        mock_add.assert_called_once_with(asset_uuid="asset-uuid", spec=spec_new)

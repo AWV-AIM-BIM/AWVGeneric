@@ -6,8 +6,11 @@ import pytest
 from requests.exceptions import RequestException
 
 from API.clients.sharepoint import (
+    HTTP_CREATED,
+    HTTP_OK,
     SharepointClient,
     SharepointCredentials,
+    _run_command,
 )
 
 
@@ -537,3 +540,250 @@ def test_upload_folder_outer_request_exception_returns_false(tmp_path):
     folder.mkdir()
     client._get_default_document_library_id = MagicMock(side_effect=RequestException("boom"))
     assert client.upload_folder_to_library(folder) is False
+
+
+# ---------- _get_or_create_folder ----------
+
+
+def test_get_or_create_folder_uses_default_document_library_id():
+    client = _make_client()
+    del client._get_or_create_folder  # use the real method
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": []}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_CREATED)
+    post_resp.json.return_value = {"id": "new-folder-id", "name": "new", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    client._get_or_create_folder("root", "new")
+
+    client._get_default_document_library_id.assert_called_once()
+    client._session.post.assert_called_once()
+
+
+def test_get_or_create_folder_explicit_document_library_id():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": []}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_CREATED)
+    post_resp.json.return_value = {"id": "new-folder-id", "name": "new", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    client._get_or_create_folder("root", "new", document_library_id="explicit-lib")
+
+    client._get_default_document_library_id.assert_not_called()
+
+
+def test_get_or_create_folder_root_url():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": []}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_CREATED)
+    post_resp.json.return_value = {"id": "new-folder-id", "name": "new", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    client._get_or_create_folder("root", "new")
+
+    create_url = client._session.post.call_args[0][0]
+    assert "/drives/lib-123/root/children" in create_url
+
+
+def test_get_or_create_folder_non_root_url():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": []}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_CREATED)
+    post_resp.json.return_value = {"id": "new-folder-id", "name": "new", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    client._get_or_create_folder("parent-id", "new")
+
+    create_url = client._session.post.call_args[0][0]
+    assert "/drives/lib-123/items/parent-id/children" in create_url
+
+
+def test_get_or_create_folder_existing_folder_returned():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    existing = {"id": "existing-id", "name": "existing", "folder": {}}
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": [existing]}
+    client._session.get.return_value = get_resp
+
+    result = client._get_or_create_folder("root", "existing")
+
+    assert result is existing
+    client._session.post.assert_not_called()
+
+
+def test_get_or_create_folder_existing_folder_wrong_type_skipped():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    file_item = {"id": "file-id", "name": "existing", "file": {}}
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": [file_item]}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_CREATED)
+    post_resp.json.return_value = {"id": "new-id", "name": "existing", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    result = client._get_or_create_folder("root", "existing")
+
+    assert result == {"id": "new-id", "name": "existing", "folder": {}}
+    client._session.post.assert_called_once()
+
+
+def test_get_or_create_folder_get_not_ok_creates():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=404)
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_CREATED)
+    post_resp.json.return_value = {"id": "new-id", "name": "new", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    result = client._get_or_create_folder("root", "new")
+
+    assert result == {"id": "new-id", "name": "new", "folder": {}}
+    client._session.post.assert_called_once()
+
+
+def test_get_or_create_folder_create_ok_returns_json():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": []}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=HTTP_OK)
+    post_resp.json.return_value = {"id": "ok-id", "name": "ok", "folder": {}}
+    client._session.post.return_value = post_resp
+
+    result = client._get_or_create_folder("root", "ok")
+
+    assert result == {"id": "ok-id", "name": "ok", "folder": {}}
+
+
+def test_get_or_create_folder_create_failure_raises():
+    client = _make_client()
+    del client._get_or_create_folder
+    client._session = MagicMock()
+    get_resp = MagicMock(status_code=HTTP_OK)
+    get_resp.json.return_value = {"value": []}
+    client._session.get.return_value = get_resp
+    post_resp = MagicMock(status_code=500)
+    post_resp.text = "boom"
+    client._session.post.return_value = post_resp
+
+    with pytest.raises(RuntimeError, match="Failed to create folder"):
+        client._get_or_create_folder("root", "new")
+
+
+# ---------- _run_command ----------
+
+
+def test_run_command_login():
+    client = MagicMock()
+    args = SimpleNamespace(command="login", token_file="token.json")
+    assert _run_command(client, args) == 0
+    client.first_login.assert_called_once_with("token.json")
+
+
+def test_run_command_sync_down_success():
+    client = MagicMock()
+    client.sync_library_to_local.return_value = True
+    args = SimpleNamespace(
+        command="sync-down",
+        remote_path="remote",
+        local_folder="local",
+        document_library_id="lib",
+    )
+    assert _run_command(client, args) == 0
+    client.sync_library_to_local.assert_called_once_with("remote", "local", "lib")
+
+
+def test_run_command_sync_down_failure():
+    client = MagicMock()
+    client.sync_library_to_local.return_value = False
+    args = SimpleNamespace(
+        command="sync-down",
+        remote_path="remote",
+        local_folder="local",
+        document_library_id="lib",
+    )
+    assert _run_command(client, args) == 1
+
+
+def test_run_command_sync_up_success():
+    client = MagicMock()
+    client.sync_local_to_library.return_value = True
+    args = SimpleNamespace(
+        command="sync-up",
+        local_folder="local",
+        remote_path="remote",
+        document_library_id="lib",
+        delete_remote_only=True,
+    )
+    assert _run_command(client, args) == 0
+    client.sync_local_to_library.assert_called_once_with("local", "remote", "lib", delete_remote_only=True)
+
+
+def test_run_command_sync_up_failure():
+    client = MagicMock()
+    client.sync_local_to_library.return_value = False
+    args = SimpleNamespace(
+        command="sync-up",
+        local_folder="local",
+        remote_path="remote",
+        document_library_id="lib",
+        delete_remote_only=False,
+    )
+    assert _run_command(client, args) == 1
+
+
+def test_run_command_upload_success():
+    client = MagicMock()
+    client.upload_folder_to_library.return_value = True
+    args = SimpleNamespace(
+        command="upload",
+        local_folder="local",
+        document_library_id="lib",
+        extensions=".xlsx,.docx",
+    )
+    assert _run_command(client, args) == 0
+    client.upload_folder_to_library.assert_called_once_with("local", "lib", (".xlsx", ".docx"))
+
+
+def test_run_command_upload_failure():
+    client = MagicMock()
+    client.upload_folder_to_library.return_value = False
+    args = SimpleNamespace(
+        command="upload",
+        local_folder="local",
+        document_library_id="lib",
+        extensions=".xlsx",
+    )
+    assert _run_command(client, args) == 1
+
+
+def test_run_command_unknown_command_returns_one():
+    client = MagicMock()
+    args = SimpleNamespace(command="bogus")
+    assert _run_command(client, args) == 1
+    client.first_login.assert_not_called()
+    client.sync_library_to_local.assert_not_called()
+    client.sync_local_to_library.assert_not_called()
+    client.upload_folder_to_library.assert_not_called()
