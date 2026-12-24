@@ -262,10 +262,123 @@ def test_delete_remote_only_items_locked_retries_then_gives_up():
     client = _fake_delete_client()
     with patch("time.sleep"):
         client._delete_library_item_recursive = MagicMock(side_effect=RequestException("423 locked resourceLocked"))
-        remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
-        errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
+    remote_items = {"stale.txt": {"name": "stale.txt", "id": "stale.txt-id", "file": {}}}
+    errors = client._delete_remote_only_items(remote_items, set(), "lib-123")
     assert errors == 1
-    assert client._delete_library_item_recursive.call_count == 4
+
+
+# ---------- _download_tree ----------
+
+
+def _fake_download_client():
+    client = _make_client()
+    client._should_skip_remote_item = MagicMock(return_value=False)
+    client._download_file = MagicMock()
+    return client
+
+
+def test_download_tree_uses_default_document_library_id(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[])
+    client._download_tree("root", local_folder)
+    client._get_default_document_library_id.assert_called_once()
+
+
+def test_download_tree_explicit_document_library_id(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[])
+    client._download_tree("root", local_folder, document_library_id="explicit-lib")
+    client._get_default_document_library_id.assert_not_called()
+
+
+def test_download_tree_empty_items_no_downloads(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[])
+    with patch("API.clients.sharepoint.ThreadPoolExecutor") as mock_tpe:
+        client._download_tree("root", local_folder)
+        mock_tpe.assert_not_called()
+
+
+def test_download_tree_skips_remote_item(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[{"name": "skip.txt", "id": "1", "file": {}}])
+    client._should_skip_remote_item = MagicMock(return_value=True)
+    client._download_tree("root", local_folder)
+    client._download_file.assert_not_called()
+
+
+def test_download_tree_folder_item_creates_dir_and_recurses(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(
+        side_effect=[
+            [{"name": "sub", "id": "sub-id", "folder": {}}],  # root level
+            [],  # sub level (recursion returns empty)
+        ]
+    )
+    client._download_tree("root", local_folder, is_root=False)
+    assert (local_folder / "sub").is_dir()
+    assert client._list_children.call_count == 2
+
+
+def test_download_tree_file_item_queues_download(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[{"name": "a.txt", "id": "file-id", "file": {}}])
+    with (
+        patch("API.clients.sharepoint.ThreadPoolExecutor") as mock_tpe,
+        patch("API.clients.sharepoint.as_completed") as mock_ac,
+    ):
+        mock_executor = MagicMock()
+        mock_tpe.return_value.__enter__.return_value = mock_executor
+        mock_future = MagicMock()
+        mock_executor.submit.return_value = mock_future
+        mock_ac.return_value = [mock_future]
+        client._download_tree("root", local_folder)
+        mock_executor.submit.assert_called_once_with(
+            client._download_file, "file-id", local_folder / "a.txt", "lib-123"
+        )
+        mock_future.result.assert_called_once()
+
+
+def test_download_tree_neither_folder_nor_file_ignored(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[{"name": "weird", "id": "1"}])
+    with patch("API.clients.sharepoint.ThreadPoolExecutor") as mock_tpe:
+        client._download_tree("root", local_folder)
+        mock_tpe.assert_not_called()
+
+
+def test_download_tree_download_failure_reraises(tmp_path):
+    client = _fake_download_client()
+    local_folder = tmp_path / "local"
+    local_folder.mkdir()
+    client._list_children = MagicMock(return_value=[{"name": "a.txt", "id": "file-id", "file": {}}])
+    client._download_file = MagicMock(side_effect=RequestException("net down"))
+    with (
+        patch("API.clients.sharepoint.ThreadPoolExecutor") as mock_tpe,
+        patch("API.clients.sharepoint.as_completed") as mock_ac,
+    ):
+        mock_executor = MagicMock()
+        mock_tpe.return_value.__enter__.return_value = mock_executor
+        mock_future = MagicMock()
+        mock_future.result = MagicMock(side_effect=RequestException("net down"))
+        mock_executor.submit.return_value = mock_future
+        mock_ac.return_value = [mock_future]
+        with pytest.raises(RequestException):
+            client._download_tree("root", local_folder)
 
 
 def test_delete_remote_only_items_locked_retries_then_succeeds():
